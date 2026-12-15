@@ -167,8 +167,8 @@
       <button type="button" id="prevWeekBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
-      <button type="button" id="weekResetBtn" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-neutral-200/50 dark:hover:bg-neutral-800/70 transition-colors min-w-0">
-        <span id="weekRangeText" class="text-xs sm:text-sm font-extrabold tracking-tight text-neutral-800 dark:text-neutral-100 whitespace-nowrap"></span>
+      <button type="button" id="weekResetBtn" class="flex items-center gap-2 px-3 py-1 rounded-full hover:bg-neutral-200/50 dark:hover:bg-neutral-800/70 transition-colors min-w-0">
+        <span id="weekRangeText" class="text-[18px] sm:text-xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 whitespace-nowrap tabular-nums"></span>
         <span id="weekRelativeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0"></span>
       </button>
       <button type="button" id="nextWeekBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors shrink-0">
@@ -961,6 +961,14 @@
     function getMediaUrl(id, useThumb = false) {
       const cacheKey = `${id}_${useThumb ? 'thumb' : 'full'}`;
       if (mediaUrlCache.has(cacheKey)) return Promise.resolve(mediaUrlCache.get(cacheKey));
+
+      // 해당 미디어가 동영상인지 메타데이터에서 확인
+      let expectedType = 'image';
+      for (const en of state.entries) {
+        const found = (en.media || []).find(m => m.id === id);
+        if (found) { expectedType = found.type; break; }
+      }
+
       return new Promise((resolve) => {
         if (!mediaDB) {
           if (typeof fetchMediaFromCloud === 'function') {
@@ -972,7 +980,16 @@
         const req = tx.objectStore(STORE_NAME).get(id);
         req.onsuccess = () => {
           const rec = req.result;
-          const blob = rec ? (useThumb ? (rec.thumbBlob || rec.blob) : rec.blob) : null;
+          let blob = null;
+          if (rec) {
+            if (useThumb) {
+              blob = rec.thumbBlob || (expectedType === 'image' ? rec.blob : null);
+            } else {
+              // 기존 버그로 동영상 원본 슬롯에 JPEG 썸네일이 잘못 들어간 경우 클라우드에서 재다운로드
+              const isCorruptedVideoBlob = expectedType === 'video' && rec.blob && (rec.blob.type || '').startsWith('image/');
+              blob = isCorruptedVideoBlob ? null : rec.blob;
+            }
+          }
           if (blob) {
             const url = URL.createObjectURL(blob);
             mediaUrlCache.set(cacheKey, url);
@@ -1969,10 +1986,9 @@
             <form id="drawerSyncForm" class="p-3.5 rounded-2xl bg-elevated-light dark:bg-elevated-dark space-y-3">
               <input type="password" id="drawerSyncPassword" minlength="4" required placeholder="동기화 비밀번호 입력 (4자리 이상)"
                 class="w-full h-9 px-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme" />
-              <label class="flex items-center gap-2 text-xs font-semibold text-neutral-600 dark:text-neutral-300 cursor-pointer">
-                <input type="checkbox" id="drawerSyncRemember" checked class="rounded accent-current" />
-                <span>7일 동안 연결 유지</span>
-              </label>
+              <p class="text-[11px] text-neutral-400 leading-relaxed">
+                연결 해제를 누르기 전까지 새로고침이나 앱 업데이트 후에도 동기화 상태가 계속 유지됩니다.
+              </p>
               <button type="submit" id="drawerSyncSubmitBtn" class="w-full h-9 rounded-xl btn-accent text-xs font-bold whitespace-nowrap active:scale-[0.99] transition">
                 ${connected ? '비밀번호 변경 / 재연결' : 'My Daily 전체 동기화 연결'}
               </button>
@@ -2435,22 +2451,13 @@
           syncForm.onsubmit = async (e) => {
             e.preventDefault();
             const pw = panel.querySelector('#drawerSyncPassword').value.trim();
-            const remember = panel.querySelector('#drawerSyncRemember').checked;
             if (pw.length < 4) return showToast('비밀번호를 4자리 이상 입력하세요.');
             const btn = panel.querySelector('#drawerSyncSubmitBtn');
             btn.disabled = true;
             btn.textContent = '연결 중...';
             try {
               const key = await deriveExpLedgerKey(pw);
-              sessionStorage.setItem('unlocked_ledger_key', key);
-              if (remember) {
-                localStorage.setItem('unlocked_ledger_persist', JSON.stringify({
-                  key,
-                  expiresAt: Date.now() + 7 * 24 * 60 * 60 * 1000
-                }));
-              } else {
-                localStorage.removeItem('unlocked_ledger_persist');
-              }
+              persistSyncKeyPermanently(key);
               await connectAllCloudSync(key);
               renderDrawerContent('sync');
               showToast('My Daily 전체 클라우드 동기화가 연결되었습니다.');
@@ -2593,11 +2600,8 @@
       const end = dates[6];
       const f = (d) => `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 
-      const curYear = todayDate.getFullYear();
-      const rangeText = (start.getFullYear() !== curYear || end.getFullYear() !== curYear)
-        ? `${String(start.getFullYear()).slice(2)}.${f(start)} ~ ${start.getFullYear() !== end.getFullYear() ? String(end.getFullYear()).slice(2) + '.' : ''}${f(end)}`
-        : `${f(start)} ~ ${f(end)}`;
-      document.getElementById('weekRangeText').textContent = rangeText;
+      // 연도 표기 유무가 바뀌지 않도록 항상 심플한 MM.DD ~ MM.DD 포맷으로 통일
+      document.getElementById('weekRangeText').textContent = `${f(start)} ~ ${f(end)}`;
 
       const thisMonday = getMondayOf(todayDate);
       const diffWeeks = Math.round((state.currentWeekMonday - thisMonday) / (7 * 24 * 60 * 60 * 1000));
@@ -3699,7 +3703,7 @@
             class="relative aspect-square rounded-xl overflow-hidden border transition flex flex-col justify-between p-1 sm:p-1.5 text-left ${cellBgClass} ${
               isSelected ? 'ring-2 ring-accent-theme border-accent-theme' : ''
             }">
-            ${repMedia ? `<img data-media-thumb="${repMedia.id}" alt="" class="smooth-thumb absolute inset-0 w-full h-full object-cover" />` : ''}
+            ${repMedia ? `<img data-media-thumb="${repMedia.id}" alt="" class="smooth-thumb absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-200" />` : ''}
             ${repMedia ? `<div class="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25 pointer-events-none"></div>` : ''}
 
             <div class="relative z-10 w-full flex items-center justify-between gap-0.5">
@@ -3728,7 +3732,10 @@
 
       grid.querySelectorAll('[data-media-thumb]').forEach(img => {
         getMediaUrl(img.dataset.mediaThumb, true).then(url => {
-          if (url) img.src = url;
+          if (url) {
+            img.onload = () => img.classList.remove('opacity-0');
+            img.src = url;
+          }
         });
       });
 
@@ -3824,7 +3831,7 @@
                       ? `<div class="grid ${mediaList.length === 1 ? 'grid-cols-1' : 'grid-cols-2 sm:grid-cols-3'} gap-2">
                           ${mediaList.map(m => `
                             <div data-open-media="${m.id}|${m.type}" class="relative ${mediaList.length === 1 ? 'aspect-[4/3]' : 'aspect-square'} rounded-xl overflow-hidden bg-neutral-200/70 dark:bg-neutral-800 cursor-pointer group">
-                              <img data-detail-thumb="${m.id}" data-single-photo="${mediaList.length === 1 && m.type === 'image' ? '1' : '0'}" alt="" class="smooth-thumb w-full h-full object-cover" />
+                              <img data-detail-thumb="${m.id}" data-single-photo="${mediaList.length === 1 && m.type === 'image' ? '1' : '0'}" alt="" class="smooth-thumb w-full h-full object-cover opacity-0 transition-opacity duration-200" />
                               ${m.type === 'video'
                                 ? `<div class="absolute inset-0 bg-black/25 flex items-center justify-center">
                                     <span class="w-10 h-10 rounded-full bg-black/65 text-white flex items-center justify-center text-sm pl-0.5">▶</span>
@@ -3877,7 +3884,10 @@
       panel.querySelectorAll('[data-detail-thumb]').forEach(img => {
         const useHighRes = img.dataset.singlePhoto === '1';
         getMediaUrl(img.dataset.detailThumb, !useHighRes).then(url => {
-          if (url) img.src = url;
+          if (url) {
+            img.onload = () => img.classList.remove('opacity-0');
+            img.src = url;
+          }
         });
       });
 
@@ -4362,6 +4372,8 @@
 
     const EXP_LOCAL_KEY = 'mydaily_expense_local_v1';
     const EXP_LAST_INPUT_KEY = 'mydaily_exp_last_input_v1';
+    const SYNC_PERMANENT_KEY = 'mydaily_sync_key_v1';
+
     const EXP_COLOR_PALETTE = [
       '#C6997E', '#B98389', '#769B86', '#6B8EAD',
       '#9186B3', '#6E9EA0', '#B5A168', '#8A9A5B',
@@ -4402,7 +4414,9 @@
     const missingCloudMediaIds = new Set();
     let mediaAutoBackfillDone = false;
 
-    let expData = createExpInitialState();
+    function getExpMonthKey(y, mZero) {
+      return `${y}-${String(mZero + 1).padStart(2, '0')}`;
+    }
 
     function createExpInitialState() {
       const mk = getExpMonthKey(todayDate.getFullYear(), todayDate.getMonth());
@@ -4435,6 +4449,8 @@
       };
     }
 
+    let expData = createExpInitialState();
+
     function normalizeExpState(raw) {
       const base = createExpInitialState();
       if (!raw || typeof raw !== 'object') return base;
@@ -4445,10 +4461,6 @@
         fixedExpenses: Array.isArray(raw.fixedExpenses) ? raw.fixedExpenses : [],
         updatedAt: raw.updatedAt || Date.now()
       };
-    }
-
-    function getExpMonthKey(y, mZero) {
-      return `${y}-${String(mZero + 1).padStart(2, '0')}`;
     }
 
     function fmtNum(n) {
@@ -4523,6 +4535,36 @@
       }
     }
 
+    function persistSyncKeyPermanently(key) {
+      if (!key) return;
+      try {
+        localStorage.setItem(SYNC_PERMANENT_KEY, key);
+        localStorage.setItem('unlocked_ledger_persist', JSON.stringify({ key, permanent: true }));
+        sessionStorage.setItem('unlocked_ledger_key', key);
+      } catch {}
+    }
+
+    function loadPersistedSyncKey() {
+      try {
+        const direct = localStorage.getItem(SYNC_PERMANENT_KEY);
+        if (direct) {
+          sessionStorage.setItem('unlocked_ledger_key', direct);
+          return direct;
+        }
+        const persist = loadJSON('unlocked_ledger_persist', null);
+        if (persist && persist.key) {
+          persistSyncKeyPermanently(persist.key);
+          return persist.key;
+        }
+        const sess = sessionStorage.getItem('unlocked_ledger_key');
+        if (sess) {
+          persistSyncKeyPermanently(sess);
+          return sess;
+        }
+      } catch {}
+      return null;
+    }
+
     function preloadExpFirebase() {
       if (expUI.fbReadyPromise) return expUI.fbReadyPromise;
       expUI.fbReadyPromise = (async () => {
@@ -4555,7 +4597,6 @@
       const fb = await preloadExpFirebase();
       if (!fb || !fb.db || !fb.fs) return;
       try {
-        // 1) Firestore 문서 기반 초고속·무CORS 동기화 (썸네일 및 750KB 이하 파일 직접 저장)
         const blobToDataUrl = (b) => new Promise((res) => {
           if (!b) return res(null);
           const reader = new FileReader();
@@ -4564,35 +4605,87 @@
           reader.readAsDataURL(b);
         });
 
-        // Base64 인코딩 시 약 33% 증가하므로 Firestore 1MB 문서 한도를 넘지 않도록 안전 기준(680KB) 적용
-        const MAX_DOC_BYTES = 680 * 1024;
-        const isSameBlob = Boolean(thumbBlob && thumbBlob === blob);
-
+        // Firestore 1MB 문서 제한을 넘지 않도록 안전 기준(620KB) 적용
+        const MAX_DOC_BYTES = 620 * 1024;
         let fullDataUrl = null;
-        if (blob.size <= MAX_DOC_BYTES) {
-          fullDataUrl = await blobToDataUrl(blob);
-        }
-
         let thumbDataUrl = null;
-        if (!isSameBlob && thumbBlob) {
-          const remainingBudget = fullDataUrl ? (MAX_DOC_BYTES - blob.size) : MAX_DOC_BYTES;
-          if (thumbBlob.size <= remainingBudget) {
-            thumbDataUrl = await blobToDataUrl(thumbBlob);
-          } else if (!fullDataUrl && type === 'image') {
-            const smallThumb = await generateImageThumbnail(thumbBlob, 360);
-            if (smallThumb && smallThumb.size <= MAX_DOC_BYTES) {
+        let storageDownloadUrl = null;
+        let chunkCount = 0;
+
+        // 1) 이미지인 경우: 620KB 초과 시 동기화용 경량본을 만들어 100% Firestore에 원본 보존
+        if (type === 'image') {
+          let syncBlob = blob;
+          if (syncBlob.size > MAX_DOC_BYTES) {
+            const shrunk = await compressImage(syncBlob, 1080, 0.72);
+            if (shrunk && shrunk.size <= MAX_DOC_BYTES) syncBlob = shrunk;
+            else {
+              const shrunkMore = await compressImage(syncBlob, 880, 0.62);
+              if (shrunkMore && shrunkMore.size <= MAX_DOC_BYTES) syncBlob = shrunkMore;
+            }
+          }
+          if (syncBlob.size <= MAX_DOC_BYTES) {
+            fullDataUrl = await blobToDataUrl(syncBlob);
+          }
+
+          if (thumbBlob && thumbBlob !== blob && thumbBlob.size <= 160 * 1024) {
+            if (!fullDataUrl || (syncBlob.size + thumbBlob.size) <= MAX_DOC_BYTES) {
+              thumbDataUrl = await blobToDataUrl(thumbBlob);
+            }
+          } else if (!fullDataUrl) {
+            const fallbackThumb = await generateImageThumbnail(blob, 480);
+            if (fallbackThumb && fallbackThumb.size <= MAX_DOC_BYTES) {
+              thumbDataUrl = await blobToDataUrl(fallbackThumb);
+            }
+          }
+        } else {
+          // 2) 동영상인 경우: 썸네일은 항상 Firestore 문서에 저장
+          if (thumbBlob) {
+            const smallThumb = thumbBlob.size <= 160 * 1024 ? thumbBlob : await generateImageThumbnail(thumbBlob, 360);
+            if (smallThumb && smallThumb.size <= 200 * 1024) {
               thumbDataUrl = await blobToDataUrl(smallThumb);
             }
           }
-        } else if (!fullDataUrl && type === 'image') {
-          // 단일 고화질 사진이 680KB를 넘을 경우 썸네일만 별도 생성해 Firestore에 안전 저장
-          const fallbackThumb = await generateImageThumbnail(blob, 480);
-          if (fallbackThumb && fallbackThumb.size <= MAX_DOC_BYTES) {
-            thumbDataUrl = await blobToDataUrl(fallbackThumb);
+          if (blob.size <= MAX_DOC_BYTES - (thumbBlob ? Math.min(thumbBlob.size, 160 * 1024) : 0)) {
+            fullDataUrl = await blobToDataUrl(blob);
           }
         }
 
-        if (thumbDataUrl || fullDataUrl) {
+        // 3) Firebase Storage 업로드 시도 (성공 시 다운로드 URL을 문서에 직접 기록)
+        if (fb.storage && fb.st) {
+          try {
+            const ext = type === 'video' ? ((blob.type || '').includes('mp4') ? 'mp4' : 'webm') : 'jpg';
+            const fullRef = fb.st.ref(fb.storage, `mydaily_media/${expUI.ledgerKey}/${id}_full.${ext}`);
+            await fb.st.uploadBytes(fullRef, blob, { contentType: blob.type || (type === 'video' ? 'video/mp4' : 'image/jpeg') });
+            storageDownloadUrl = await fb.st.getDownloadURL(fullRef);
+            if (thumbBlob) {
+              const thumbRef = fb.st.ref(fb.storage, `mydaily_media/${expUI.ledgerKey}/${id}_thumb.jpg`);
+              await fb.st.uploadBytes(thumbRef, thumbBlob, { contentType: 'image/jpeg' });
+            }
+          } catch (stErr) {
+            console.warn('Storage 업로드 건너뜀(Firestore 폴백 사용):', stErr);
+          }
+        }
+
+        // 4) 동영상(또는 대용량 파일)이 Storage에도 못 올라가고 fullDataUrl도 없으면 Firestore 청크 분할 저장 (최대 5MB)
+        if (!fullDataUrl && !storageDownloadUrl && blob.size <= 5 * 1024 * 1024) {
+          const fullBase64 = await blobToDataUrl(blob);
+          if (fullBase64) {
+            const CHUNK_SIZE = 550000;
+            chunkCount = Math.ceil(fullBase64.length / CHUNK_SIZE);
+            for (let i = 0; i < chunkCount; i++) {
+              const slice = fullBase64.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+              const chunkRef = fb.fs.doc(fb.db, 'mydaily_media_chunks', `${expUI.ledgerKey}_${id}_c${i}`);
+              await fb.fs.setDoc(chunkRef, {
+                ledgerKey: expUI.ledgerKey,
+                mediaId: id,
+                index: i,
+                data: slice
+              });
+            }
+          }
+        }
+
+        if (thumbDataUrl || fullDataUrl || storageDownloadUrl || chunkCount > 0) {
           const mediaDocRef = fb.fs.doc(fb.db, 'mydaily_media_docs', `${expUI.ledgerKey}_${id}`);
           await fb.fs.setDoc(mediaDocRef, {
             ledgerKey: expUI.ledgerKey,
@@ -4600,19 +4693,12 @@
             type,
             thumbDataUrl: thumbDataUrl || null,
             fullDataUrl: fullDataUrl || null,
+            storageDownloadUrl: storageDownloadUrl || null,
+            chunkCount,
             updatedAt: Date.now()
           });
-        }
-
-        // 2) 대용량 원본(고화질 사진·동영상)은 Firebase Storage에도 병행 업로드
-        if (fb.storage && fb.st) {
-          const ext = type === 'video' ? ((blob.type || '').includes('mp4') ? 'mp4' : 'webm') : 'jpg';
-          const fullRef = fb.st.ref(fb.storage, `mydaily_media/${expUI.ledgerKey}/${id}_full.${ext}`);
-          await fb.st.uploadBytes(fullRef, blob, { contentType: blob.type || (type === 'video' ? 'video/mp4' : 'image/jpeg') });
-          if (thumbBlob) {
-            const thumbRef = fb.st.ref(fb.storage, `mydaily_media/${expUI.ledgerKey}/${id}_thumb.jpg`);
-            await fb.st.uploadBytes(thumbRef, thumbBlob, { contentType: 'image/jpeg' });
-          }
+          missingCloudMediaIds.delete(`${id}_true`);
+          missingCloudMediaIds.delete(`${id}_false`);
         }
       } catch (err) {
         console.warn('미디어 클라우드 업로드 실패:', err);
@@ -4629,36 +4715,84 @@
           const fb = await preloadExpFirebase();
           if (!fb) return null;
 
-          // 1) Firestore 문서에서 먼저 조회 (CORS 제약 없이 즉시 썸네일·원본 복원)
+          // 1) Firestore 문서에서 먼저 조회 (CORS 제약 없이 즉시 썸네일·원본·청크·다운로드 URL 복원)
           if (fb.db && fb.fs) {
             try {
               const mediaDocRef = fb.fs.doc(fb.db, 'mydaily_media_docs', `${expUI.ledgerKey}_${id}`);
               const snap = await fb.fs.getDoc(mediaDocRef);
               if (snap.exists()) {
                 const data = snap.data();
-                const targetDataUrl = useThumb
-                  ? (data.thumbDataUrl || data.fullDataUrl)
-                  : (data.fullDataUrl || data.thumbDataUrl);
-                if (targetDataUrl && targetDataUrl.startsWith('data:')) {
-                  const res = await fetch(targetDataUrl);
-                  const blob = await res.blob();
-                  if (blob && blob.size > 0) {
-                    const existingRec = await getMediaRecord(id);
-                    if (useThumb) {
-                      await saveMediaToDB(id, existingRec?.blob || blob, blob);
-                    } else {
-                      await saveMediaToDB(id, blob, existingRec?.thumbBlob || null);
+
+                if (useThumb) {
+                  const targetThumb = data.thumbDataUrl || (data.type !== 'video' ? data.fullDataUrl : null);
+                  if (targetThumb && targetThumb.startsWith('data:')) {
+                    const res = await fetch(targetThumb);
+                    const blob = await res.blob();
+                    if (blob && blob.size > 0) {
+                      const existingRec = await getMediaRecord(id);
+                      await saveMediaToDB(id, existingRec?.blob || null, blob);
+                      const objUrl = URL.createObjectURL(blob);
+                      mediaUrlCache.set(key, objUrl);
+                      return objUrl;
                     }
-                    const objUrl = URL.createObjectURL(blob);
-                    mediaUrlCache.set(key, objUrl);
-                    return objUrl;
+                  }
+                } else {
+                  if (data.fullDataUrl && data.fullDataUrl.startsWith('data:')) {
+                    const res = await fetch(data.fullDataUrl);
+                    const blob = await res.blob();
+                    if (blob && blob.size > 0) {
+                      const existingRec = await getMediaRecord(id);
+                      await saveMediaToDB(id, blob, existingRec?.thumbBlob || null);
+                      const objUrl = URL.createObjectURL(blob);
+                      mediaUrlCache.set(key, objUrl);
+                      return objUrl;
+                    }
+                  }
+
+                  if (data.chunkCount && data.chunkCount > 0) {
+                    const chunkSnaps = await Promise.all(
+                      Array.from({ length: data.chunkCount }, (_, i) =>
+                        fb.fs.getDoc(fb.fs.doc(fb.db, 'mydaily_media_chunks', `${expUI.ledgerKey}_${id}_c${i}`))
+                      )
+                    );
+                    if (chunkSnaps.every(s => s.exists())) {
+                      const joinedDataUrl = chunkSnaps.map(s => s.data().data).join('');
+                      const res = await fetch(joinedDataUrl);
+                      const blob = await res.blob();
+                      if (blob && blob.size > 0) {
+                        const existingRec = await getMediaRecord(id);
+                        await saveMediaToDB(id, blob, existingRec?.thumbBlob || null);
+                        const objUrl = URL.createObjectURL(blob);
+                        mediaUrlCache.set(key, objUrl);
+                        return objUrl;
+                      }
+                    }
+                  }
+
+                  if (data.storageDownloadUrl) {
+                    try {
+                      const resp = await fetch(data.storageDownloadUrl);
+                      if (resp.ok) {
+                        const blob = await resp.blob();
+                        if (blob && blob.size > 0) {
+                          const existingRec = await getMediaRecord(id);
+                          await saveMediaToDB(id, blob, existingRec?.thumbBlob || null);
+                          const objUrl = URL.createObjectURL(blob);
+                          mediaUrlCache.set(key, objUrl);
+                          return objUrl;
+                        }
+                      }
+                    } catch {
+                      mediaUrlCache.set(key, data.storageDownloadUrl);
+                      return data.storageDownloadUrl;
+                    }
                   }
                 }
               }
             } catch {}
           }
 
-          // 2) Storage에서 getDownloadURL + fetch 방식으로 조회 (getBlob CORS 차단 우회)
+          // 2) Storage 레거시 경로 폴백 조회
           if (fb.storage && fb.st) {
             let mediaType = 'image';
             for (const en of state.entries) {
@@ -4667,7 +4801,7 @@
             }
 
             const candidates = useThumb
-              ? [`${id}_thumb.jpg`, `${id}_full.jpg`, `${id}_full.mp4`, `${id}_full.webm`]
+              ? [`${id}_thumb.jpg`, `${id}_full.jpg`]
               : (mediaType === 'video' ? [`${id}_full.mp4`, `${id}_full.webm`, `${id}_full.jpg`] : [`${id}_full.jpg`]);
 
             for (const fileName of candidates) {
@@ -4682,7 +4816,7 @@
                       if (blob && blob.size > 0) {
                         const existingRec = await getMediaRecord(id);
                         if (useThumb) {
-                          await saveMediaToDB(id, existingRec?.blob || blob, blob);
+                          await saveMediaToDB(id, existingRec?.blob || null, blob);
                         } else {
                           await saveMediaToDB(id, blob, existingRec?.thumbBlob || null);
                         }
@@ -4692,7 +4826,6 @@
                       }
                     }
                   } catch {
-                    // fetch가 CORS로 막히더라도 <img>/<video> 태그 src에는 다운로드 URL이 직접 로드됨
                     mediaUrlCache.set(key, dlUrl);
                     return dlUrl;
                   }
@@ -4717,7 +4850,19 @@
       const fb = await preloadExpFirebase();
       if (!fb) return;
       if (fb.db && fb.fs) {
-        fb.fs.deleteDoc(fb.fs.doc(fb.db, 'mydaily_media_docs', `${expUI.ledgerKey}_${id}`)).catch(() => {});
+        try {
+          const docRef = fb.fs.doc(fb.db, 'mydaily_media_docs', `${expUI.ledgerKey}_${id}`);
+          const snap = await fb.fs.getDoc(docRef);
+          if (snap.exists() && snap.data().chunkCount > 0) {
+            const cnt = snap.data().chunkCount;
+            await Promise.all(
+              Array.from({ length: cnt }, (_, i) =>
+                fb.fs.deleteDoc(fb.fs.doc(fb.db, 'mydaily_media_chunks', `${expUI.ledgerKey}_${id}_c${i}`)).catch(() => {})
+              )
+            );
+          }
+          await fb.fs.deleteDoc(docRef).catch(() => {});
+        } catch {}
       }
       if (fb.storage && fb.st) {
         const files = [`${id}_thumb.jpg`, `${id}_full.jpg`, `${id}_full.mp4`, `${id}_full.webm`];
@@ -4730,14 +4875,28 @@
     async function backfillLocalMediaToCloud() {
       if (!expUI.ledgerKey || mediaAutoBackfillDone) return;
       mediaAutoBackfillDone = true;
+      const fb = await preloadExpFirebase();
+      if (!fb || !fb.db || !fb.fs) return;
       const records = await getAllMediaRecords();
       if (!records.length) return;
       const typeMap = new Map();
       state.entries.forEach(en => (en.media || []).forEach(m => typeMap.set(m.id, m.type)));
       for (const rec of records) {
-        if (rec.blob && typeMap.has(rec.id)) {
-          await uploadMediaToCloud(rec.id, rec.blob, rec.thumbBlob || null, typeMap.get(rec.id));
-        }
+        if (!rec.blob || !typeMap.has(rec.id)) continue;
+        const mType = typeMap.get(rec.id);
+        if (mType === 'video' && (rec.blob.type || '').startsWith('image/')) continue;
+        try {
+          const docRef = fb.fs.doc(fb.db, 'mydaily_media_docs', `${expUI.ledgerKey}_${rec.id}`);
+          const snap = await fb.fs.getDoc(docRef);
+          const needsUpload = !snap.exists() || (
+            !snap.data().fullDataUrl &&
+            !snap.data().storageDownloadUrl &&
+            !(snap.data().chunkCount > 0)
+          );
+          if (needsUpload) {
+            await uploadMediaToCloud(rec.id, rec.blob, rec.thumbBlob || null, mType);
+          }
+        } catch {}
       }
     }
 
@@ -4792,6 +4951,7 @@
         if (Array.isArray(remote.entries)) {
           state.entries = remote.entries;
           localStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(state.entries));
+          missingCloudMediaIds.clear();
         }
         if (remote.todos && typeof remote.todos === 'object') {
           state.todos = remote.todos;
@@ -4824,6 +4984,7 @@
       if (expUI.unsub) { expUI.unsub(); expUI.unsub = null; }
       if (expUI.appUnsub) { expUI.appUnsub(); expUI.appUnsub = null; }
       expUI.ledgerKey = null;
+      localStorage.removeItem(SYNC_PERMANENT_KEY);
       sessionStorage.removeItem('unlocked_ledger_key');
       localStorage.removeItem('unlocked_ledger_persist');
       expData = normalizeExpState(loadJSON(EXP_LOCAL_KEY, null));
@@ -5775,14 +5936,7 @@
     }
 
     function initExpenseModule() {
-      let resumeKey = sessionStorage.getItem('unlocked_ledger_key');
-      if (!resumeKey) {
-        const persist = loadJSON('unlocked_ledger_persist', null);
-        if (persist && persist.key && persist.expiresAt > Date.now()) {
-          resumeKey = persist.key;
-          sessionStorage.setItem('unlocked_ledger_key', resumeKey);
-        }
-      }
+      const resumeKey = loadPersistedSyncKey();
 
       if (resumeKey) {
         connectAllCloudSync(resumeKey);
