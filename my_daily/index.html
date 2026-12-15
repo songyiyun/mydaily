@@ -4878,7 +4878,8 @@
         } else {
           scheduleMyDailyCloudSync();
         }
-        backfillLocalMediaToCloud();
+        await backfillLocalMediaToCloud();
+        if (state.activeTab === 'photo') renderPhotoTab();
 
         expUI.appUnsub = fb.fs.onSnapshot(appRef, (docSnap) => {
           if (docSnap.exists() && !docSnap.metadata.hasPendingWrites) {
@@ -4902,17 +4903,13 @@
     }
 
     function populateExpSelects() {
-      const lastInput = loadLastExpInput();
+      const savedLast = loadLastExpInput();
       ['expTxCategory', 'expFixedCategory'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
-        const prev = el.value;
+        const prev = el.value || (id === 'expTxCategory' && savedLast?.categoryId ? savedLast.categoryId : '');
         el.innerHTML = expData.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
-        if (prev && expData.categories.some(c => c.id === prev)) {
-          el.value = prev;
-        } else if (id === 'expTxCategory' && lastInput?.categoryId && expData.categories.some(c => c.id === lastInput.categoryId)) {
-          el.value = lastInput.categoryId;
-        }
+        if (prev && expData.categories.some(c => c.id === prev)) el.value = prev;
       });
       const filterEl = document.getElementById('expFilterCategory');
       if (filterEl) {
