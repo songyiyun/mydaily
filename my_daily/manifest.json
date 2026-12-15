@@ -12,13 +12,13 @@
   "categories": ["productivity", "lifestyle", "finance"],
   "icons": [
     {
-      "src": "https://placehold.co/192x192/6B8EAD/FFFFFF.png?text=MD",
+      "src": "/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "https://placehold.co/512x512/6B8EAD/FFFFFF.png?text=MD",
+      "src": "/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
@@ -26,16 +26,10 @@
   ],
   "screenshots": [
     {
-      "src": "https://placehold.co/720x1280/141416/FFFFFF.png?text=My+Daily",
-      "sizes": "720x1280",
+      "src": "/icon-512.png",
+      "sizes": "512x512",
       "type": "image/png",
       "form_factor": "narrow"
-    },
-    {
-      "src": "https://placehold.co/1280x720/141416/FFFFFF.png?text=My+Daily",
-      "sizes": "1280x720",
-      "type": "image/png",
-      "form_factor": "wide"
     }
   ]
 }

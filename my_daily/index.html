@@ -6,12 +6,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="My Daily" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>My Daily</title>
   <link id="appManifestLink" rel="manifest" href="/manifest.json" />
   <link id="appFaviconLink" rel="icon" type="image/png" href="" />
   <link id="appleTouchIconLink" rel="apple-touch-icon" sizes="180x180" href="" />
-  <meta name="theme-color" content="#6B8EAD" />
+  <meta name="theme-color" content="#F2F3F6" />
   <script src="https://cdn.tailwindcss.com"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/heic-to@1.6.7/dist/iife/heic-to.js"></script>
@@ -73,8 +73,11 @@
     .border-accent-theme { border-color: var(--accent-hex); }
     .ring-accent-theme { --tw-ring-color: var(--accent-ring); }
 
-    /* 전체 버튼·아이콘 호버/클릭 시 크기 축소·이동 흔들림 원천 차단 */
-    button, [role="button"], a, label {
+    /* 전체 버튼·아이콘 호버/클릭 시 크기 축소·이동 흔들림 원천 차단 (드래그 중 요소는 예외) */
+    button:not(.drag-ghost):not(.drag-animating),
+    [role="button"]:not(.drag-ghost):not(.drag-animating),
+    a:not(.drag-ghost):not(.drag-animating),
+    label:not(.drag-ghost):not(.drag-animating) {
       transform: none !important;
     }
 
@@ -129,8 +132,8 @@
 </head>
 <body class="bg-bg-light dark:bg-bg-dark text-neutral-900 dark:text-neutral-100 min-h-screen flex flex-col selection:bg-neutral-300 dark:selection:bg-neutral-700">
 
-  <!-- 상단 헤더 -->
-  <header class="sticky top-0 z-30 bg-surface-light/90 dark:bg-surface-dark/90 backdrop-blur-md border-b border-neutral-200/70 dark:border-neutral-800/80 safe-top">
+  <!-- 상단 헤더 (iOS 상태바 안전 영역까지 동일한 헤더 배경색으로 채워 하얀 띠 방지) -->
+  <header class="sticky top-0 z-30 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-md border-b border-neutral-200/70 dark:border-neutral-800/80 safe-top">
     <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
         <!-- 테마 색상에 반응하는 My Daily SVG 앱 아이콘 -->
@@ -248,8 +251,6 @@
             </button>
           </div>
           <button type="button" id="todayMonthBtn" class="h-8 px-3 rounded-xl bg-accent-soft text-accent-theme text-xs font-bold whitespace-nowrap shrink-0 transition-colors">오늘</button>
-        </div>
-          <button type="button" id="todayMonthBtn" class="h-8 px-3 rounded-xl bg-accent-soft text-accent-theme text-xs font-bold whitespace-nowrap shrink-0 active:scale-95 transition">오늘</button>
         </div>
 
         <!-- 요일 헤더 (월~일) -->
@@ -494,7 +495,7 @@
     // =========================================================================
     // 1. 상수 및 기본 데이터 (차분한 저채도·파스텔 테마 팔레트 & 공휴일 & 폰트 크기)
     // =========================================================================
-    const APP_VERSION = 'v1.4.2';
+    const APP_VERSION = 'v1.4.3';
 
     const STORAGE_KEYS = {
       CATEGORIES: 'mydaily_categories_v3',
@@ -503,6 +504,7 @@
       HABITS: 'mydaily_habits_v3',
       HABIT_LOGS: 'mydaily_habit_logs_v3',
       THEME_DARK: 'mydaily_dark_v3',
+      THEME_MODE: 'mydaily_theme_mode_v1', // 'system' | 'light' | 'dark'
       ACCENT_HEX: 'mydaily_accent_v3',
       FONT_SCALE: 'mydaily_font_scale_v1'
     };
@@ -797,8 +799,10 @@
         if (favLink) favLink.href = icon180;
       }
 
+      // iOS/Android PWA 상단 상태표시줄 배경색을 현재 다크/라이트 헤더 배경색과 일치시켜 하얀 띠 제거
+      const statusBarBg = isDarkMode() ? '#141416' : '#FFFFFF';
       const metaTheme = document.querySelector('meta[name="theme-color"]');
-      if (metaTheme) metaTheme.setAttribute('content', accentHex);
+      if (metaTheme) metaTheme.setAttribute('content', statusBarBg);
 
       try {
         const manifestObj = {
@@ -808,7 +812,7 @@
           scope: window.location.origin + '/',
           display: 'standalone',
           background_color: isDarkMode() ? '#0B0B0D' : '#F2F3F6',
-          theme_color: accentHex,
+          theme_color: statusBarBg,
           icons: [
             ...(icon192 ? [{ src: icon192, sizes: '192x192', type: 'image/png', purpose: 'any maskable' }] : []),
             ...(icon512 ? [{ src: icon512, sizes: '512x512', type: 'image/png', purpose: 'any maskable' }] : [])
@@ -835,9 +839,7 @@
       }
     }
 
-    function applyAccentColor(hex) {
-      state.accentHex = hex;
-      localStorage.setItem(STORAGE_KEYS.ACCENT_HEX, hex);
+    function applyAccentCssVars(hex) {
       const { r, g, b } = hexToRgb(hex);
       const dark = isDarkMode();
       document.documentElement.style.setProperty('--accent-hex', hex);
@@ -846,39 +848,60 @@
       document.documentElement.style.setProperty('--accent-highlight', `rgba(${r}, ${g}, ${b}, ${dark ? 0.42 : 0.28})`);
       document.documentElement.style.setProperty('--accent-ring', `rgba(${r}, ${g}, ${b}, 0.38)`);
       updateAppInstallIconsAndManifest(hex);
+    }
+
+    function applyAccentColor(hex) {
+      state.accentHex = hex;
+      localStorage.setItem(STORAGE_KEYS.ACCENT_HEX, hex);
+      applyAccentCssVars(hex);
       if (typeof scheduleMyDailyCloudSync === 'function') {
         scheduleMyDailyCloudSync();
       }
     }
 
-    function setDarkMode(isDark) {
+    function applyThemeMode(mode) {
+      const validMode = ['system', 'light', 'dark'].includes(mode) ? mode : 'system';
+      state.themeMode = validMode;
+      localStorage.setItem(STORAGE_KEYS.THEME_MODE, validMode);
+      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = validMode === 'dark' ? true : (validMode === 'light' ? false : prefersDark);
+
       document.documentElement.classList.toggle('dark', isDark);
-      localStorage.setItem(STORAGE_KEYS.THEME_DARK, isDark ? '1' : '0');
+      document.documentElement.style.colorScheme = isDark ? 'dark' : 'light';
       const meta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
       if (meta) meta.setAttribute('content', isDark ? 'black-translucent' : 'default');
       applyAccentColor(state.accentHex);
+    }
+
+    function setDarkMode(isDark) {
+      applyThemeMode(isDark ? 'dark' : 'light');
       rerenderActiveView();
     }
 
     function initTheme() {
-      const savedDark = localStorage.getItem(STORAGE_KEYS.THEME_DARK);
-      const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-      const isDark = savedDark !== null ? savedDark === '1' : prefersDark;
-      document.documentElement.classList.toggle('dark', isDark);
+      let savedMode = localStorage.getItem(STORAGE_KEYS.THEME_MODE);
+      if (!savedMode) {
+        const legacyDark = localStorage.getItem(STORAGE_KEYS.THEME_DARK);
+        savedMode = legacyDark === '1' ? 'dark' : (legacyDark === '0' ? 'light' : 'system');
+      }
       applyFontScale(state.fontScaleId, false);
-      applyAccentColor(state.accentHex);
-    }
+      applyThemeMode(savedMode);
 
-    function iconEditSvg(cls = 'w-3.5 h-3.5 block') {
-      return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M4 20h4.586a1 1 0 00.707-.293l10.9-10.9a2 2 0 000-2.828l-2.172-2.172a2 2 0 00-2.828 0l-10.9 10.9A1 1 0 004 15.414V20z"/></svg>`;
-    }
-
-    function iconTrashSvg(cls = 'w-3.5 h-3.5 block') {
-      return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
+      if (window.matchMedia) {
+        const mq = window.matchMedia('(prefers-color-scheme: dark)');
+        const onSysThemeChange = () => {
+          if (state.themeMode === 'system') {
+            applyThemeMode('system');
+            rerenderActiveView();
+          }
+        };
+        if (mq.addEventListener) mq.addEventListener('change', onSysThemeChange);
+        else if (mq.addListener) mq.addListener(onSysThemeChange);
+      }
     }
 
     // =========================================================================
-    // 4. IndexedDB 미디어 저장소 & 사진/동영상 변환·압축 유틸리티
+    // 4. IndexedDB 미디어 저장소 & HEIC/파일 유틸리티
     // =========================================================================
     const DB_NAME = 'MyDailyMediaDB_v1';
     const STORE_NAME = 'media';
@@ -914,6 +937,9 @@
     }
 
     function deleteMediaFromDB(id) {
+      if (typeof deleteMediaFromCloud === 'function') {
+        deleteMediaFromCloud(id).catch(() => {});
+      }
       return new Promise((resolve) => {
         if (!mediaDB) return resolve();
         const tx = mediaDB.transaction(STORE_NAME, 'readwrite');
@@ -926,9 +952,6 @@
               mediaUrlCache.delete(key);
             }
           });
-          if (typeof deleteMediaFromCloud === 'function') {
-            deleteMediaFromCloud(id);
-          }
           resolve();
         };
         tx.onerror = () => resolve();
@@ -941,28 +964,24 @@
       return new Promise((resolve) => {
         if (!mediaDB) {
           if (typeof fetchMediaFromCloud === 'function') {
-            fetchMediaFromCloud(id, useThumb).then(resolve);
-          } else {
-            resolve(null);
+            return fetchMediaFromCloud(id, useThumb).then(resolve);
           }
-          return;
+          return resolve(null);
         }
         const tx = mediaDB.transaction(STORE_NAME, 'readonly');
         const req = tx.objectStore(STORE_NAME).get(id);
-        req.onsuccess = async () => {
+        req.onsuccess = () => {
           const rec = req.result;
-          if (!rec) {
-            if (typeof fetchMediaFromCloud === 'function') {
-              const cloudUrl = await fetchMediaFromCloud(id, useThumb);
-              return resolve(cloudUrl);
-            }
-            return resolve(null);
+          const blob = rec ? (useThumb ? (rec.thumbBlob || rec.blob) : rec.blob) : null;
+          if (blob) {
+            const url = URL.createObjectURL(blob);
+            mediaUrlCache.set(cacheKey, url);
+            return resolve(url);
           }
-          const blob = useThumb ? (rec.thumbBlob || rec.blob) : rec.blob;
-          if (!blob) return resolve(null);
-          const url = URL.createObjectURL(blob);
-          mediaUrlCache.set(cacheKey, url);
-          resolve(url);
+          if (typeof fetchMediaFromCloud === 'function') {
+            return fetchMediaFromCloud(id, useThumb).then(resolve);
+          }
+          resolve(null);
         };
         req.onerror = () => resolve(null);
       });
@@ -1331,6 +1350,14 @@
       });
     }
 
+    function iconEditSvg() {
+      return `<svg class="w-3.5 h-3.5 block" fill="none" stroke="currentColor" stroke-width="1.9" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487a2.1 2.1 0 112.97 2.97L7.5 19.79 3 21l1.21-4.5L16.862 4.487z"/></svg>`;
+    }
+
+    function iconTrashSvg() {
+      return `<svg class="w-3.5 h-3.5 block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 6l12 12M18 6L6 18"/></svg>`;
+    }
+
     function closeModal() {
       const root = document.getElementById('modalRoot');
       root.classList.add('hidden');
@@ -1338,18 +1365,25 @@
     }
 
     function openConfirmModal(title, message, onConfirm, confirmLabel = '삭제') {
-      openModal(`
-        <div class="space-y-4">
-          <div class="space-y-1.5">
-            <h3 class="text-base font-extrabold">${escapeHtml(title)}</h3>
-            <p class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">${escapeHtml(message)}</p>
-          </div>
-          <div class="grid grid-cols-2 gap-2 pt-1">
-            <button type="button" id="confirmCancelBtn" class="h-9 rounded-xl bg-elevated-light dark:bg-elevated-dark text-xs font-bold whitespace-nowrap">취소</button>
-            <button type="button" id="confirmOkBtn" class="h-9 rounded-xl bg-rose-500 text-white text-xs font-bold whitespace-nowrap">${escapeHtml(confirmLabel)}</button>
+      const root = document.getElementById('modalRoot');
+      root.innerHTML = `
+        <div id="modalBackdrop" class="animate-fade fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-center justify-center p-4">
+          <div class="animate-slide-up w-full max-w-sm rounded-3xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 p-5 shadow-2xl space-y-4">
+            <div class="space-y-1.5">
+              <h3 class="text-base font-extrabold">${escapeHtml(title)}</h3>
+              <p class="text-xs sm:text-sm text-neutral-500 dark:text-neutral-400 leading-relaxed">${escapeHtml(message)}</p>
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-1">
+              <button type="button" id="confirmCancelBtn" class="h-9 rounded-xl bg-elevated-light dark:bg-elevated-dark text-xs font-bold whitespace-nowrap">취소</button>
+              <button type="button" id="confirmOkBtn" class="h-9 rounded-xl bg-rose-500 text-white text-xs font-bold whitespace-nowrap">${escapeHtml(confirmLabel)}</button>
+            </div>
           </div>
         </div>
-      `);
+      `;
+      root.classList.remove('hidden');
+      document.getElementById('modalBackdrop').addEventListener('click', (e) => {
+        if (e.target.id === 'modalBackdrop') closeModal();
+      });
       document.getElementById('confirmCancelBtn').onclick = closeModal;
       document.getElementById('confirmOkBtn').onclick = async () => {
         closeModal();
@@ -1395,16 +1429,19 @@
         const dx = axis === 'x' ? first.left - last.left : 0;
         const dy = axis === 'y' ? first.top - last.top : 0;
         if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
+        item.classList.add('drag-animating');
         item.style.transition = 'none';
         item.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
         item.getBoundingClientRect();
         item.style.transition = 'transform 200ms cubic-bezier(0.2, 0.8, 0.2, 1)';
         item.style.transform = 'translate3d(0, 0, 0)';
         const cleanup = () => {
+          item.classList.remove('drag-animating');
           item.style.transition = '';
           item.style.transform = '';
         };
         item.addEventListener('transitionend', cleanup, { once: true });
+        setTimeout(cleanup, 240);
       });
     }
 
@@ -1462,6 +1499,7 @@
               originLeft = rect.left;
 
               ghost = btn.cloneNode(true);
+              ghost.classList.add('drag-ghost');
               ghost.style.position = 'fixed';
               ghost.style.left = `${rect.left}px`;
               ghost.style.top = `${rect.top}px`;
@@ -1649,9 +1687,12 @@
 
     const state = {
       activeTab: 'todo',           // 'todo' | 'habit' | 'photo' | 'expense'
+      themeMode: localStorage.getItem(STORAGE_KEYS.THEME_MODE) || 'system',
       accentHex: localStorage.getItem(STORAGE_KEYS.ACCENT_HEX) || '#6B8EAD',
       fontScaleId: localStorage.getItem(STORAGE_KEYS.FONT_SCALE) || 'md',
-
+      updateAvailable: false,
+      waitingServiceWorker: null,
+      notifiedHtmlHash: null,
       categories: loadJSON(STORAGE_KEYS.CATEGORIES, defaultCategories),
       entries: loadJSON(STORAGE_KEYS.ENTRIES, []),
       todos: loadJSON(STORAGE_KEYS.TODOS, {}),
@@ -1735,7 +1776,7 @@
               <svg class="w-4 h-4 text-neutral-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
 
-            <!-- 클라우드 동기화 (My Daily 전체) -->
+            <!-- 클라우드 동기화 -->
             <button type="button" data-drawer-nav="sync" class="w-full flex items-center justify-between p-3.5 gap-2 rounded-2xl bg-elevated-light dark:bg-elevated-dark hover:opacity-90 transition">
               <span class="text-sm font-bold whitespace-nowrap">클라우드 동기화</span>
               <div class="flex items-center gap-2 shrink-0">
@@ -1751,9 +1792,17 @@
             </button>
           </div>
 
-          <!-- 메뉴 창 최하단 앱 버전 표기 -->
+          <!-- 메뉴 창 최하단 앱 버전 버튼 (누르면 최신 버전 체크 및 즉시 업데이트 반영) -->
           <div class="pt-3 border-t border-neutral-200/60 dark:border-neutral-800/80 text-center shrink-0">
-            <span class="text-[11px] font-medium text-neutral-400 tracking-tight">My Daily ${APP_VERSION}</span>
+            <button type="button" id="drawerAppVersionBtn"
+              class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors ${
+                state.updateAvailable
+                  ? 'bg-accent-soft text-accent-theme font-extrabold'
+                  : 'text-neutral-400 hover:bg-elevated-light dark:hover:bg-elevated-dark'
+              }">
+              <span>My Daily ${APP_VERSION}</span>
+              ${state.updateAvailable ? `<span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>` : ''}
+            </button>
           </div>
         `;
       } else if (view === 'display') {
@@ -1768,13 +1817,33 @@
             <button type="button" id="closeDrawerBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0">✕</button>
           </div>
           <div class="py-4 space-y-3">
-            <!-- 1) 다크 모드 -->
-            <div class="flex items-center justify-between p-3.5 rounded-2xl bg-elevated-light dark:bg-elevated-dark gap-2">
-              <span class="text-sm font-bold whitespace-nowrap">다크 모드</span>
-              <button type="button" id="drawerDarkToggle" role="switch" aria-checked="${dark}"
-                class="w-11 h-6 rounded-full p-0.5 transition-colors shrink-0 ${dark ? 'btn-accent' : 'bg-neutral-300 dark:bg-neutral-700'}">
-                <span class="block w-5 h-5 rounded-full bg-white shadow transform transition-transform ${dark ? 'translate-x-5' : 'translate-x-0'}"></span>
-              </button>
+            <!-- 1) 화면 모드 (라이트 / 다크 / 시스템) -->
+            <div class="p-3.5 rounded-2xl bg-elevated-light dark:bg-elevated-dark space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-sm font-bold whitespace-nowrap">화면 모드</span>
+                <span class="text-[11px] font-bold text-accent-theme whitespace-nowrap shrink-0">
+                  ${state.themeMode === 'dark' ? '다크' : (state.themeMode === 'light' ? '라이트' : '시스템')}
+                </span>
+              </div>
+              <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800">
+                ${[
+                  { id: 'light', label: '라이트' },
+                  { id: 'dark', label: '다크' },
+                  { id: 'system', label: '시스템' }
+                ].map(m => {
+                  const active = state.themeMode === m.id;
+                  return `
+                    <button type="button" data-theme-mode="${m.id}"
+                      class="h-7 rounded-lg text-[11px] font-bold whitespace-nowrap transition ${
+                        active
+                          ? 'btn-accent shadow-sm'
+                          : 'text-neutral-500 dark:text-neutral-400 hover:text-neutral-800 dark:hover:text-neutral-200'
+                      }">
+                      ${m.label}
+                    </button>
+                  `;
+                }).join('')}
+              </div>
             </div>
 
             <!-- 2) 폰트 크기 -->
@@ -2070,6 +2139,11 @@
       const closeBtn = panel.querySelector('#closeDrawerBtn');
       if (closeBtn) closeBtn.onclick = closeHamburgerDrawer;
 
+      const versionBtn = panel.querySelector('#drawerAppVersionBtn');
+      if (versionBtn) {
+        versionBtn.onclick = () => applyManualAppUpdate();
+      }
+
       panel.querySelectorAll('[data-drawer-nav]').forEach(btn => {
         btn.onclick = () => {
           editingCatId = null;
@@ -2077,28 +2151,17 @@
         };
       });
 
-      const darkToggle = panel.querySelector('#drawerDarkToggle');
-      if (darkToggle) {
-        darkToggle.onclick = () => {
-          setDarkMode(!isDarkMode());
+      panel.querySelectorAll('[data-theme-mode]').forEach(btn => {
+        btn.onclick = () => {
+          applyThemeMode(btn.dataset.themeMode);
+          rerenderActiveView();
           renderDrawerContent('display');
         };
-      }
+      });
 
-      // 폰트 크기 선택 버튼 이벤트
       panel.querySelectorAll('[data-font-scale]').forEach(btn => {
         btn.onclick = () => {
-          applyFontScale(btn.dataset.fontScale, true);
-          rerenderActiveView();
-          renderDrawerContent('display');
-          const opt = FONT_SCALE_OPTIONS.find(o => o.id === btn.dataset.fontScale);
-          if (opt) showToast(`폰트 크기가 '${opt.label}'(으)로 변경되었습니다.`);
-        };
-      });
-
-      panel.querySelectorAll('[data-pick-accent]').forEach(btn => {
-        btn.onclick = () => {
-          applyAccentColor(btn.dataset.pickAccent);
+          applyFontScale(btn.dataset.fontScale);
           rerenderActiveView();
           renderDrawerContent('display');
         };
@@ -2108,7 +2171,7 @@
         btn.onclick = () => {
           applyAccentColor(btn.dataset.pickAccent);
           rerenderActiveView();
-          renderDrawerContent('theme');
+          renderDrawerContent('display');
         };
       });
 
@@ -2156,6 +2219,7 @@
             const originTop = rect.top;
 
             const ghost = row.cloneNode(true);
+            ghost.classList.add('drag-ghost');
             ghost.style.position = 'fixed';
             ghost.style.left = `${rect.left}px`;
             ghost.style.top = `${rect.top}px`;
@@ -2615,7 +2679,7 @@
 
             <!-- 등록된 To Do 리스트 (체크, 인라인 수정, 삭제) -->
             ${items.length === 0 && !isInputOpen
-              ? `<p class="text-xs text-neutral-400 py-0.5">날짜를 눌러 할 일을 추가하세요</p>`
+              ? `<p class="text-xs text-neutral-400/85 dark:text-neutral-500 py-1">날짜를 눌러 할 일을 추가해 보세요</p>`
               : `<ul class="space-y-1.5">
                   ${items.map(item => {
                     const cat = getCategoryById(item.categoryId);
@@ -3729,8 +3793,8 @@
 
         ${dayEntries.length === 0
           ? `<div class="py-7 text-center space-y-1">
-              <p class="text-xs font-semibold text-neutral-400">이 날짜에 남긴 기록이 없습니다.</p>
-              <p class="text-[11px] text-neutral-400/80">캘린더에서 날짜를 한 번 더 누르면 새 기록을 작성할 수 있어요.</p>
+              <p class="text-xs font-semibold text-neutral-400/90 dark:text-neutral-500">이 날짜에 남긴 기록이 없습니다.</p>
+              <p class="text-[11px] text-neutral-400/75 dark:text-neutral-500/80">캘린더에서 날짜를 한 번 더 누르면 새 기록을 작성할 수 있어요.</p>
             </div>`
           : `<div class="space-y-3">
               ${dayEntries.map(entry => {
@@ -3759,8 +3823,8 @@
                     ${mediaList.length > 0
                       ? `<div class="grid ${mediaList.length === 1 ? 'grid-cols-1' : 'grid-cols-2 sm:grid-cols-3'} gap-2">
                           ${mediaList.map(m => `
-                            <div data-open-media="${m.id}|${m.type}" class="relative aspect-square rounded-xl overflow-hidden bg-neutral-200/70 dark:bg-neutral-800 cursor-pointer group">
-                              <img data-detail-thumb="${m.id}" alt="" class="smooth-thumb w-full h-full object-cover" />
+                            <div data-open-media="${m.id}|${m.type}" class="relative ${mediaList.length === 1 ? 'aspect-[4/3]' : 'aspect-square'} rounded-xl overflow-hidden bg-neutral-200/70 dark:bg-neutral-800 cursor-pointer group">
+                              <img data-detail-thumb="${m.id}" data-single-photo="${mediaList.length === 1 && m.type === 'image' ? '1' : '0'}" alt="" class="smooth-thumb w-full h-full object-cover" />
                               ${m.type === 'video'
                                 ? `<div class="absolute inset-0 bg-black/25 flex items-center justify-center">
                                     <span class="w-10 h-10 rounded-full bg-black/65 text-white flex items-center justify-center text-sm pl-0.5">▶</span>
@@ -3811,7 +3875,8 @@
       }
 
       panel.querySelectorAll('[data-detail-thumb]').forEach(img => {
-        getMediaUrl(img.dataset.detailThumb, true).then(url => {
+        const useHighRes = img.dataset.singlePhoto === '1';
+        getMediaUrl(img.dataset.detailThumb, !useHighRes).then(url => {
           if (url) img.src = url;
         });
       });
@@ -4098,7 +4163,9 @@
                 continue;
               }
 
-              const thumbBlob = await generateImageThumbnail(compressedImg, 360);
+              // 사진이 1장뿐인 기록이라면 썸네일도 화질 저하 없이 원본 해상도(1280px) 그대로 저장
+              const isSinglePhoto = files.length === 1 && draft.media.length === 0;
+              const thumbBlob = isSinglePhoto ? compressedImg : await generateImageThumbnail(compressedImg, 360);
               updateProgress(100, '완료');
               const previewUrl = URL.createObjectURL(thumbBlob || compressedImg);
 
@@ -4139,11 +4206,13 @@
           }
 
           const savedMediaMeta = [];
+          const singleImageOnly = draft.media.length === 1 && draft.media[0].type === 'image';
           for (const m of draft.media) {
             if (m.isNew && m.blob) {
-              await saveMediaToDB(m.id, m.blob, m.thumbBlob || null);
+              const effectiveThumb = singleImageOnly ? m.blob : (m.thumbBlob || null);
+              await saveMediaToDB(m.id, m.blob, effectiveThumb);
               if (typeof uploadMediaToCloud === 'function') {
-                await uploadMediaToCloud(m.id, m.blob, m.thumbBlob || null, m.type);
+                await uploadMediaToCloud(m.id, m.blob, effectiveThumb, m.type);
               }
             }
             savedMediaMeta.push({
@@ -4292,6 +4361,7 @@
     };
 
     const EXP_LOCAL_KEY = 'mydaily_expense_local_v1';
+    const EXP_LAST_INPUT_KEY = 'mydaily_exp_last_input_v1';
     const EXP_COLOR_PALETTE = [
       '#C6997E', '#B98389', '#769B86', '#6B8EAD',
       '#9186B3', '#6E9EA0', '#B5A168', '#8A9A5B',
@@ -4494,16 +4564,32 @@
           reader.readAsDataURL(b);
         });
 
-        let thumbDataUrl = null;
-        if (thumbBlob) {
-          thumbDataUrl = await blobToDataUrl(thumbBlob);
-        } else if (type === 'image' && blob.size <= 350 * 1024) {
-          thumbDataUrl = await blobToDataUrl(blob);
-        }
+        // Base64 인코딩 시 약 33% 증가하므로 Firestore 1MB 문서 한도를 넘지 않도록 안전 기준(680KB) 적용
+        const MAX_DOC_BYTES = 680 * 1024;
+        const isSameBlob = Boolean(thumbBlob && thumbBlob === blob);
 
         let fullDataUrl = null;
-        if (blob.size <= 720 * 1024) {
+        if (blob.size <= MAX_DOC_BYTES) {
           fullDataUrl = await blobToDataUrl(blob);
+        }
+
+        let thumbDataUrl = null;
+        if (!isSameBlob && thumbBlob) {
+          const remainingBudget = fullDataUrl ? (MAX_DOC_BYTES - blob.size) : MAX_DOC_BYTES;
+          if (thumbBlob.size <= remainingBudget) {
+            thumbDataUrl = await blobToDataUrl(thumbBlob);
+          } else if (!fullDataUrl && type === 'image') {
+            const smallThumb = await generateImageThumbnail(thumbBlob, 360);
+            if (smallThumb && smallThumb.size <= MAX_DOC_BYTES) {
+              thumbDataUrl = await blobToDataUrl(smallThumb);
+            }
+          }
+        } else if (!fullDataUrl && type === 'image') {
+          // 단일 고화질 사진이 680KB를 넘을 경우 썸네일만 별도 생성해 Firestore에 안전 저장
+          const fallbackThumb = await generateImageThumbnail(blob, 480);
+          if (fallbackThumb && fallbackThumb.size <= MAX_DOC_BYTES) {
+            thumbDataUrl = await blobToDataUrl(fallbackThumb);
+          }
         }
 
         if (thumbDataUrl || fullDataUrl) {
@@ -4725,11 +4811,7 @@
         if (typeof remote.accentHex === 'string' && remote.accentHex.startsWith('#')) {
           state.accentHex = remote.accentHex;
           localStorage.setItem(STORAGE_KEYS.ACCENT_HEX, state.accentHex);
-          const { r, g, b } = hexToRgb(state.accentHex);
-          document.documentElement.style.setProperty('--accent-hex', state.accentHex);
-          document.documentElement.style.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, 0.14)`);
-          document.documentElement.style.setProperty('--accent-ring', `rgba(${r}, ${g}, ${b}, 0.35)`);
-          updateAppInstallIconsAndManifest(state.accentHex);
+          applyAccentCssVars(state.accentHex);
         }
         expUI.appLastUpdatedAt = remote.updatedAt || Date.now();
         rerenderActiveView();
@@ -4811,13 +4893,26 @@
       }
     }
 
+    function saveLastExpInput(categoryId, payment) {
+      saveJSON(EXP_LAST_INPUT_KEY, { categoryId, payment });
+    }
+
+    function loadLastExpInput() {
+      return loadJSON(EXP_LAST_INPUT_KEY, null);
+    }
+
     function populateExpSelects() {
+      const lastInput = loadLastExpInput();
       ['expTxCategory', 'expFixedCategory'].forEach(id => {
         const el = document.getElementById(id);
         if (!el) return;
         const prev = el.value;
         el.innerHTML = expData.categories.map(c => `<option value="${escapeHtml(c.id)}">${escapeHtml(c.name)}</option>`).join('');
-        if (prev && expData.categories.some(c => c.id === prev)) el.value = prev;
+        if (prev && expData.categories.some(c => c.id === prev)) {
+          el.value = prev;
+        } else if (id === 'expTxCategory' && lastInput?.categoryId && expData.categories.some(c => c.id === lastInput.categoryId)) {
+          el.value = lastInput.categoryId;
+        }
       });
       const filterEl = document.getElementById('expFilterCategory');
       if (filterEl) {
@@ -5047,7 +5142,7 @@
 
       let html = '';
       for (let i = 0; i < firstDow; i++) {
-        html += `<div class="min-h-[62px] sm:min-h-[82px] rounded-xl"></div>`;
+        html += `<div class="min-h-[68px] sm:min-h-[84px] rounded-xl"></div>`;
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
@@ -5067,28 +5162,32 @@
 
         html += `
           <button type="button" data-exp-cal-date="${ds}" style="${bgStyle}"
-            class="relative min-h-[62px] sm:min-h-[82px] p-1.5 rounded-xl border flex items-center justify-center transition-colors overflow-hidden ${
+            class="min-h-[68px] sm:min-h-[84px] p-1 sm:p-1.5 rounded-xl border flex flex-col justify-between transition-colors overflow-hidden ${
               isSel
                 ? 'ring-2 ring-accent-theme border-accent-theme'
                 : (dayTotal > 0 ? '' : 'border-neutral-200/70 dark:border-neutral-800 bg-elevated-light/60 dark:bg-elevated-dark/60 hover:border-neutral-400 dark:hover:border-neutral-600')
             }">
-            <!-- 좌측 상단 날짜 고정 배치 (중앙 콘텐츠 정렬에 영향을 주지 않음) -->
-            <span class="absolute top-1 left-1.5 text-[11px] font-extrabold leading-none ${
-              isToday
-                ? (isDarkBg
-                    ? 'w-4 h-4 rounded-full bg-white text-neutral-900 inline-flex items-center justify-center text-[9.5px]'
-                    : 'w-4 h-4 rounded-full btn-accent text-white inline-flex items-center justify-center text-[9.5px]')
-                : dayColor
-            }">${day}</span>
+            <!-- 상단 날짜 행 (고정 높이를 확보해 아래 돼지 이모지/금액과 겹치지 않음) -->
+            <div class="w-full flex items-center justify-start shrink-0">
+              <span class="text-[11px] font-extrabold leading-none ${
+                isToday
+                  ? (isDarkBg
+                      ? 'w-5 h-5 rounded-full bg-white text-neutral-900 inline-flex items-center justify-center text-[10px]'
+                      : 'w-5 h-5 rounded-full btn-accent text-white inline-flex items-center justify-center text-[10px]')
+                  : dayColor
+              }">${day}</span>
+            </div>
 
-            <!-- 네모칸 전체 기준 정중앙에 합계금액(반투명 캡슐 배지) 또는 🐷 이모지 배치 -->
-            ${isZero
-              ? `<span class="text-xl sm:text-2xl leading-none select-none" aria-label="무지출">🐷</span>`
-              : (dayTotal > 0
-                  ? `<span class="sm:hidden text-[10px] font-extrabold tabular-nums leading-tight whitespace-nowrap cal-amount-pill">${fmtCompactKRW(dayTotal)}</span>
-                     <span class="hidden sm:inline-block text-[11px] font-extrabold tabular-nums leading-tight max-w-full truncate cal-amount-pill">${fmtNum(dayTotal)}</span>`
-                  : '')
-            }
+            <!-- 날짜 아래 남은 중앙 영역에 합계금액 또는 🐷 이모지 균형 배치 -->
+            <div class="flex-1 w-full flex items-center justify-center min-h-0">
+              ${isZero
+                ? `<span class="text-[18px] sm:text-2xl leading-none select-none" aria-label="무지출">🐷</span>`
+                : (dayTotal > 0
+                    ? `<span class="sm:hidden text-[10px] font-extrabold tabular-nums leading-tight whitespace-nowrap cal-amount-pill">${fmtCompactKRW(dayTotal)}</span>
+                       <span class="hidden sm:inline-block text-[11px] font-extrabold tabular-nums leading-tight max-w-full truncate cal-amount-pill">${fmtNum(dayTotal)}</span>`
+                    : '')
+              }
+            </div>
           </button>
         `;
       }
@@ -5096,10 +5195,18 @@
       grid.innerHTML = html;
       grid.querySelectorAll('[data-exp-cal-date]').forEach(btn => {
         btn.onclick = () => {
-          expUI.selectedDate = btn.dataset.expCalDate;
+          const clickedDate = btn.dataset.expCalDate;
+          const alreadySelected = expUI.selectedDate === clickedDate;
+          expUI.selectedDate = clickedDate;
           const dateInput = document.getElementById('expTxDate');
           if (dateInput) dateInput.value = expUI.selectedDate;
           renderExpCalendar();
+          if (alreadySelected) {
+            const txForm = document.getElementById('expTxForm');
+            const amtInput = document.getElementById('expTxAmount');
+            if (txForm) txForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (amtInput) setTimeout(() => amtInput.focus(), 180);
+          }
         };
       });
 
@@ -5158,7 +5265,7 @@
       totalEl.textContent = `${fmtNum(sum)}원`;
 
       if (list.length === 0) {
-        listEl.innerHTML = `<p class="text-center py-3 text-[11px] text-neutral-400">기록된 지출 내역이 없습니다.</p>`;
+        listEl.innerHTML = `<p class="text-center py-3 text-xs text-neutral-400/85 dark:text-neutral-500">기록된 지출 내역이 없습니다.</p>`;
         return;
       }
       listEl.innerHTML = list.map(renderExpTxRowHtml).join('');
@@ -5185,7 +5292,7 @@
       document.getElementById('expListTotalBadge').textContent = `합계 ${fmtNum(sum)}원`;
 
       if (list.length === 0) {
-        container.innerHTML = `<p class="text-center py-8 text-xs text-neutral-400">조건에 해당하는 지출 내역이 없습니다.</p>`;
+        container.innerHTML = `<p class="text-center py-8 text-xs text-neutral-400/85 dark:text-neutral-500">조건에 해당하는 지출 내역이 없습니다.</p>`;
         return;
       }
 
@@ -5223,7 +5330,7 @@
       if (totalEl) totalEl.textContent = `월 ${fmtNum(sum)}원`;
 
       if (sorted.length === 0) {
-        listEl.innerHTML = `<p class="text-center py-6 text-xs text-neutral-400">등록된 고정지출이 없습니다.</p>`;
+        listEl.innerHTML = `<p class="text-center py-6 text-xs text-neutral-400/85 dark:text-neutral-500">등록된 고정지출이 없습니다.</p>`;
         return;
       }
 
@@ -5692,6 +5799,20 @@
       bindMoneyCommaInput(document.getElementById('expTxAmount'));
       bindMoneyCommaInput(document.getElementById('expFixedAmount'));
 
+      // 직전 사용한 가계부 카테고리/결제수단 복원 및 변경 시 자동 기억
+      const txCatEl = document.getElementById('expTxCategory');
+      const txPayEl = document.getElementById('expTxPayment');
+      const savedLastInput = loadLastExpInput();
+      if (savedLastInput?.payment && txPayEl) {
+        txPayEl.value = savedLastInput.payment;
+      }
+      if (txCatEl) {
+        txCatEl.addEventListener('change', () => saveLastExpInput(txCatEl.value, txPayEl?.value || '신용카드'));
+      }
+      if (txPayEl) {
+        txPayEl.addEventListener('change', () => saveLastExpInput(txCatEl?.value || '', txPayEl.value));
+      }
+
       document.getElementById('expPrevMonthBtn').onclick = () => changeExpMonth(-1);
       document.getElementById('expNextMonthBtn').onclick = () => changeExpMonth(1);
       document.getElementById('expTodayMonthBtn').onclick = () => {
@@ -5738,6 +5859,7 @@
         const amount = parseMoney(document.getElementById('expTxAmount').value);
         if (!date || !desc || amount <= 0) return showToast('날짜, 내용, 금액을 입력해 주세요.');
 
+        saveLastExpInput(categoryId, payment);
         expData.transactions.push({
           id: `tx_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
           date, categoryId, payment, desc, amount
@@ -5794,26 +5916,96 @@
     }
 
     // =========================================================================
-    // 11. 앱 시작 및 자동 업데이트 감지
+    // 11. 앱 시작 및 무설정 자동 배포 감지 / 수동 업데이트
     // =========================================================================
+    const HTML_FINGERPRINT_KEY = 'mydaily_html_fingerprint_v1';
+    let lastHtmlCheckAt = 0;
+
+    function computeQuickHash(str) {
+      let hash = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        hash ^= str.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+      }
+      return (hash >>> 0).toString(16);
+    }
+
+    async function checkHtmlDeploymentChange() {
+      if (!window.location.protocol.startsWith('http')) return;
+      const now = Date.now();
+      if (now - lastHtmlCheckAt < 30000) return;
+      lastHtmlCheckAt = now;
+
+      try {
+        const checkUrl = `${window.location.pathname || '/'}${window.location.search ? window.location.search + '&' : '?'}_chk=${now}`;
+        const res = await fetch(checkUrl, { cache: 'no-store' });
+        if (!res.ok) return;
+        const htmlText = await res.text();
+        if (!htmlText || htmlText.length < 200) return;
+
+        const currentHash = computeQuickHash(htmlText);
+        const savedHash = localStorage.getItem(HTML_FINGERPRINT_KEY);
+
+        if (!savedHash) {
+          localStorage.setItem(HTML_FINGERPRINT_KEY, currentHash);
+        } else if (savedHash !== currentHash && state.notifiedHtmlHash !== currentHash) {
+          state.notifiedHtmlHash = currentHash;
+          notifyAppUpdateAvailable(null);
+        }
+      } catch {}
+    }
+
+    function notifyAppUpdateAvailable(waitingWorker = null) {
+      if (waitingWorker) state.waitingServiceWorker = waitingWorker;
+      state.updateAvailable = true;
+      showToast('새 버전이 감지되었습니다. 메뉴 하단의 앱 버전을 눌러 업데이트해 주세요.');
+      const drawerRoot = document.getElementById('drawerRoot');
+      if (drawerRoot && !drawerRoot.classList.contains('hidden')) {
+        renderDrawerContent('main');
+      }
+    }
+
+    function applyManualAppUpdate() {
+      showToast('최신 버전으로 업데이트하는 중...');
+      localStorage.removeItem(HTML_FINGERPRINT_KEY);
+      if (state.waitingServiceWorker) {
+        state.waitingServiceWorker.postMessage({ type: 'SKIP_WAITING' });
+      }
+      setTimeout(() => {
+        const url = new URL(window.location.href);
+        url.searchParams.set('v', String(Date.now()));
+        window.location.replace(url.toString());
+      }, 300);
+    }
+
     function checkAppAutoUpdate() {
       const prevVer = localStorage.getItem('mydaily_last_version');
       if (prevVer && prevVer !== APP_VERSION) {
         localStorage.setItem('mydaily_last_version', APP_VERSION);
-        showToast(`최신 버전(${APP_VERSION})으로 자동 업데이트되었습니다.`);
+        notifyAppUpdateAvailable(null);
       } else {
         localStorage.setItem('mydaily_last_version', APP_VERSION);
       }
 
+      checkHtmlDeploymentChange();
+      document.addEventListener('visibilitychange', () => {
+        if (document.visibilityState === 'visible') {
+          checkHtmlDeploymentChange();
+        }
+      });
+
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').then((reg) => {
           reg.update().catch(() => {});
+          if (reg.waiting && navigator.serviceWorker.controller) {
+            notifyAppUpdateAvailable(reg.waiting);
+          }
           reg.addEventListener('updatefound', () => {
             const newWorker = reg.installing;
             if (!newWorker) return;
             newWorker.addEventListener('statechange', () => {
               if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                window.location.reload();
+                notifyAppUpdateAvailable(newWorker);
               }
             });
           });
