@@ -81,7 +81,7 @@
       transform: none !important;
     }
 
-    /* 가계부 달력 합계 금액 캡슐 배지 (배경 농도와 무관하게 선명하게 읽히는 유리 칩 스타일) */
+    /* 가계부 달력 합계 금액 캡슐 배지 */
     .cal-amount-pill {
       display: inline-block;
       padding: 2px 6px;
@@ -132,7 +132,7 @@
 </head>
 <body class="bg-bg-light dark:bg-bg-dark text-neutral-900 dark:text-neutral-100 min-h-screen flex flex-col selection:bg-neutral-300 dark:selection:bg-neutral-700">
 
-  <!-- 상단 헤더 (iOS 상태바 안전 영역까지 동일한 헤더 배경색으로 채워 하얀 띠 방지) -->
+  <!-- 상단 헤더 -->
   <header class="sticky top-0 z-30 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-md border-b border-neutral-200/70 dark:border-neutral-800/80 safe-top">
     <div class="max-w-3xl mx-auto px-4 h-14 flex items-center justify-between gap-2">
       <div class="flex items-center gap-2.5 min-w-0">
@@ -162,13 +162,13 @@
   <!-- 메인 콘텐츠 -->
   <main class="flex-1 w-full max-w-3xl mx-auto px-3.5 sm:px-5 pt-3.5 pb-32">
 
-    <!-- 공용 주간 네비게이션 (To Do & 루틴 탭 상단) -->
+    <!-- 공용 주간 네비게이션 (To Do & 루틴 탭 상단 - 날짜 글씨 크기 정돈) -->
     <div id="sharedWeekNavBar" class="mb-3.5 flex items-center justify-between gap-1.5 px-1">
       <button type="button" id="prevWeekBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
-      <button type="button" id="weekResetBtn" class="flex items-center gap-2 px-3 py-1 rounded-full hover:bg-neutral-200/50 dark:hover:bg-neutral-800/70 transition-colors min-w-0">
-        <span id="weekRangeText" class="text-[18px] sm:text-xl font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 whitespace-nowrap tabular-nums"></span>
+      <button type="button" id="weekResetBtn" class="flex items-center gap-1.5 px-3 py-1 rounded-full hover:bg-neutral-200/50 dark:hover:bg-neutral-800/70 transition-colors min-w-0">
+        <span id="weekRangeText" class="text-[15px] sm:text-[16.5px] font-extrabold tracking-tight text-neutral-900 dark:text-neutral-50 whitespace-nowrap tabular-nums"></span>
         <span id="weekRelativeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0"></span>
       </button>
       <button type="button" id="nextWeekBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors shrink-0">
@@ -181,7 +181,7 @@
       <!-- 카테고리 필터 -->
       <div id="todoCategoryBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
 
-      <!-- 일자별 To Do 카드 리스트 (월~일) - 날짜 헤더/카드 클릭 시 내부 인라인 입력창 표시 -->
+      <!-- 일자별 To Do 카드 리스트 (월~일) -->
       <div id="todoWeekGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
     </section>
 
@@ -200,7 +200,7 @@
         <div id="habitMatrixBody" class="divide-y divide-neutral-200/60 dark:divide-neutral-800/80"></div>
       </div>
 
-      <!-- 루틴 화면 내 통합 달성 현황 (주간/월간 토글 + 네모칸 채우기) -->
+      <!-- 루틴 화면 내 통합 달성 현황 -->
       <div class="rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm p-4 space-y-3.5">
         <div class="flex items-center justify-between gap-2">
           <div class="min-w-0">
@@ -237,20 +237,21 @@
       <!-- 카테고리 필터 -->
       <div id="photoCategoryBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
 
-      <!-- 캘린더 카드 -->
+      <!-- 캘린더 카드 (우측 [오늘] 버튼 제거, 좌측 연월 클릭 시 오늘 날짜로 이동) -->
       <div class="rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm p-3.5 sm:p-4 space-y-3">
-        <!-- 월 네비게이션 (오늘 버튼만 유지) -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1 min-w-0">
             <button type="button" id="prevMonthBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </button>
-            <h2 id="calendarMonthTitle" class="text-base font-extrabold px-1.5 tracking-tight whitespace-nowrap"></h2>
+            <button type="button" id="calendarMonthTitleBtn" title="클릭하면 오늘 날짜로 이동"
+              class="px-2 py-1 rounded-xl hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors">
+              <h2 id="calendarMonthTitle" class="text-base font-extrabold tracking-tight whitespace-nowrap"></h2>
+            </button>
             <button type="button" id="nextMonthBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
           </div>
-          <button type="button" id="todayMonthBtn" class="h-8 px-3 rounded-xl bg-accent-soft text-accent-theme text-xs font-bold whitespace-nowrap shrink-0 transition-colors">오늘</button>
         </div>
 
         <!-- 요일 헤더 (월~일) -->
@@ -268,7 +269,7 @@
 
     <!-- ==================== TAB 4: 가계부 ==================== -->
     <section id="tab-expense" class="hidden space-y-3">
-      <!-- 1. 상단 고정 월 선택 + 총 지출 요약 통합 바 (스크롤 시 여백 변동 없이 완전 고정) -->
+      <!-- 1. 상단 고정 월 선택 + 총 지출 요약 통합 바 -->
       <div class="sticky top-14 z-20 -mt-3.5 -mx-3.5 sm:-mx-5 px-3.5 sm:px-5 py-2.5 bg-bg-light/95 dark:bg-bg-dark/95 backdrop-blur-md border-b border-neutral-200/60 dark:border-neutral-800/70 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <!-- 월 선택 -->
@@ -284,7 +285,7 @@
             </button>
           </div>
 
-          <!-- 총 지출 배지 (탭하면 변동·고정 상세 펼침) -->
+          <!-- 총 지출 배지 -->
           <button type="button" id="expSummaryToggleBtn" aria-expanded="false"
             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent-soft text-accent-theme hover:opacity-90 transition min-w-0">
             <span class="text-[11px] font-bold opacity-80 whitespace-nowrap shrink-0">총 지출</span>
@@ -293,7 +294,7 @@
           </button>
         </div>
 
-        <!-- 접이식 상세 요약 서랍 (총 지출 = 변동 + 고정) -->
+        <!-- 접이식 상세 요약 서랍 -->
         <div id="expSummaryDrawer" class="hidden pt-1 pb-0.5">
           <div class="grid grid-cols-2 gap-2 p-2 rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm">
             <button type="button" id="expCardVariable" class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-elevated-light dark:bg-elevated-dark hover:opacity-85 transition min-w-0">
@@ -308,7 +309,7 @@
         </div>
       </div>
 
-      <!-- 2. 즉시 지출 입력 폼 (진입 즉시 바로 입력 가능) -->
+      <!-- 2. 즉시 지출 입력 폼 -->
       <form id="expTxForm" class="rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm p-3.5 space-y-2.5">
         <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
           <input type="date" id="expTxDate" required class="h-8 px-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-3" />
@@ -328,7 +329,7 @@
         </div>
       </form>
 
-      <!-- 3. 가계부 4개 핵심 탭 (달력 | 내역 | 예산·고정 | 통계) -->
+      <!-- 3. 가계부 4개 핵심 탭 -->
       <div class="rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm overflow-hidden">
         <div class="relative grid grid-cols-4 border-b border-neutral-200/80 dark:border-neutral-800">
           <button type="button" data-exp-subtab="calendar" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">달력</button>
@@ -383,7 +384,6 @@
 
         <!-- [가계부 Sub 3] 예산 · 고정지출 통합 탭 -->
         <div id="exp-panel-fixed" class="hidden p-3 sm:p-4 space-y-5">
-          <!-- 카테고리별 예산 사용률 섹션 -->
           <div class="space-y-2.5">
             <div class="flex items-center justify-between gap-2">
               <div class="flex items-center gap-2 min-w-0">
@@ -395,7 +395,6 @@
             <div id="expBudgetGauges" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
           </div>
 
-          <!-- 고정지출 관리 섹션 -->
           <div class="pt-4 border-t border-neutral-200/70 dark:border-neutral-800 space-y-3">
             <div class="flex items-center justify-between gap-2">
               <span class="text-xs font-extrabold whitespace-nowrap">매월 고정지출</span>
@@ -424,7 +423,7 @@
           </div>
         </div>
 
-        <!-- [가계부 Sub 4] 지출 통계 (핵심 소비 지표 카드 + 차트 2종) -->
+        <!-- [가계부 Sub 4] 지출 통계 -->
         <div id="exp-panel-stats" class="hidden p-3 sm:p-4 space-y-3">
           <div class="grid grid-cols-2 gap-2">
             <div class="rounded-xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/60 dark:border-neutral-800 px-3.5 py-2.5 flex items-center justify-between gap-2 min-w-0">
@@ -456,7 +455,7 @@
     </section>
   </main>
 
-  <!-- 하단 네비게이션 바 (순서: 가계부 | 사진 기록 | 루틴 | To Do) -->
+  <!-- 하단 네비게이션 바 -->
   <nav class="fixed bottom-0 inset-x-0 z-30 bg-surface-light/95 dark:bg-surface-dark/95 backdrop-blur-md border-t border-neutral-200/70 dark:border-neutral-800/80 safe-bottom">
     <div class="max-w-3xl mx-auto grid grid-cols-4 h-14 px-1.5">
       <button type="button" data-tab="expense" class="nav-tab-btn flex flex-col items-center justify-center gap-0.5 text-neutral-400 transition px-1 min-w-0">
@@ -493,9 +492,9 @@
 
   <script>
     // =========================================================================
-    // 1. 상수 및 기본 데이터 (차분한 저채도·파스텔 테마 팔레트 & 공휴일 & 폰트 크기)
+    // 1. 상수 및 기본 데이터
     // =========================================================================
-    const APP_VERSION = 'v1.4.3';
+    const APP_VERSION = 'v1.4.5';
 
     const STORAGE_KEYS = {
       CATEGORIES: 'mydaily_categories_v3',
@@ -504,7 +503,7 @@
       HABITS: 'mydaily_habits_v3',
       HABIT_LOGS: 'mydaily_habit_logs_v3',
       THEME_DARK: 'mydaily_dark_v3',
-      THEME_MODE: 'mydaily_theme_mode_v1', // 'system' | 'light' | 'dark'
+      THEME_MODE: 'mydaily_theme_mode_v1',
       ACCENT_HEX: 'mydaily_accent_v3',
       FONT_SCALE: 'mydaily_font_scale_v1'
     };
@@ -533,7 +532,6 @@
       '#A6859B', '#7A8B99'
     ];
 
-    // 2026~2027 대한민국 법정 공휴일
     const KR_HOLIDAYS = {
       '2026-01-01': '신정',
       '2026-02-16': '',
@@ -682,7 +680,6 @@
       return document.documentElement.classList.contains('dark');
     }
 
-    // 파스텔/저채도 테마 색상도 텍스트 가독성이 또렷하도록 명도·채도 자동 보정
     function getAccessibleAccentText(hex, dark) {
       const { r, g, b } = hexToRgb(hex);
       const rn = r / 255, gn = g / 255, bn = b / 255;
@@ -698,7 +695,6 @@
         }
         h /= 6;
       }
-      // 원색적이지 않은 선을 유지하면서 시인성(명도 대비) 확보
       const adjS = s > 0.05 ? Math.min(0.68, Math.max(0.32, s * 1.15)) : s;
       const adjL = dark ? Math.max(0.68, Math.min(0.80, l + 0.14)) : Math.min(0.39, Math.max(0.27, l - 0.14));
       return `hsl(${Math.round(h * 360)}, ${Math.round(adjS * 100)}%, ${Math.round(adjL * 100)}%)`;
@@ -799,7 +795,6 @@
         if (favLink) favLink.href = icon180;
       }
 
-      // iOS/Android PWA 상단 상태표시줄 배경색을 현재 다크/라이트 헤더 배경색과 일치시켜 하얀 띠 제거
       const statusBarBg = isDarkMode() ? '#141416' : '#FFFFFF';
       const metaTheme = document.querySelector('meta[name="theme-color"]');
       if (metaTheme) metaTheme.setAttribute('content', statusBarBg);
@@ -829,14 +824,11 @@
       } catch {}
     }
 
-    function applyFontScale(scaleId, syncCloud = true) {
+    function applyFontScale(scaleId) {
       const opt = FONT_SCALE_OPTIONS.find(o => o.id === scaleId) || FONT_SCALE_OPTIONS[1];
       state.fontScaleId = opt.id;
       localStorage.setItem(STORAGE_KEYS.FONT_SCALE, opt.id);
       document.documentElement.style.fontSize = `${opt.px}px`;
-      if (syncCloud && typeof scheduleMyDailyCloudSync === 'function') {
-        scheduleMyDailyCloudSync();
-      }
     }
 
     function applyAccentCssVars(hex) {
@@ -873,18 +865,13 @@
       applyAccentColor(state.accentHex);
     }
 
-    function setDarkMode(isDark) {
-      applyThemeMode(isDark ? 'dark' : 'light');
-      rerenderActiveView();
-    }
-
     function initTheme() {
       let savedMode = localStorage.getItem(STORAGE_KEYS.THEME_MODE);
       if (!savedMode) {
         const legacyDark = localStorage.getItem(STORAGE_KEYS.THEME_DARK);
         savedMode = legacyDark === '1' ? 'dark' : (legacyDark === '0' ? 'light' : 'system');
       }
-      applyFontScale(state.fontScaleId, false);
+      applyFontScale(state.fontScaleId);
       applyThemeMode(savedMode);
 
       if (window.matchMedia) {
@@ -901,12 +888,50 @@
     }
 
     // =========================================================================
-    // 4. IndexedDB 미디어 저장소 & HEIC/파일 유틸리티
+    // 4. IndexedDB 미디어 저장소 & 순수 바이너리 DataURL 변환기 & HEIC/파일 유틸리티
     // =========================================================================
     const DB_NAME = 'MyDailyMediaDB_v1';
     const STORE_NAME = 'media';
     let mediaDB = null;
     const mediaUrlCache = new Map();
+
+    // iOS Safari / WebKit 등에서 fetch('data:...') 실패로 사진이 안 뜨는 문제를 원천 해결하는 순수 바이너리 디코더
+    function dataUrlToBlobSync(dataUrl) {
+      if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) return null;
+      try {
+        const commaIdx = dataUrl.indexOf(',');
+        if (commaIdx < 0) return null;
+        const header = dataUrl.slice(5, commaIdx);
+        const mimeMatch = header.match(/^([^;]+)/);
+        const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+        const isBase64 = header.includes(';base64');
+        const rawData = dataUrl.slice(commaIdx + 1);
+
+        if (!isBase64) {
+          return new Blob([decodeURIComponent(rawData)], { type: mime });
+        }
+        const byteString = atob(rawData.replace(/\s/g, ''));
+        const len = byteString.length;
+        const bytes = new Uint8Array(len);
+        for (let i = 0; i < len; i++) {
+          bytes[i] = byteString.charCodeAt(i);
+        }
+        return new Blob([bytes], { type: mime });
+      } catch (e) {
+        console.warn('dataUrlToBlobSync 변환 실패:', e);
+        return null;
+      }
+    }
+
+    function blobToDataUrl(blob) {
+      return new Promise((resolve) => {
+        if (!blob) return resolve(null);
+        const reader = new FileReader();
+        reader.onload = () => resolve(typeof reader.result === 'string' ? reader.result : null);
+        reader.onerror = () => resolve(null);
+        reader.readAsDataURL(blob);
+      });
+    }
 
     function initDB() {
       return new Promise((resolve) => {
@@ -962,7 +987,6 @@
       const cacheKey = `${id}_${useThumb ? 'thumb' : 'full'}`;
       if (mediaUrlCache.has(cacheKey)) return Promise.resolve(mediaUrlCache.get(cacheKey));
 
-      // 해당 미디어가 동영상인지 메타데이터에서 확인
       let expectedType = 'image';
       for (const en of state.entries) {
         const found = (en.media || []).find(m => m.id === id);
@@ -985,12 +1009,11 @@
             if (useThumb) {
               blob = rec.thumbBlob || (expectedType === 'image' ? rec.blob : null);
             } else {
-              // 기존 버그로 동영상 원본 슬롯에 JPEG 썸네일이 잘못 들어간 경우 클라우드에서 재다운로드
               const isCorruptedVideoBlob = expectedType === 'video' && rec.blob && (rec.blob.type || '').startsWith('image/');
-              blob = isCorruptedVideoBlob ? null : rec.blob;
+              blob = isCorruptedVideoBlob ? null : (rec.blob || (expectedType === 'image' ? rec.thumbBlob : null));
             }
           }
-          if (blob) {
+          if (blob && blob.size > 0) {
             const url = URL.createObjectURL(blob);
             mediaUrlCache.set(cacheKey, url);
             return resolve(url);
@@ -1000,7 +1023,12 @@
           }
           resolve(null);
         };
-        req.onerror = () => resolve(null);
+        req.onerror = () => {
+          if (typeof fetchMediaFromCloud === 'function') {
+            return fetchMediaFromCloud(id, useThumb).then(resolve);
+          }
+          resolve(null);
+        };
       });
     }
 
@@ -1160,7 +1188,7 @@
     }
 
     async function generateImageThumbnail(blob, maxSize = 360) {
-      return compressImage(blob, maxSize, 0.85);
+      return compressImage(blob, maxSize, 0.80);
     }
 
     function getVideoDuration(file) {
@@ -1196,7 +1224,7 @@
           try {
             if (!video.videoWidth || !video.videoHeight) return finish(null);
             const canvas = document.createElement('canvas');
-            const max = 480;
+            const max = 420;
             let w = video.videoWidth;
             let h = video.videoHeight;
             if (w > max || h > max) {
@@ -1209,7 +1237,7 @@
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(video, 0, 0, w, h);
-            canvas.toBlob((tb) => finish(tb), 'image/jpeg', 0.84);
+            canvas.toBlob((tb) => finish(tb), 'image/jpeg', 0.80);
           } catch {
             finish(null);
           }
@@ -1411,18 +1439,24 @@
     function openMediaViewer(url, type) {
       const root = document.getElementById('modalRoot');
       root.innerHTML = `
-        <div id="mediaViewerBackdrop" class="animate-fade fixed inset-0 bg-black/92 flex items-center justify-center p-4">
-          <button type="button" id="closeMediaViewerBtn" aria-label="닫기"
-            class="fixed top-4 right-4 z-10 w-10 h-10 rounded-full bg-white/15 text-white flex items-center justify-center text-lg hover:bg-white/25 safe-top">✕</button>
-          <div class="max-w-full max-h-[85vh] flex items-center justify-center">
+        <div id="mediaViewerBackdrop" class="animate-fade fixed inset-0 bg-black/92 flex flex-col items-center justify-center p-4 gap-3">
+          <div class="relative max-w-full max-h-[82vh] flex items-center justify-center">
             ${type === 'video'
-              ? `<video src="${url}" controls autoplay playsinline class="max-w-full max-h-[85vh] rounded-2xl shadow-2xl"></video>`
-              : `<img src="${url}" alt="" class="max-w-full max-h-[85vh] rounded-2xl object-contain shadow-2xl" />`}
+              ? `<video src="${url}" controls autoplay playsinline class="max-w-full max-h-[82vh] rounded-2xl shadow-2xl"></video>`
+              : `<img src="${url}" alt="" class="max-w-full max-h-[82vh] rounded-2xl object-contain shadow-2xl" />`}
+            <button type="button" id="closeMediaViewerTopBtn" aria-label="사진 닫기"
+              class="absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-full bg-black/70 text-white border border-white/25 shadow-lg flex items-center justify-center text-base font-bold hover:bg-black/90">✕</button>
           </div>
+          <button type="button" id="closeMediaViewerBottomBtn" aria-label="닫기"
+            class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 backdrop-blur-sm flex items-center gap-1.5">
+            <span>✕</span>
+            <span>닫기</span>
+          </button>
         </div>
       `;
       root.classList.remove('hidden');
-      document.getElementById('closeMediaViewerBtn').onclick = closeModal;
+      document.getElementById('closeMediaViewerTopBtn').onclick = closeModal;
+      document.getElementById('closeMediaViewerBottomBtn').onclick = closeModal;
       document.getElementById('mediaViewerBackdrop').addEventListener('click', (e) => {
         if (e.target.id === 'mediaViewerBackdrop') closeModal();
       });
@@ -1703,7 +1737,7 @@
     ];
 
     const state = {
-      activeTab: 'todo',           // 'todo' | 'habit' | 'photo' | 'expense'
+      activeTab: 'todo',
       themeMode: localStorage.getItem(STORAGE_KEYS.THEME_MODE) || 'system',
       accentHex: localStorage.getItem(STORAGE_KEYS.ACCENT_HEX) || '#6B8EAD',
       fontScaleId: localStorage.getItem(STORAGE_KEYS.FONT_SCALE) || 'md',
@@ -1716,20 +1750,17 @@
       habits: loadJSON(STORAGE_KEYS.HABITS, defaultHabits),
       habitLogs: loadJSON(STORAGE_KEYS.HABIT_LOGS, {}),
 
-      // 주간 상태 (월요일 기준)
       currentWeekMonday: getMondayOf(todayDate),
       selectedTodoDayKey: todayKeyStr,
-      activeTodoInputDayKey: null,   // 현재 인라인 신규 입력창이 열린 날짜 키
-      editingTodoTarget: null,       // { dateKey, id } 현재 인라인 수정 중인 할 일
+      activeTodoInputDayKey: null,
+      editingTodoTarget: null,
       todoCategoryId: 'all',
       habitCategoryId: 'all',
 
-      // 루틴 달성 현황 상태
-      statsMode: 'week', // 'week' | 'month'
+      statsMode: 'week',
       statsYear: todayDate.getFullYear(),
       statsMonth: todayDate.getMonth(),
 
-      // 사진 기록 캘린더 상태
       photoYear: todayDate.getFullYear(),
       photoMonth: todayDate.getMonth(),
       photoCategoryId: 'all',
@@ -1737,7 +1768,7 @@
     };
 
     // =========================================================================
-    // 7. 햄버거 메뉴 드로어 (화면 옵션 서브 메뉴 분리 + 최하단 앱 버전 표시)
+    // 7. 햄버거 메뉴 드로어 (고정 폭 + 동기화/비밀번호 변경 카드 분리)
     // =========================================================================
     let editingCatId = null;
 
@@ -1746,7 +1777,7 @@
       const root = document.getElementById('drawerRoot');
       root.innerHTML = `
         <div id="drawerBackdrop" class="animate-fade fixed inset-0 bg-black/45 backdrop-blur-[2px] flex justify-end">
-          <div id="drawerPanel" class="animate-drawer w-72 sm:w-80 h-full bg-surface-light dark:bg-surface-dark border-l border-neutral-200/70 dark:border-neutral-800 p-5 overflow-y-auto safe-top safe-bottom shadow-2xl flex flex-col"></div>
+          <div id="drawerPanel" class="animate-drawer w-[292px] sm:w-[320px] shrink-0 h-full bg-surface-light dark:bg-surface-dark border-l border-neutral-200/70 dark:border-neutral-800 p-5 overflow-y-auto safe-top safe-bottom shadow-2xl flex flex-col"></div>
         </div>
       `;
       root.classList.remove('hidden');
@@ -1765,7 +1796,6 @@
     function renderDrawerContent(view = 'main') {
       const panel = document.getElementById('drawerPanel');
       if (!panel) return openHamburgerDrawer(view);
-      const dark = isDarkMode();
 
       let inner = '';
       if (view === 'main') {
@@ -1775,25 +1805,21 @@
             <button type="button" id="closeDrawerBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0">✕</button>
           </div>
           <div class="py-3.5 space-y-2 flex-1">
-            <!-- 화면 옵션 -->
             <button type="button" data-drawer-nav="display" class="w-full flex items-center justify-between p-3.5 gap-2 rounded-2xl bg-elevated-light dark:bg-elevated-dark hover:opacity-90 transition">
               <span class="text-sm font-bold whitespace-nowrap">화면 옵션</span>
               <svg class="w-4 h-4 text-neutral-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
 
-            <!-- 카테고리 관리 -->
             <button type="button" data-drawer-nav="categories" class="w-full flex items-center justify-between p-3.5 gap-2 rounded-2xl bg-elevated-light dark:bg-elevated-dark hover:opacity-90 transition">
               <span class="text-sm font-bold whitespace-nowrap">카테고리 관리</span>
               <svg class="w-4 h-4 text-neutral-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
 
-            <!-- 가계부 관리 -->
             <button type="button" data-drawer-nav="expense_settings" class="w-full flex items-center justify-between p-3.5 gap-2 rounded-2xl bg-elevated-light dark:bg-elevated-dark hover:opacity-90 transition">
               <span class="text-sm font-bold whitespace-nowrap">가계부 관리</span>
               <svg class="w-4 h-4 text-neutral-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
 
-            <!-- 클라우드 동기화 -->
             <button type="button" data-drawer-nav="sync" class="w-full flex items-center justify-between p-3.5 gap-2 rounded-2xl bg-elevated-light dark:bg-elevated-dark hover:opacity-90 transition">
               <span class="text-sm font-bold whitespace-nowrap">클라우드 동기화</span>
               <div class="flex items-center gap-2 shrink-0">
@@ -1802,14 +1828,12 @@
               </div>
             </button>
 
-            <!-- 저장 용량 및 백업 -->
             <button type="button" data-drawer-nav="storage" class="w-full flex items-center justify-between p-3.5 gap-2 rounded-2xl bg-elevated-light dark:bg-elevated-dark hover:opacity-90 transition">
               <span class="text-sm font-bold whitespace-nowrap">저장 용량 및 백업</span>
               <svg class="w-4 h-4 text-neutral-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
           </div>
 
-          <!-- 메뉴 창 최하단 앱 버전 버튼 (누르면 최신 버전 체크 및 즉시 업데이트 반영) -->
           <div class="pt-3 border-t border-neutral-200/60 dark:border-neutral-800/80 text-center shrink-0">
             <button type="button" id="drawerAppVersionBtn"
               class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[11px] font-semibold transition-colors ${
@@ -1834,7 +1858,6 @@
             <button type="button" id="closeDrawerBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0">✕</button>
           </div>
           <div class="py-4 space-y-3">
-            <!-- 1) 화면 모드 (라이트 / 다크 / 시스템) -->
             <div class="p-3.5 rounded-2xl bg-elevated-light dark:bg-elevated-dark space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-bold whitespace-nowrap">화면 모드</span>
@@ -1863,7 +1886,6 @@
               </div>
             </div>
 
-            <!-- 2) 폰트 크기 -->
             <div class="p-3.5 rounded-2xl bg-elevated-light dark:bg-elevated-dark space-y-2.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-sm font-bold whitespace-nowrap">폰트 크기</span>
@@ -1888,29 +1910,28 @@
               </div>
             </div>
 
-            <!-- 3) 앱 테마 색상 -->
             <div class="p-3.5 rounded-2xl bg-elevated-light dark:bg-elevated-dark space-y-3">
               <div class="flex items-center gap-2">
                 <span class="w-3.5 h-3.5 rounded-full border border-white/50 shadow-sm shrink-0" style="background-color: var(--accent-hex);"></span>
                 <span class="text-sm font-bold whitespace-nowrap">앱 테마 색상</span>
               </div>
-              <div class="grid grid-cols-2 gap-2">
+              <div class="grid grid-cols-2 gap-1.5">
                 ${APP_THEME_PRESETS.map(p => {
                   const selected = state.accentHex.toLowerCase() === p.hex.toLowerCase();
                   return `
                     <button type="button" data-pick-accent="${p.hex}"
-                      class="flex items-center gap-2 p-2.5 rounded-xl border text-left transition min-w-0 ${
+                      class="flex items-center gap-2 px-2.5 py-2 rounded-xl border text-left transition min-w-0 ${
                         selected ? 'border-accent-theme bg-accent-soft' : 'border-neutral-200/70 dark:border-neutral-800 bg-surface-light dark:bg-surface-dark'
                       }">
-                      <span class="w-4 h-4 rounded-full shrink-0 shadow-sm" style="background-color:${p.hex};"></span>
-                      <span class="text-xs font-bold truncate whitespace-nowrap">${p.name}</span>
+                      <span class="w-3.5 h-3.5 rounded-full shrink-0 shadow-sm" style="background-color:${p.hex};"></span>
+                      <span class="text-[11px] font-bold truncate whitespace-nowrap">${p.name}</span>
                     </button>
                   `;
                 }).join('')}
               </div>
               <div class="pt-2 border-t border-neutral-200/70 dark:border-neutral-800 flex items-center justify-between gap-2">
-                <span class="text-xs font-bold whitespace-nowrap">직접 색상 선택</span>
-                <input type="color" id="customAccentPicker" value="${state.accentHex}" class="w-9 h-9 rounded-lg border-0 bg-transparent cursor-pointer shrink-0" />
+                <span class="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 whitespace-nowrap">직접 색상 선택</span>
+                <input type="color" id="customAccentPicker" value="${state.accentHex}" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0" />
               </div>
             </div>
           </div>
@@ -1961,7 +1982,7 @@
       } else if (view === 'sync') {
         const connected = Boolean(expUI.ledgerKey);
         inner = `
-          <div class="flex items-center justify-between pb-4 border-b border-neutral-200/70 dark:border-neutral-800">
+          <div class="flex items-center justify-between pb-4 border-b border-neutral-200/70 dark:border-neutral-800 shrink-0">
             <div class="flex items-center gap-2 min-w-0">
               <button type="button" data-drawer-nav="main" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -1970,7 +1991,7 @@
             </div>
             <button type="button" id="closeDrawerBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0">✕</button>
           </div>
-          <div class="py-4 space-y-4">
+          <div class="py-4 space-y-3.5">
             <div class="p-3.5 rounded-2xl ${connected ? 'bg-emerald-500/10 border border-emerald-500/30' : 'bg-elevated-light dark:bg-elevated-dark'} space-y-1.5">
               <div class="flex items-center justify-between gap-2">
                 <span class="text-xs font-extrabold ${connected ? 'text-emerald-600 dark:text-emerald-400' : 'text-neutral-600 dark:text-neutral-300'}">
@@ -1979,53 +2000,36 @@
                 ${connected ? `<button type="button" id="drawerDisconnectSyncBtn" class="text-[11px] font-bold text-rose-500 hover:underline whitespace-nowrap shrink-0">연결 해제</button>` : ''}
               </div>
               <p class="text-[11px] text-neutral-500 dark:text-neutral-400 leading-relaxed">
-                동일한 비밀번호(4자리 이상)로 연결하면 PC·아이패드·스마트폰에서 To Do·루틴·기록·가계부 전체가 실시간으로 동기화됩니다.
+                동일한 비밀번호(4자리 이상)를 입력하면 PC·태블릿·모바일에서 모든 기록·사진·가계부가 실시간 동기화됩니다.
               </p>
             </div>
 
-            <form id="drawerSyncForm" class="p-3.5 rounded-2xl bg-elevated-light dark:bg-elevated-dark space-y-3">
-              <input type="password" id="drawerSyncPassword" minlength="4" required placeholder="동기화 비밀번호 입력 (4자리 이상)"
-                class="w-full h-9 px-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme" />
-              <p class="text-[11px] text-neutral-400 leading-relaxed">
-                연결 해제를 누르기 전까지 새로고침이나 앱 업데이트 후에도 동기화 상태가 계속 유지됩니다.
-              </p>
-              <button type="submit" id="drawerSyncSubmitBtn" class="w-full h-9 rounded-xl btn-accent text-xs font-bold whitespace-nowrap active:scale-[0.99] transition">
-                ${connected ? '비밀번호 변경 / 재연결' : 'My Daily 전체 동기화 연결'}
-              </button>
-            </form>
-          </div>
-        `;
-      } else if (view === 'theme') {
-        inner = `
-          <div class="flex items-center justify-between pb-4 border-b border-neutral-200/70 dark:border-neutral-800">
-            <div class="flex items-center gap-2 min-w-0">
-              <button type="button" data-drawer-nav="main" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0">
-                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-              </button>
-              <h2 class="text-base font-extrabold whitespace-nowrap">앱 테마 색상</h2>
-            </div>
-            <button type="button" id="closeDrawerBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0">✕</button>
-          </div>
-          <div class="py-4 space-y-4">
-            <div class="grid grid-cols-2 gap-2">
-              ${APP_THEME_PRESETS.map(p => {
-                const selected = state.accentHex.toLowerCase() === p.hex.toLowerCase();
-                return `
-                  <button type="button" data-pick-accent="${p.hex}"
-                    class="flex items-center gap-2 p-2.5 rounded-xl border text-left transition min-w-0 ${
-                      selected ? 'border-accent-theme bg-accent-soft' : 'border-neutral-200/70 dark:border-neutral-800 bg-elevated-light dark:bg-elevated-dark'
-                    }">
-                    <span class="w-4 h-4 rounded-full shrink-0 shadow-sm" style="background-color:${p.hex};"></span>
-                    <span class="text-xs font-bold truncate whitespace-nowrap">${p.name}</span>
-                  </button>
-                `;
-              }).join('')}
-            </div>
-
-            <div class="p-3.5 rounded-2xl bg-elevated-light dark:bg-elevated-dark flex items-center justify-between gap-2">
-              <span class="text-xs font-bold whitespace-nowrap">직접 색상 선택</span>
-              <input type="color" id="customAccentPicker" value="${state.accentHex}" class="w-9 h-9 rounded-lg border-0 bg-transparent cursor-pointer shrink-0" />
-            </div>
+            ${!connected ? `
+              <form id="drawerSyncForm" class="p-3.5 rounded-2xl bg-elevated-light dark:bg-elevated-dark space-y-3">
+                <input type="password" id="drawerSyncPassword" minlength="4" required placeholder="동기화 비밀번호 입력 (4자리 이상)"
+                  class="w-full h-9 px-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme" />
+                <button type="submit" id="drawerSyncSubmitBtn" class="w-full h-9 rounded-xl btn-accent text-xs font-bold whitespace-nowrap transition">
+                  동기화
+                </button>
+              </form>
+            ` : `
+              <!-- 연결 상태일 때 표시되는 전용 '비밀번호 변경' 카드 -->
+              <form id="drawerChangePwForm" class="p-3.5 rounded-2xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/70 dark:border-neutral-800 space-y-2.5">
+                <div class="space-y-0.5">
+                  <h3 class="text-xs font-extrabold">비밀번호 변경</h3>
+                  <p class="text-[11px] text-neutral-400 leading-relaxed">기존 데이터와 사진·영상을 그대로 유지한 채 새 비밀번호로 이전합니다.</p>
+                </div>
+                <input type="password" id="drawerCurrentPwInput" minlength="4" required placeholder="현재 비밀번호"
+                  class="w-full h-9 px-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme" />
+                <input type="password" id="drawerNewPwInput" minlength="4" required placeholder="변경할 비밀번호 (4자리 이상)"
+                  class="w-full h-9 px-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme" />
+                <input type="password" id="drawerNewPwConfirmInput" minlength="4" required placeholder="변경할 비밀번호 확인"
+                  class="w-full h-9 px-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme" />
+                <button type="submit" id="drawerChangePwSubmitBtn" class="w-full h-9 rounded-xl btn-accent text-xs font-bold whitespace-nowrap transition">
+                  비밀번호 변경
+                </button>
+              </form>
+            `}
           </div>
         `;
       } else if (view === 'categories') {
@@ -2140,7 +2144,7 @@
                 <select id="backupYearSelect" class="h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none shrink-0">
                   ${years.map(y => `<option value="${y}">${y}년 전체</option>`).join('')}
                 </select>
-                <button type="button" id="downloadBackupZipBtn" class="flex-1 h-8 px-3 rounded-xl btn-accent text-xs font-bold whitespace-nowrap active:scale-95 transition">
+                <button type="button" id="downloadBackupZipBtn" class="flex-1 h-8 px-3 rounded-xl btn-accent text-xs font-bold whitespace-nowrap transition">
                   ZIP 백업 다운로드
                 </button>
               </div>
@@ -2446,6 +2450,7 @@
             showToast('클라우드 동기화가 해제되었습니다.');
           };
         }
+
         const syncForm = panel.querySelector('#drawerSyncForm');
         if (syncForm) {
           syncForm.onsubmit = async (e) => {
@@ -2460,9 +2465,61 @@
               persistSyncKeyPermanently(key);
               await connectAllCloudSync(key);
               renderDrawerContent('sync');
-              showToast('My Daily 전체 클라우드 동기화가 연결되었습니다.');
+              showToast('클라우드 동기화가 연결되었습니다.');
             } finally {
-              if (btn) btn.disabled = false;
+              if (btn) {
+                btn.disabled = false;
+                btn.textContent = '동기화';
+              }
+            }
+          };
+        }
+
+        // 비밀번호 변경 전용 폼 (현재 비밀번호 검증 + 모든 데이터/사진 무손실 마이그레이션)
+        const changePwForm = panel.querySelector('#drawerChangePwForm');
+        if (changePwForm) {
+          changePwForm.onsubmit = async (e) => {
+            e.preventDefault();
+            const curPw = panel.querySelector('#drawerCurrentPwInput').value.trim();
+            const newPw = panel.querySelector('#drawerNewPwInput').value.trim();
+            const newPwConfirm = panel.querySelector('#drawerNewPwConfirmInput').value.trim();
+
+            if (!curPw || newPw.length < 4) {
+              return showToast('비밀번호를 4자리 이상 입력하세요.');
+            }
+            if (newPw !== newPwConfirm) {
+              return showToast('변경할 비밀번호가 서로 일치하지 않습니다.');
+            }
+            if (curPw === newPw) {
+              return showToast('현재 비밀번호와 다른 새 비밀번호를 입력하세요.');
+            }
+
+            const btn = panel.querySelector('#drawerChangePwSubmitBtn');
+            btn.disabled = true;
+            btn.textContent = '데이터 이전 및 변경 중...';
+
+            try {
+              const oldKey = expUI.ledgerKey;
+              const verifyKey = await deriveExpLedgerKey(curPw);
+              if (verifyKey !== oldKey) {
+                showToast('현재 비밀번호가 올바르지 않습니다.');
+                return;
+              }
+
+              const newKey = await deriveExpLedgerKey(newPw);
+              await migrateCloudDataToNewKey(oldKey, newKey);
+              persistSyncKeyPermanently(newKey);
+              await connectAllCloudSync(newKey);
+              renderDrawerContent('sync');
+              showToast('비밀번호 변경 및 전체 데이터 이전이 완료되었습니다.');
+            } catch (err) {
+              console.error('비밀번호 변경 오류:', err);
+              showToast('비밀번호 변경 중 오류가 발생했습니다.');
+            } finally {
+              if (btn) {
+                btn.disabled = false;
+                btn.textContent = '비밀번호 변경';
+              }
             }
           };
         }
@@ -2588,7 +2645,7 @@
     }
 
     // =========================================================================
-    // 8. 주간 네비게이션 + TAB 1 (To Do - 카드별 인라인 추가/수정) + TAB 2 (루틴)
+    // 8. 주간 네비게이션 + TAB 1 (To Do) + TAB 2 (루틴)
     // =========================================================================
     function getWeekDates(mondayDate) {
       return Array.from({ length: 7 }, (_, i) => addDays(mondayDate, i));
@@ -2600,7 +2657,6 @@
       const end = dates[6];
       const f = (d) => `${String(d.getMonth() + 1).padStart(2, '0')}.${String(d.getDate()).padStart(2, '0')}`;
 
-      // 연도 표기 유무가 바뀌지 않도록 항상 심플한 MM.DD ~ MM.DD 포맷으로 통일
       document.getElementById('weekRangeText').textContent = `${f(start)} ~ ${f(end)}`;
 
       const thisMonday = getMondayOf(todayDate);
@@ -2621,7 +2677,7 @@
         : 'text-[11px] font-bold px-2 py-0.5 rounded-full bg-neutral-200/80 dark:bg-neutral-800 text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0';
     }
 
-    // -------------------- [TAB 1] To Do (일자별 카드 클릭 -> 인라인 입력창 & 할 일 수정) --------------------
+    // -------------------- [TAB 1] To Do --------------------
     function renderTodoTab(focusInputKey = null) {
       renderCategoryFilterBar('todoCategoryBar', state.todoCategoryId, (catId) => {
         state.todoCategoryId = catId;
@@ -2666,9 +2722,8 @@
                 ? 'border-accent-theme ring-1 ring-accent-theme shadow-sm'
                 : 'border-neutral-200/70 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700'
             }">
-            <!-- 카드 상단 날짜 헤더 (누르면 해당 날짜 인라인 입력창 토글) -->
             <div data-toggle-inline-header="${dateKey}"
-              class="flex items-center justify-between gap-2 pb-1.5 border-b border-neutral-100 dark:border-neutral-800/80">
+              class="flex items-center justify-between gap-2 pb-2 border-b border-neutral-100 dark:border-neutral-800/80">
               <div class="flex items-center gap-2 min-w-0">
                 <span class="text-sm sm:text-[15px] font-black tracking-tight whitespace-nowrap ${dayColorClass}">
                   ${d.getMonth() + 1}.${d.getDate()} (${DAY_LABELS[idx]})
@@ -2681,62 +2736,62 @@
                 : ''}
             </div>
 
-            <!-- 등록된 To Do 리스트 (체크, 인라인 수정, 삭제) -->
             ${items.length === 0 && !isInputOpen
               ? `<p class="text-xs text-neutral-400/85 dark:text-neutral-500 py-1">날짜를 눌러 할 일을 추가해 보세요</p>`
-              : `<ul class="space-y-1.5">
-                  ${items.map(item => {
-                    const cat = getCategoryById(item.categoryId);
-                    const isEditing = state.editingTodoTarget &&
-                      state.editingTodoTarget.dateKey === dateKey &&
-                      state.editingTodoTarget.id === item.id;
+              : items.length > 0
+                ? `<ul class="space-y-1.5">
+                    ${items.map(item => {
+                      const cat = getCategoryById(item.categoryId);
+                      const isEditing = state.editingTodoTarget &&
+                        state.editingTodoTarget.dateKey === dateKey &&
+                        state.editingTodoTarget.id === item.id;
 
-                    if (isEditing) {
+                      if (isEditing) {
+                        return `
+                          <li class="p-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-accent-theme/60 space-y-1.5" data-todo-edit-box>
+                            <div class="flex items-center gap-1.5">
+                              <select data-edit-todo-cat class="h-8 px-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none max-w-[96px] truncate shrink-0">
+                                ${state.categories.map(c => `<option value="${c.id}" ${c.id === item.categoryId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
+                              </select>
+                              <input type="text" data-edit-todo-text value="${escapeHtml(item.text)}" autocomplete="off"
+                                class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-medium focus:outline-none focus:border-accent-theme" />
+                            </div>
+                            <div class="flex items-center justify-end gap-1.5">
+                              <button type="button" data-cancel-edit-todo class="h-7 px-2.5 rounded-lg bg-surface-light dark:bg-surface-dark text-[11px] font-bold text-neutral-500 whitespace-nowrap">취소</button>
+                              <button type="button" data-save-edit-todo="${dateKey}|${item.id}" class="h-7 px-3 rounded-lg btn-accent text-[11px] font-bold whitespace-nowrap">저장</button>
+                            </div>
+                          </li>
+                        `;
+                      }
+
                       return `
-                        <li class="p-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-accent-theme/60 space-y-1.5" data-todo-edit-box>
-                          <div class="flex items-center gap-1.5">
-                            <select data-edit-todo-cat class="h-8 px-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none max-w-[96px] truncate shrink-0">
-                              ${state.categories.map(c => `<option value="${c.id}" ${c.id === item.categoryId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
-                            </select>
-                            <input type="text" data-edit-todo-text value="${escapeHtml(item.text)}" autocomplete="off"
-                              class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-medium focus:outline-none focus:border-accent-theme" />
-                          </div>
-                          <div class="flex items-center justify-end gap-1.5">
-                            <button type="button" data-cancel-edit-todo class="h-7 px-2.5 rounded-lg bg-surface-light dark:bg-surface-dark text-[11px] font-bold text-neutral-500 whitespace-nowrap">취소</button>
-                            <button type="button" data-save-edit-todo="${dateKey}|${item.id}" class="h-7 px-3 rounded-lg btn-accent text-[11px] font-bold whitespace-nowrap">저장</button>
+                        <li class="flex items-center justify-between gap-1.5">
+                          <button type="button" data-toggle-todo="${dateKey}|${item.id}" class="flex items-center gap-2 min-w-0 flex-1 text-left py-0.5">
+                            <span class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                              item.done
+                                ? 'btn-accent border-transparent text-white'
+                                : 'border-neutral-300 dark:border-neutral-600'
+                            }">
+                              ${item.done ? `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
+                            </span>
+                            <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${cat.color};"></span>
+                            <span class="text-[13px] truncate ${item.done ? 'line-through text-neutral-400' : 'text-neutral-800 dark:text-neutral-100 font-medium'}">${escapeHtml(item.text)}</span>
+                          </button>
+                          <div class="flex items-center shrink-0 ml-2">
+                            <button type="button" data-start-edit-todo="${dateKey}|${item.id}" aria-label="수정"
+                              class="w-6 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-neutral-200/50 dark:hover:bg-neutral-800 transition-colors">${iconEditSvg()}</button>
+                            <button type="button" data-del-todo="${dateKey}|${item.id}" aria-label="삭제"
+                              class="w-6 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">${iconTrashSvg()}</button>
                           </div>
                         </li>
                       `;
-                    }
-
-                    return `
-                      <li class="flex items-center justify-between gap-1.5">
-                        <button type="button" data-toggle-todo="${dateKey}|${item.id}" class="flex items-center gap-2 min-w-0 flex-1 text-left py-0.5">
-                          <span class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
-                            item.done
-                              ? 'btn-accent border-transparent text-white'
-                              : 'border-neutral-300 dark:border-neutral-600'
-                          }">
-                            ${item.done ? `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
-                          </span>
-                          <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${cat.color};"></span>
-                          <span class="text-[13px] truncate ${item.done ? 'line-through text-neutral-400' : 'text-neutral-800 dark:text-neutral-100 font-medium'}">${escapeHtml(item.text)}</span>
-                        </button>
-                        <div class="flex items-center shrink-0 ml-2">
-                          <button type="button" data-start-edit-todo="${dateKey}|${item.id}" aria-label="수정"
-                            class="w-6 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-neutral-200/50 dark:hover:bg-neutral-800 transition-colors">${iconEditSvg()}</button>
-                          <button type="button" data-del-todo="${dateKey}|${item.id}" aria-label="삭제"
-                            class="w-6 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">${iconTrashSvg()}</button>
-                        </div>
-                      </li>
-                    `;
-                  }).join('')}
-                </ul>`
+                    }).join('')}
+                  </ul>`
+                : ''
             }
 
-            <!-- 해당 일자 카드 내 인라인 신규 To Do 입력창 -->
             ${isInputOpen ? `
-              <form data-inline-todo-form="${dateKey}" class="pt-1.5 border-t border-neutral-200/70 dark:border-neutral-800/90 space-y-1.5">
+              <form data-inline-todo-form="${dateKey}" class="${items.length > 0 ? 'pt-2 border-t border-neutral-100 dark:border-neutral-800/80' : 'pt-0.5'}">
                 <div class="flex items-center gap-1.5">
                   <select data-inline-todo-cat class="h-8 px-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none max-w-[96px] truncate shrink-0">
                     ${state.categories.map(c => `<option value="${c.id}" ${c.id === defaultNewCatId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
@@ -2751,7 +2806,6 @@
         `;
       }).join('');
 
-      // 카드 또는 날짜 헤더 클릭 시 해당 날짜 인라인 입력창 토글
       grid.querySelectorAll('[data-select-todo-day]').forEach(card => {
         card.onclick = (e) => {
           if (e.target.closest('button') || e.target.closest('input') || e.target.closest('select') || e.target.closest('form') || e.target.closest('[data-todo-edit-box]')) return;
@@ -2768,7 +2822,6 @@
         };
       });
 
-      // 인라인 신규 To Do 제출 (입력 후에도 입력창 유지하여 연속 등록 및 즉시 확인 가능)
       grid.querySelectorAll('[data-inline-todo-form]').forEach(form => {
         form.onsubmit = (e) => {
           e.preventDefault();
@@ -2793,7 +2846,6 @@
         };
       });
 
-      // 할 일 완료 체크 토글
       grid.querySelectorAll('[data-toggle-todo]').forEach(btn => {
         btn.onclick = (e) => {
           e.stopPropagation();
@@ -2808,7 +2860,6 @@
         };
       });
 
-      // 등록된 할 일 수정 시작
       grid.querySelectorAll('[data-start-edit-todo]').forEach(btn => {
         btn.onclick = (e) => {
           e.stopPropagation();
@@ -2825,7 +2876,6 @@
         };
       });
 
-      // 등록된 할 일 수정 취소
       const cancelEditTodoBtn = grid.querySelector('[data-cancel-edit-todo]');
       if (cancelEditTodoBtn) {
         cancelEditTodoBtn.onclick = (e) => {
@@ -2835,7 +2885,6 @@
         };
       }
 
-      // 등록된 할 일 수정 저장 (버튼 클릭 및 Enter 키 지원)
       const saveEditTodoBtn = grid.querySelector('[data-save-edit-todo]');
       if (saveEditTodoBtn) {
         const commitTodoEdit = () => {
@@ -2876,7 +2925,6 @@
         }
       }
 
-      // 할 일 삭제
       grid.querySelectorAll('[data-del-todo]').forEach(btn => {
         btn.onclick = (e) => {
           e.stopPropagation();
@@ -2952,7 +3000,6 @@
       const weekDates = getWeekDates(state.currentWeekMonday);
       const currentWeekKey = toDateKey(state.currentWeekMonday);
 
-      // 1. 공용 요일 헤더
       const headerEl = document.getElementById('habitMatrixHeader');
       headerEl.innerHTML = weekDates.map((d, idx) => {
         const dk = toDateKey(d);
@@ -2973,7 +3020,6 @@
         `;
       }).join('');
 
-      // 2. 루틴 매트릭스 바디
       const catFilteredHabits = state.habitCategoryId === 'all'
         ? state.habits
         : state.habits.filter(h => h.categoryId === state.habitCategoryId);
@@ -3417,7 +3463,7 @@
 
           <div class="flex items-center gap-2 pt-1.5">
             ${existing ? `<button type="button" id="deleteHabitBtn" class="h-9 px-4 rounded-xl bg-rose-500/12 text-rose-500 text-xs font-bold hover:bg-rose-500/20 whitespace-nowrap transition">삭제</button>` : ''}
-            <button type="submit" class="flex-1 h-9 rounded-xl btn-accent text-xs font-bold shadow-sm whitespace-nowrap active:scale-[0.99] transition">저장</button>
+            <button type="submit" class="flex-1 h-9 rounded-xl btn-accent text-xs font-bold shadow-sm whitespace-nowrap transition">저장</button>
           </div>
         </form>
       `);
@@ -3430,7 +3476,7 @@
         const icons = EMOJI_CATEGORIES[activeEmojiTab]?.icons || [];
         gridEl.innerHTML = icons.map(ic => `
           <button type="button" data-pick-emoji="${ic}"
-            class="h-9 rounded-xl flex items-center justify-center text-lg transition active:scale-95 ${
+            class="h-9 rounded-xl flex items-center justify-center text-lg transition ${
               draft.icon === ic ? 'bg-accent-soft ring-1 ring-accent-theme' : 'hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60'
             }">${ic}</button>
         `).join('');
@@ -3633,6 +3679,14 @@
     // =========================================================================
     // 9. TAB 3: 사진 기록 (월간 캘린더 + 하단 상세 패널 + 작성/수정 모달)
     // =========================================================================
+    function getAdaptivePhotoGridClass(count) {
+      if (count === 1) return 'grid-cols-2 max-w-[240px] sm:max-w-[270px] gap-2';
+      if (count === 2) return 'grid-cols-2 max-w-[340px] sm:max-w-[400px] gap-2';
+      if (count <= 4) return 'grid-cols-3 sm:grid-cols-4 gap-1.5';
+      if (count <= 9) return 'grid-cols-4 sm:grid-cols-5 gap-1.5';
+      return 'grid-cols-5 sm:grid-cols-6 gap-1';
+    }
+
     function renderPhotoTab() {
       renderCategoryFilterBar('photoCategoryBar', state.photoCategoryId, (catId) => {
         state.photoCategoryId = catId;
@@ -3696,7 +3750,7 @@
 
         const cellBgClass = future
           ? 'bg-neutral-100/80 dark:bg-neutral-900/60 border-neutral-200/80 dark:border-neutral-800/90 opacity-50 cursor-not-allowed'
-          : 'bg-elevated-light/85 dark:bg-elevated-dark/85 border-neutral-200/70 dark:border-neutral-800 cursor-pointer active:scale-95';
+          : 'bg-elevated-light/85 dark:bg-elevated-dark/85 border-neutral-200/70 dark:border-neutral-800 cursor-pointer';
 
         cells.push(`
           <button type="button" data-cal-date="${dk}" ${future ? 'disabled' : ''}
@@ -3732,7 +3786,7 @@
 
       grid.querySelectorAll('[data-media-thumb]').forEach(img => {
         getMediaUrl(img.dataset.mediaThumb, true).then(url => {
-          if (url) {
+          if (url && img.isConnected) {
             img.onload = () => img.classList.remove('opacity-0');
             img.src = url;
           }
@@ -3780,7 +3834,7 @@
       panel.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
-            <button type="button" id="detailPrevDayBtn" class="w-8 h-8 rounded-xl bg-elevated-light dark:bg-elevated-dark flex items-center justify-center hover:opacity-80 active:scale-95 transition shrink-0">
+            <button type="button" id="detailPrevDayBtn" class="w-8 h-8 rounded-xl bg-elevated-light dark:bg-elevated-dark flex items-center justify-center hover:opacity-80 transition shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </button>
             <div class="px-1 min-w-0">
@@ -3791,7 +3845,7 @@
             </div>
             <button type="button" id="detailNextDayBtn" ${nextDisabled ? 'disabled' : ''}
               class="w-8 h-8 rounded-xl bg-elevated-light dark:bg-elevated-dark flex items-center justify-center transition shrink-0 ${
-                nextDisabled ? 'opacity-30 cursor-not-allowed' : 'hover:opacity-80 active:scale-95'
+                nextDisabled ? 'opacity-30 cursor-not-allowed' : 'hover:opacity-80'
               }">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
@@ -3808,6 +3862,7 @@
                 const cats = getEntryCategoryIds(entry).map(getCategoryById);
                 const primaryColor = cats[0]?.color || '#6B8EAD';
                 const mediaList = entry.media || [];
+                const adaptiveGridClass = getAdaptivePhotoGridClass(mediaList.length);
 
                 return `
                   <article class="p-3.5 rounded-2xl bg-elevated-light/85 dark:bg-elevated-dark/85 border border-neutral-200/60 dark:border-neutral-800 space-y-2.5">
@@ -3828,13 +3883,13 @@
                     </div>
 
                     ${mediaList.length > 0
-                      ? `<div class="grid ${mediaList.length === 1 ? 'grid-cols-1' : 'grid-cols-2 sm:grid-cols-3'} gap-2">
+                      ? `<div class="grid ${adaptiveGridClass}">
                           ${mediaList.map(m => `
-                            <div data-open-media="${m.id}|${m.type}" class="relative ${mediaList.length === 1 ? 'aspect-[4/3]' : 'aspect-square'} rounded-xl overflow-hidden bg-neutral-200/70 dark:bg-neutral-800 cursor-pointer group">
-                              <img data-detail-thumb="${m.id}" data-single-photo="${mediaList.length === 1 && m.type === 'image' ? '1' : '0'}" alt="" class="smooth-thumb w-full h-full object-cover opacity-0 transition-opacity duration-200" />
+                            <div data-open-media="${m.id}|${m.type}" class="relative aspect-square rounded-xl overflow-hidden bg-neutral-200/70 dark:bg-neutral-800 cursor-pointer group">
+                              <img data-detail-thumb="${m.id}" alt="" class="smooth-thumb w-full h-full object-cover opacity-0 transition-opacity duration-200" />
                               ${m.type === 'video'
                                 ? `<div class="absolute inset-0 bg-black/25 flex items-center justify-center">
-                                    <span class="w-10 h-10 rounded-full bg-black/65 text-white flex items-center justify-center text-sm pl-0.5">▶</span>
+                                    <span class="w-8 h-8 rounded-full bg-black/65 text-white flex items-center justify-center text-xs pl-0.5">▶</span>
                                   </div>`
                                 : ''}
                             </div>
@@ -3882,9 +3937,8 @@
       }
 
       panel.querySelectorAll('[data-detail-thumb]').forEach(img => {
-        const useHighRes = img.dataset.singlePhoto === '1';
-        getMediaUrl(img.dataset.detailThumb, !useHighRes).then(url => {
-          if (url) {
+        getMediaUrl(img.dataset.detailThumb, true).then(url => {
+          if (url && img.isConnected) {
             img.onload = () => img.classList.remove('opacity-0');
             img.src = url;
           }
@@ -3894,8 +3948,9 @@
       panel.querySelectorAll('[data-open-media]').forEach(box => {
         box.onclick = async () => {
           const [id, type] = box.dataset.openMedia.split('|');
-          const url = await getMediaUrl(id, false);
+          const url = await getMediaUrl(id, false) || await getMediaUrl(id, true);
           if (url) openMediaViewer(url, type);
+          else showToast('미디어를 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
         };
       });
 
@@ -4173,11 +4228,9 @@
                 continue;
               }
 
-              // 사진이 1장뿐인 기록이라면 썸네일도 화질 저하 없이 원본 해상도(1280px) 그대로 저장
-              const isSinglePhoto = files.length === 1 && draft.media.length === 0;
-              const thumbBlob = isSinglePhoto ? compressedImg : await generateImageThumbnail(compressedImg, 360);
+              const thumbBlob = await generateImageThumbnail(compressedImg, 360) || compressedImg;
               updateProgress(100, '완료');
-              const previewUrl = URL.createObjectURL(thumbBlob || compressedImg);
+              const previewUrl = URL.createObjectURL(thumbBlob);
 
               draft.media.push({
                 id: 'med-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
@@ -4208,7 +4261,10 @@
         }
 
         const saveBtn = document.getElementById('saveEntryBtn');
-        if (saveBtn) saveBtn.disabled = true;
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.textContent = '동기화 저장 중...';
+        }
 
         try {
           for (const rmId of removedMediaIds) {
@@ -4216,10 +4272,9 @@
           }
 
           const savedMediaMeta = [];
-          const singleImageOnly = draft.media.length === 1 && draft.media[0].type === 'image';
           for (const m of draft.media) {
             if (m.isNew && m.blob) {
-              const effectiveThumb = singleImageOnly ? m.blob : (m.thumbBlob || null);
+              const effectiveThumb = m.thumbBlob || (m.type === 'image' ? await generateImageThumbnail(m.blob, 360) : null);
               await saveMediaToDB(m.id, m.blob, effectiveThumb);
               if (typeof uploadMediaToCloud === 'function') {
                 await uploadMediaToCloud(m.id, m.blob, effectiveThumb, m.type);
@@ -4257,13 +4312,16 @@
           console.error(err);
           showToast('저장 중 오류가 발생했습니다.');
         } finally {
-          if (saveBtn) saveBtn.disabled = false;
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = '저장';
+          }
         }
       };
     }
 
     // =========================================================================
-    // 10. 네비게이션 및 이벤트 바인딩 (4개 하단 탭: To Do | 루틴 | 사진 기록 | 가계부)
+    // 10. 네비게이션 및 이벤트 바인딩
     // =========================================================================
     function switchMainTab(tab) {
       state.activeTab = tab;
@@ -4349,7 +4407,7 @@
         else state.photoMonth++;
         renderPhotoTab();
       };
-      document.getElementById('todayMonthBtn').onclick = () => {
+      document.getElementById('calendarMonthTitleBtn').onclick = () => {
         state.photoYear = todayDate.getFullYear();
         state.photoMonth = todayDate.getMonth();
         state.selectedPhotoDateKey = todayKeyStr;
@@ -4358,7 +4416,7 @@
     }
 
     // =========================================================================
-    // 10.5 TAB 4: 지출 가계부 통합 모듈 (로컬 + Firebase 실시간 동기화 지원)
+    // 10.5 TAB 4: 지출 가계부 통합 모듈 (로컬 + Firebase 실시간 동기화)
     // =========================================================================
     const EXP_FIREBASE_CONFIG = {
       apiKey: "AIzaSyD7IGtcxWY0xCHwOivKpP3rRA9D6Ly6cT4",
@@ -4411,7 +4469,6 @@
     };
 
     const pendingMediaFetch = new Map();
-    const missingCloudMediaIds = new Set();
     let mediaAutoBackfillDone = false;
 
     function getExpMonthKey(y, mZero) {
@@ -4592,85 +4649,76 @@
       return expUI.fbReadyPromise;
     }
 
+    // 기기 간(모바일 ↔ PC) 사진·동영상 100% 전송 및 저장
     async function uploadMediaToCloud(id, blob, thumbBlob = null, type = 'image') {
       if (!expUI.ledgerKey || !blob) return;
       const fb = await preloadExpFirebase();
-      if (!fb || !fb.db || !fb.fs) return;
+      if (!fb || !fb.db || !fb.fs) {
+        showToast('클라우드 연결이 불안정해 사진 동기화에 실패했습니다.');
+        return;
+      }
       try {
-        const blobToDataUrl = (b) => new Promise((res) => {
-          if (!b) return res(null);
-          const reader = new FileReader();
-          reader.onload = () => res(reader.result);
-          reader.onerror = () => res(null);
-          reader.readAsDataURL(b);
-        });
-
-        // Firestore 1MB 문서 제한을 넘지 않도록 안전 기준(620KB) 적용
-        const MAX_DOC_BYTES = 620 * 1024;
+        const MAX_COMBINED_BYTES = 660 * 1024;
         let fullDataUrl = null;
         let thumbDataUrl = null;
         let storageDownloadUrl = null;
         let chunkCount = 0;
 
-        // 1) 이미지인 경우: 620KB 초과 시 동기화용 경량본을 만들어 100% Firestore에 원본 보존
         if (type === 'image') {
-          let syncBlob = blob;
-          if (syncBlob.size > MAX_DOC_BYTES) {
-            const shrunk = await compressImage(syncBlob, 1080, 0.72);
-            if (shrunk && shrunk.size <= MAX_DOC_BYTES) syncBlob = shrunk;
-            else {
-              const shrunkMore = await compressImage(syncBlob, 880, 0.62);
-              if (shrunkMore && shrunkMore.size <= MAX_DOC_BYTES) syncBlob = shrunkMore;
-            }
+          let smallThumb = thumbBlob && thumbBlob.size <= 130 * 1024
+            ? thumbBlob
+            : await generateImageThumbnail(blob, 360);
+          if (smallThumb && smallThumb.size > 130 * 1024) {
+            smallThumb = await compressImage(blob, 300, 0.72);
           }
-          if (syncBlob.size <= MAX_DOC_BYTES) {
-            fullDataUrl = await blobToDataUrl(syncBlob);
+          const thumbBytes = smallThumb ? smallThumb.size : 0;
+          if (smallThumb) {
+            thumbDataUrl = await blobToDataUrl(smallThumb);
           }
 
-          if (thumbBlob && thumbBlob !== blob && thumbBlob.size <= 160 * 1024) {
-            if (!fullDataUrl || (syncBlob.size + thumbBlob.size) <= MAX_DOC_BYTES) {
-              thumbDataUrl = await blobToDataUrl(thumbBlob);
-            }
-          } else if (!fullDataUrl) {
-            const fallbackThumb = await generateImageThumbnail(blob, 480);
-            if (fallbackThumb && fallbackThumb.size <= MAX_DOC_BYTES) {
-              thumbDataUrl = await blobToDataUrl(fallbackThumb);
-            }
+          const maxFullBudget = Math.max(220 * 1024, MAX_COMBINED_BYTES - thumbBytes);
+          let syncBlob = blob;
+          if (syncBlob.size > maxFullBudget) {
+            const s1 = await compressImage(blob, 1080, 0.76);
+            if (s1) syncBlob = s1;
+          }
+          if (syncBlob.size > maxFullBudget) {
+            const s2 = await compressImage(blob, 900, 0.68);
+            if (s2) syncBlob = s2;
+          }
+          if (syncBlob.size > maxFullBudget) {
+            const s3 = await compressImage(blob, 760, 0.60);
+            if (s3) syncBlob = s3;
+          }
+          if (syncBlob && syncBlob.size <= maxFullBudget) {
+            fullDataUrl = await blobToDataUrl(syncBlob);
           }
         } else {
-          // 2) 동영상인 경우: 썸네일은 항상 Firestore 문서에 저장
           if (thumbBlob) {
-            const smallThumb = thumbBlob.size <= 160 * 1024 ? thumbBlob : await generateImageThumbnail(thumbBlob, 360);
-            if (smallThumb && smallThumb.size <= 200 * 1024) {
+            const smallThumb = thumbBlob.size <= 140 * 1024 ? thumbBlob : await generateImageThumbnail(thumbBlob, 360);
+            if (smallThumb && smallThumb.size <= 170 * 1024) {
               thumbDataUrl = await blobToDataUrl(smallThumb);
             }
           }
-          if (blob.size <= MAX_DOC_BYTES - (thumbBlob ? Math.min(thumbBlob.size, 160 * 1024) : 0)) {
+          const maxVidBudget = MAX_COMBINED_BYTES - (thumbBlob ? Math.min(thumbBlob.size, 170 * 1024) : 0);
+          if (blob.size <= maxVidBudget) {
             fullDataUrl = await blobToDataUrl(blob);
           }
         }
 
-        // 3) Firebase Storage 업로드 시도 (성공 시 다운로드 URL을 문서에 직접 기록)
         if (fb.storage && fb.st) {
           try {
             const ext = type === 'video' ? ((blob.type || '').includes('mp4') ? 'mp4' : 'webm') : 'jpg';
             const fullRef = fb.st.ref(fb.storage, `mydaily_media/${expUI.ledgerKey}/${id}_full.${ext}`);
             await fb.st.uploadBytes(fullRef, blob, { contentType: blob.type || (type === 'video' ? 'video/mp4' : 'image/jpeg') });
             storageDownloadUrl = await fb.st.getDownloadURL(fullRef);
-            if (thumbBlob) {
-              const thumbRef = fb.st.ref(fb.storage, `mydaily_media/${expUI.ledgerKey}/${id}_thumb.jpg`);
-              await fb.st.uploadBytes(thumbRef, thumbBlob, { contentType: 'image/jpeg' });
-            }
-          } catch (stErr) {
-            console.warn('Storage 업로드 건너뜀(Firestore 폴백 사용):', stErr);
-          }
+          } catch {}
         }
 
-        // 4) 동영상(또는 대용량 파일)이 Storage에도 못 올라가고 fullDataUrl도 없으면 Firestore 청크 분할 저장 (최대 5MB)
         if (!fullDataUrl && !storageDownloadUrl && blob.size <= 5 * 1024 * 1024) {
           const fullBase64 = await blobToDataUrl(blob);
           if (fullBase64) {
-            const CHUNK_SIZE = 550000;
+            const CHUNK_SIZE = 540000;
             chunkCount = Math.ceil(fullBase64.length / CHUNK_SIZE);
             for (let i = 0; i < chunkCount; i++) {
               const slice = fullBase64.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
@@ -4697,16 +4745,16 @@
             chunkCount,
             updatedAt: Date.now()
           });
-          missingCloudMediaIds.delete(`${id}_true`);
-          missingCloudMediaIds.delete(`${id}_false`);
         }
       } catch (err) {
-        console.warn('미디어 클라우드 업로드 실패:', err);
+        console.error('미디어 클라우드 업로드 실패:', err);
+        showToast('사진 클라우드 업로드 중 오류가 발생했습니다.');
       }
     }
 
+    // 상대 기기에서 올린 사진·동영상을 순수 바이너리 디코더(dataUrlToBlobSync)로 100% 복원
     async function fetchMediaFromCloud(id, useThumb = false) {
-      if (!expUI.ledgerKey || missingCloudMediaIds.has(`${id}_${useThumb}`)) return null;
+      if (!expUI.ledgerKey) return null;
       const key = `${id}_${useThumb ? 'thumb' : 'full'}`;
       if (pendingMediaFetch.has(key)) return pendingMediaFetch.get(key);
 
@@ -4715,31 +4763,28 @@
           const fb = await preloadExpFirebase();
           if (!fb) return null;
 
-          // 1) Firestore 문서에서 먼저 조회 (CORS 제약 없이 즉시 썸네일·원본·청크·다운로드 URL 복원)
-          if (fb.db && fb.fs) {
-            try {
-              const mediaDocRef = fb.fs.doc(fb.db, 'mydaily_media_docs', `${expUI.ledgerKey}_${id}`);
-              const snap = await fb.fs.getDoc(mediaDocRef);
-              if (snap.exists()) {
-                const data = snap.data();
+          for (let attempt = 0; attempt < 3; attempt++) {
+            if (fb.db && fb.fs) {
+              try {
+                const mediaDocRef = fb.fs.doc(fb.db, 'mydaily_media_docs', `${expUI.ledgerKey}_${id}`);
+                const snap = await fb.fs.getDoc(mediaDocRef);
+                if (snap.exists()) {
+                  const data = snap.data();
 
-                if (useThumb) {
-                  const targetThumb = data.thumbDataUrl || (data.type !== 'video' ? data.fullDataUrl : null);
-                  if (targetThumb && targetThumb.startsWith('data:')) {
-                    const res = await fetch(targetThumb);
-                    const blob = await res.blob();
+                  if (useThumb) {
+                    const targetThumb = data.thumbDataUrl || (data.type !== 'video' ? data.fullDataUrl : null);
+                    const blob = dataUrlToBlobSync(targetThumb);
                     if (blob && blob.size > 0) {
                       const existingRec = await getMediaRecord(id);
-                      await saveMediaToDB(id, existingRec?.blob || null, blob);
+                      const fallbackFullBlob = data.type !== 'video' ? (dataUrlToBlobSync(data.fullDataUrl) || blob) : (existingRec?.blob || null);
+                      await saveMediaToDB(id, existingRec?.blob || fallbackFullBlob, blob);
                       const objUrl = URL.createObjectURL(blob);
                       mediaUrlCache.set(key, objUrl);
                       return objUrl;
                     }
-                  }
-                } else {
-                  if (data.fullDataUrl && data.fullDataUrl.startsWith('data:')) {
-                    const res = await fetch(data.fullDataUrl);
-                    const blob = await res.blob();
+                  } else {
+                    const targetFull = data.fullDataUrl || (data.type !== 'video' ? data.thumbDataUrl : null);
+                    const blob = dataUrlToBlobSync(targetFull);
                     if (blob && blob.size > 0) {
                       const existingRec = await getMediaRecord(id);
                       await saveMediaToDB(id, blob, existingRec?.thumbBlob || null);
@@ -4747,52 +4792,56 @@
                       mediaUrlCache.set(key, objUrl);
                       return objUrl;
                     }
-                  }
 
-                  if (data.chunkCount && data.chunkCount > 0) {
-                    const chunkSnaps = await Promise.all(
-                      Array.from({ length: data.chunkCount }, (_, i) =>
-                        fb.fs.getDoc(fb.fs.doc(fb.db, 'mydaily_media_chunks', `${expUI.ledgerKey}_${id}_c${i}`))
-                      )
-                    );
-                    if (chunkSnaps.every(s => s.exists())) {
-                      const joinedDataUrl = chunkSnaps.map(s => s.data().data).join('');
-                      const res = await fetch(joinedDataUrl);
-                      const blob = await res.blob();
-                      if (blob && blob.size > 0) {
-                        const existingRec = await getMediaRecord(id);
-                        await saveMediaToDB(id, blob, existingRec?.thumbBlob || null);
-                        const objUrl = URL.createObjectURL(blob);
-                        mediaUrlCache.set(key, objUrl);
-                        return objUrl;
-                      }
-                    }
-                  }
-
-                  if (data.storageDownloadUrl) {
-                    try {
-                      const resp = await fetch(data.storageDownloadUrl);
-                      if (resp.ok) {
-                        const blob = await resp.blob();
-                        if (blob && blob.size > 0) {
+                    if (data.chunkCount && data.chunkCount > 0) {
+                      const chunkSnaps = await Promise.all(
+                        Array.from({ length: data.chunkCount }, (_, i) =>
+                          fb.fs.getDoc(fb.fs.doc(fb.db, 'mydaily_media_chunks', `${expUI.ledgerKey}_${id}_c${i}`))
+                        )
+                      );
+                      if (chunkSnaps.every(s => s.exists())) {
+                        const joinedDataUrl = chunkSnaps.map(s => s.data().data).join('');
+                        const cBlob = dataUrlToBlobSync(joinedDataUrl);
+                        if (cBlob && cBlob.size > 0) {
                           const existingRec = await getMediaRecord(id);
-                          await saveMediaToDB(id, blob, existingRec?.thumbBlob || null);
-                          const objUrl = URL.createObjectURL(blob);
+                          await saveMediaToDB(id, cBlob, existingRec?.thumbBlob || null);
+                          const objUrl = URL.createObjectURL(cBlob);
                           mediaUrlCache.set(key, objUrl);
                           return objUrl;
                         }
                       }
-                    } catch {
-                      mediaUrlCache.set(key, data.storageDownloadUrl);
-                      return data.storageDownloadUrl;
+                    }
+
+                    if (data.storageDownloadUrl) {
+                      try {
+                        const resp = await fetch(data.storageDownloadUrl);
+                        if (resp.ok) {
+                          const sBlob = await resp.blob();
+                          if (sBlob && sBlob.size > 0) {
+                            const existingRec = await getMediaRecord(id);
+                            await saveMediaToDB(id, sBlob, existingRec?.thumbBlob || null);
+                            const objUrl = URL.createObjectURL(sBlob);
+                            mediaUrlCache.set(key, objUrl);
+                            return objUrl;
+                          }
+                        }
+                      } catch {
+                        mediaUrlCache.set(key, data.storageDownloadUrl);
+                        return data.storageDownloadUrl;
+                      }
                     }
                   }
                 }
+              } catch (e) {
+                console.warn('미디어 조회 재시도 중:', e);
               }
-            } catch {}
+            }
+
+            if (attempt < 2) {
+              await new Promise(r => setTimeout(r, 1200));
+            }
           }
 
-          // 2) Storage 레거시 경로 폴백 조회
           if (fb.storage && fb.st) {
             let mediaType = 'image';
             for (const en of state.entries) {
@@ -4834,7 +4883,6 @@
             }
           }
 
-          missingCloudMediaIds.add(`${id}_${useThumb}`);
           return null;
         } finally {
           pendingMediaFetch.delete(key);
@@ -4872,6 +4920,83 @@
       }
     }
 
+    // 비밀번호 변경 시 기존 키의 모든 데이터(가계부 + 기록 + 사진/동영상)를 새 키로 무손실 이전
+    async function migrateCloudDataToNewKey(oldKey, newKey) {
+      if (!oldKey || !newKey || oldKey === newKey) return;
+      const fb = await preloadExpFirebase();
+      if (!fb || !fb.db || !fb.fs) {
+        throw new Error('Firebase not ready');
+      }
+
+      // 1) 가계부 및 앱 메타데이터 새 키로 저장
+      expData.updatedAt = Date.now();
+      saveJSON(`ledger_data_${newKey}`, expData);
+      await fb.fs.setDoc(fb.fs.doc(fb.db, 'ledgers', newKey), expData);
+
+      expUI.appLastUpdatedAt = Date.now();
+      const appPayload = {
+        categories: state.categories,
+        entries: state.entries,
+        todos: state.todos,
+        habits: state.habits,
+        habitLogs: state.habitLogs,
+        accentHex: state.accentHex,
+        updatedAt: expUI.appLastUpdatedAt
+      };
+      await fb.fs.setDoc(fb.fs.doc(fb.db, 'mydaily_sync', newKey), appPayload);
+
+      // 2) 등록된 모든 사진·동영상 문서를 새 키로 복제 이전
+      const allMedia = [];
+      state.entries.forEach(en => {
+        (en.media || []).forEach(m => allMedia.push(m));
+      });
+
+      for (const m of allMedia) {
+        const oldDocRef = fb.fs.doc(fb.db, 'mydaily_media_docs', `${oldKey}_${m.id}`);
+        const newDocRef = fb.fs.doc(fb.db, 'mydaily_media_docs', `${newKey}_${m.id}`);
+        const oldSnap = await fb.fs.getDoc(oldDocRef);
+
+        if (oldSnap.exists()) {
+          const data = oldSnap.data();
+          const cCount = data.chunkCount || 0;
+          if (cCount > 0) {
+            for (let i = 0; i < cCount; i++) {
+              const oldChunkSnap = await fb.fs.getDoc(fb.fs.doc(fb.db, 'mydaily_media_chunks', `${oldKey}_${m.id}_c${i}`));
+              if (oldChunkSnap.exists()) {
+                await fb.fs.setDoc(fb.fs.doc(fb.db, 'mydaily_media_chunks', `${newKey}_${m.id}_c${i}`), {
+                  ledgerKey: newKey,
+                  mediaId: m.id,
+                  index: i,
+                  data: oldChunkSnap.data().data
+                });
+              }
+            }
+          }
+          await fb.fs.setDoc(newDocRef, {
+            ...data,
+            ledgerKey: newKey,
+            updatedAt: Date.now()
+          });
+        } else {
+          // 로컬 IndexedDB에만 있던 미디어도 새 키로 업로드
+          const rec = await getMediaRecord(m.id);
+          if (rec && rec.blob) {
+            const prevKey = expUI.ledgerKey;
+            expUI.ledgerKey = newKey;
+            await uploadMediaToCloud(m.id, rec.blob, rec.thumbBlob || null, m.type);
+            expUI.ledgerKey = prevKey;
+          }
+        }
+      }
+
+      // 3) 기존 oldKey 문서 정리
+      try {
+        await fb.fs.deleteDoc(fb.fs.doc(fb.db, 'ledgers', oldKey)).catch(() => {});
+        await fb.fs.deleteDoc(fb.fs.doc(fb.db, 'mydaily_sync', oldKey)).catch(() => {});
+        localStorage.removeItem(`ledger_data_${oldKey}`);
+      } catch {}
+    }
+
     async function backfillLocalMediaToCloud() {
       if (!expUI.ledgerKey || mediaAutoBackfillDone) return;
       mediaAutoBackfillDone = true;
@@ -4888,11 +5013,9 @@
         try {
           const docRef = fb.fs.doc(fb.db, 'mydaily_media_docs', `${expUI.ledgerKey}_${rec.id}`);
           const snap = await fb.fs.getDoc(docRef);
-          const needsUpload = !snap.exists() || (
-            !snap.data().fullDataUrl &&
-            !snap.data().storageDownloadUrl &&
-            !(snap.data().chunkCount > 0)
-          );
+          const needsUpload = !snap.exists() ||
+            !snap.data().thumbDataUrl ||
+            (!snap.data().fullDataUrl && !snap.data().storageDownloadUrl && !(snap.data().chunkCount > 0));
           if (needsUpload) {
             await uploadMediaToCloud(rec.id, rec.blob, rec.thumbBlob || null, mType);
           }
@@ -4929,7 +5052,6 @@
             habits: state.habits,
             habitLogs: state.habitLogs,
             accentHex: state.accentHex,
-            fontScaleId: state.fontScaleId,
             updatedAt: expUI.appLastUpdatedAt
           };
           const appRef = expUI.fbMod.doc(expUI.fbDb, 'mydaily_sync', expUI.ledgerKey);
@@ -4951,7 +5073,6 @@
         if (Array.isArray(remote.entries)) {
           state.entries = remote.entries;
           localStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(state.entries));
-          missingCloudMediaIds.clear();
         }
         if (remote.todos && typeof remote.todos === 'object') {
           state.todos = remote.todos;
@@ -4964,9 +5085,6 @@
         if (remote.habitLogs && typeof remote.habitLogs === 'object') {
           state.habitLogs = remote.habitLogs;
           localStorage.setItem(STORAGE_KEYS.HABIT_LOGS, JSON.stringify(state.habitLogs));
-        }
-        if (typeof remote.fontScaleId === 'string') {
-          applyFontScale(remote.fontScaleId, false);
         }
         if (typeof remote.accentHex === 'string' && remote.accentHex.startsWith('#')) {
           state.accentHex = remote.accentHex;
@@ -4995,7 +5113,6 @@
       if (expUI.unsub) { expUI.unsub(); expUI.unsub = null; }
       if (expUI.appUnsub) { expUI.appUnsub(); expUI.appUnsub = null; }
       expUI.ledgerKey = ledgerKey;
-      missingCloudMediaIds.clear();
       mediaAutoBackfillDone = false;
 
       const localCached = loadJSON(`ledger_data_${ledgerKey}`, null);
@@ -5213,7 +5330,6 @@
         `;
       }).join('');
 
-      // 예산 카드 드래그 순서 변경 + 일반 클릭 시 해당 카테고리 내역 필터링 이동
       let draggedId = null;
       let isDraggingBudget = false;
       container.querySelectorAll('.exp-budget-card').forEach(card => {
@@ -5261,12 +5377,10 @@
       });
     }
 
-    // 5만원 단위 6단계 테마 색상 농도 계산 (최대 30만원 = 원색 100%)
     function getExpenseHeatStyle(dayTotal) {
       if (!dayTotal || dayTotal <= 0) {
         return { bgStyle: '', isDarkBg: false };
       }
-      // 1원~5만원미만(1단계), 5~10만(2단계), 10~15만(3단계), 15~20만(4단계), 20~25만(5단계), 25만이상(6단계=원색)
       const step = Math.min(6, Math.floor(dayTotal / 50000) + 1);
       const alphas = [0, 0.14, 0.28, 0.44, 0.62, 0.80, 1.0];
       const alpha = alphas[step];
@@ -5325,7 +5439,6 @@
                 ? 'ring-2 ring-accent-theme border-accent-theme'
                 : (dayTotal > 0 ? '' : 'border-neutral-200/70 dark:border-neutral-800 bg-elevated-light/60 dark:bg-elevated-dark/60 hover:border-neutral-400 dark:hover:border-neutral-600')
             }">
-            <!-- 상단 날짜 행 (고정 높이를 확보해 아래 돼지 이모지/금액과 겹치지 않음) -->
             <div class="w-full flex items-center justify-start shrink-0">
               <span class="text-[11px] font-extrabold leading-none ${
                 isToday
@@ -5336,7 +5449,6 @@
               }">${day}</span>
             </div>
 
-            <!-- 날짜 아래 남은 중앙 영역에 합계금액 또는 🐷 이모지 균형 배치 -->
             <div class="flex-1 w-full flex items-center justify-center min-h-0">
               ${isZero
                 ? `<span class="text-[18px] sm:text-2xl leading-none select-none" aria-label="무지출">🐷</span>`
@@ -5950,7 +6062,6 @@
       bindMoneyCommaInput(document.getElementById('expTxAmount'));
       bindMoneyCommaInput(document.getElementById('expFixedAmount'));
 
-      // 직전 사용한 가계부 카테고리/결제수단 복원 및 변경 시 자동 기억
       const txCatEl = document.getElementById('expTxCategory');
       const txPayEl = document.getElementById('expTxPayment');
       const savedLastInput = loadLastExpInput();
@@ -6047,7 +6158,6 @@
         showToast('고정지출이 추가되었습니다.');
       };
 
-      // 달력 좌우 스와이프 월 이동
       const calPanel = document.getElementById('exp-panel-calendar');
       if (calPanel) {
         let sx = 0, sy = 0;
