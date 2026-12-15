@@ -68,10 +68,32 @@
       background-color: var(--accent-hex);
       color: #ffffff;
     }
-    .text-accent-theme { color: var(--accent-hex); }
+    .text-accent-theme { color: var(--accent-text-hex, var(--accent-hex)); }
     .bg-accent-soft { background-color: var(--accent-soft); }
     .border-accent-theme { border-color: var(--accent-hex); }
     .ring-accent-theme { --tw-ring-color: var(--accent-ring); }
+
+    /* 전체 버튼·아이콘 호버/클릭 시 크기 축소·이동 흔들림 원천 차단 */
+    button, [role="button"], a, label {
+      transform: none !important;
+    }
+
+    /* 가계부 달력 합계 금액 캡슐 배지 (배경 농도와 무관하게 선명하게 읽히는 유리 칩 스타일) */
+    .cal-amount-pill {
+      display: inline-block;
+      padding: 2px 6px;
+      border-radius: 7px;
+      background-color: rgba(255, 255, 255, 0.86);
+      color: #18181B;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    .dark .cal-amount-pill {
+      background-color: rgba(20, 20, 22, 0.84);
+      color: #F4F4F5;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.25);
+    }
 
     @keyframes fadeIn {
       from { opacity: 0; }
@@ -126,7 +148,7 @@
 
       <!-- 햄버거 메뉴 버튼 -->
       <button type="button" id="hamburgerBtn" aria-label="메뉴 열기"
-        class="w-10 h-10 rounded-xl flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition shrink-0">
+        class="w-10 h-10 rounded-xl flex items-center justify-center text-neutral-700 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors shrink-0">
         <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16"/>
         </svg>
@@ -139,14 +161,14 @@
 
     <!-- 공용 주간 네비게이션 (To Do & 루틴 탭 상단) -->
     <div id="sharedWeekNavBar" class="mb-3.5 flex items-center justify-between gap-1.5 px-1">
-      <button type="button" id="prevWeekBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 active:scale-95 transition shrink-0">
+      <button type="button" id="prevWeekBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
       </button>
-      <button type="button" id="weekResetBtn" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-neutral-200/50 dark:hover:bg-neutral-800/70 active:scale-95 transition min-w-0">
+      <button type="button" id="weekResetBtn" class="flex items-center gap-1.5 px-2.5 py-1 rounded-full hover:bg-neutral-200/50 dark:hover:bg-neutral-800/70 transition-colors min-w-0">
         <span id="weekRangeText" class="text-xs sm:text-sm font-extrabold tracking-tight text-neutral-800 dark:text-neutral-100 whitespace-nowrap"></span>
         <span id="weekRelativeBadge" class="text-[11px] font-bold px-2 py-0.5 rounded-full whitespace-nowrap shrink-0"></span>
       </button>
-      <button type="button" id="nextWeekBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 active:scale-95 transition shrink-0">
+      <button type="button" id="nextWeekBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition-colors shrink-0">
         <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
       </button>
     </div>
@@ -156,7 +178,7 @@
       <!-- 카테고리 필터 -->
       <div id="todoCategoryBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
 
-      <!-- 일자별 To Do 카드 리스트 (월~일) - 카드 클릭 시 내부 인라인 입력창 표시 -->
+      <!-- 일자별 To Do 카드 리스트 (월~일) - 날짜 헤더/카드 클릭 시 내부 인라인 입력창 표시 -->
       <div id="todoWeekGrid" class="grid grid-cols-1 md:grid-cols-2 gap-2.5"></div>
     </section>
 
@@ -164,7 +186,7 @@
     <section id="tab-habit" class="hidden space-y-4">
       <div class="flex items-center justify-between gap-2">
         <div id="habitCategoryBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5 flex-1 min-w-0"></div>
-        <button type="button" id="addHabitBtn" class="h-8 px-3 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap active:scale-95 transition">+ 루틴</button>
+        <button type="button" id="addHabitBtn" class="h-8 px-3 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap transition-colors">+ 루틴</button>
       </div>
 
       <!-- 통합 주간 루틴 매트릭스 -->
@@ -217,14 +239,16 @@
         <!-- 월 네비게이션 (오늘 버튼만 유지) -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1 min-w-0">
-            <button type="button" id="prevMonthBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition shrink-0">
+            <button type="button" id="prevMonthBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
             </button>
             <h2 id="calendarMonthTitle" class="text-base font-extrabold px-1.5 tracking-tight whitespace-nowrap"></h2>
-            <button type="button" id="nextMonthBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-95 transition shrink-0">
+            <button type="button" id="nextMonthBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
             </button>
           </div>
+          <button type="button" id="todayMonthBtn" class="h-8 px-3 rounded-xl bg-accent-soft text-accent-theme text-xs font-bold whitespace-nowrap shrink-0 transition-colors">오늘</button>
+        </div>
           <button type="button" id="todayMonthBtn" class="h-8 px-3 rounded-xl bg-accent-soft text-accent-theme text-xs font-bold whitespace-nowrap shrink-0 active:scale-95 transition">오늘</button>
         </div>
 
@@ -242,55 +266,48 @@
     </section>
 
     <!-- ==================== TAB 4: 가계부 ==================== -->
-    <section id="tab-expense" class="hidden space-y-3.5">
-      <!-- 상단 월 선택 바 (스크롤 시 상단 고정) -->
-      <div class="sticky top-14 z-20 -mx-3.5 sm:-mx-5 px-4 sm:px-6 py-2 bg-bg-light/95 dark:bg-bg-dark/95 backdrop-blur-md border-b border-neutral-200/50 dark:border-neutral-800/60 flex items-center justify-between gap-2">
-        <button type="button" id="expPrevMonthBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 active:scale-95 transition shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
-        </button>
-        <button type="button" id="expTodayMonthBtn" class="px-3 py-1 rounded-full hover:bg-neutral-200/50 dark:hover:bg-neutral-800/70 active:scale-95 transition">
-          <span id="expMonthTitle" class="text-sm sm:text-base font-extrabold tracking-tight whitespace-nowrap">2026년 12월</span>
-        </button>
-        <button type="button" id="expNextMonthBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 active:scale-95 transition shrink-0">
-          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
-        </button>
-      </div>
-
-      <!-- 1. 이번 달 총 지출 요약 배너 -->
-      <div class="rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm p-4 space-y-3">
-        <!-- 총 지출 = 변동 + 고정 통합 그룹 카드 -->
-        <div class="rounded-2xl bg-elevated-light dark:bg-elevated-dark p-3.5 space-y-2.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-extrabold text-neutral-600 dark:text-neutral-300 whitespace-nowrap shrink-0">이번 달 총 지출</span>
-            <div id="expSummaryTotal" class="px-3.5 py-1.5 rounded-xl bg-accent-soft text-accent-theme text-lg sm:text-xl font-extrabold tracking-tight tabular-nums whitespace-nowrap truncate">0원</div>
+    <section id="tab-expense" class="hidden space-y-3">
+      <!-- 1. 상단 고정 월 선택 + 총 지출 요약 통합 바 -->
+      <div class="sticky top-14 z-20 -mx-3.5 sm:-mx-5 px-3.5 sm:px-5 py-2 bg-bg-light/95 dark:bg-bg-dark/95 backdrop-blur-md border-b border-neutral-200/50 dark:border-neutral-800/60 space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <!-- 월 선택 -->
+          <div class="flex items-center gap-0.5 shrink-0">
+            <button type="button" id="expPrevMonthBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+            </button>
+            <button type="button" id="expTodayMonthBtn" class="px-2 py-1 rounded-full hover:bg-neutral-200/50 dark:hover:bg-neutral-800/70 transition">
+              <span id="expMonthTitle" class="text-sm sm:text-[15px] font-extrabold tracking-tight whitespace-nowrap">2026년 12월</span>
+            </button>
+            <button type="button" id="expNextMonthBtn" class="w-8 h-8 rounded-full flex items-center justify-center text-neutral-500 dark:text-neutral-400 hover:bg-neutral-200/60 dark:hover:bg-neutral-800 transition shrink-0">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+            </button>
           </div>
 
-          <div class="grid grid-cols-2 gap-2 pt-2 border-t border-neutral-200/70 dark:border-neutral-800/90">
-            <button type="button" id="expCardVariable" class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-surface-dark hover:opacity-85 transition min-w-0">
-              <span class="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">변동</span>
+          <!-- 총 지출 배지 (탭하면 변동·고정 상세 펼침) -->
+          <button type="button" id="expSummaryToggleBtn" aria-expanded="false"
+            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-accent-soft text-accent-theme hover:opacity-90 transition min-w-0">
+            <span class="text-[11px] font-bold opacity-80 whitespace-nowrap shrink-0">총 지출</span>
+            <span id="expSummaryTotal" class="text-xs sm:text-sm font-extrabold tabular-nums truncate whitespace-nowrap">0원</span>
+            <svg id="expSummaryChevron" class="w-3.5 h-3.5 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
+          </button>
+        </div>
+
+        <!-- 접이식 상세 요약 서랍 (총 지출 = 변동 + 고정) -->
+        <div id="expSummaryDrawer" class="hidden pt-1 pb-0.5">
+          <div class="grid grid-cols-2 gap-2 p-2 rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm">
+            <button type="button" id="expCardVariable" class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-elevated-light dark:bg-elevated-dark hover:opacity-85 transition min-w-0">
+              <span class="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">변동 지출</span>
               <span id="expSummaryVariable" class="text-xs font-extrabold tabular-nums truncate whitespace-nowrap">0원</span>
             </button>
-            <button type="button" id="expCardFixed" class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-surface-light dark:bg-surface-dark hover:opacity-85 transition min-w-0">
-              <span class="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">고정</span>
+            <button type="button" id="expCardFixed" class="flex items-center justify-between gap-1.5 px-2.5 py-1.5 rounded-xl bg-elevated-light dark:bg-elevated-dark hover:opacity-85 transition min-w-0">
+              <span class="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">고정 지출</span>
               <span id="expSummaryFixed" class="text-xs font-extrabold tabular-nums truncate whitespace-nowrap">0원</span>
             </button>
           </div>
         </div>
-
-        <!-- 일평균 지출 & 무지출 일수 분리 카드 -->
-        <div class="grid grid-cols-2 gap-2">
-          <div class="rounded-xl bg-elevated-light dark:bg-elevated-dark px-3.5 py-2.5 flex items-center justify-between gap-2 min-w-0">
-            <span class="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">일평균 지출</span>
-            <span id="expSummaryDailyAvg" class="text-xs sm:text-[13px] font-extrabold text-accent-theme tabular-nums truncate whitespace-nowrap">0원</span>
-          </div>
-          <button type="button" id="expCardZero" class="rounded-xl bg-elevated-light dark:bg-elevated-dark px-3.5 py-2.5 flex items-center justify-between gap-2 hover:opacity-85 transition min-w-0">
-            <span class="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">무지출 일수</span>
-            <span id="expSummaryZeroDays" class="text-xs sm:text-[13px] font-extrabold text-emerald-500 tabular-nums whitespace-nowrap shrink-0">0일</span>
-          </button>
-        </div>
       </div>
 
-      <!-- 2. 빠른 지출 내역 입력 폼 (PC 넓은 화면 금액란 비율 확대) -->
+      <!-- 2. 즉시 지출 입력 폼 (진입 즉시 바로 입력 가능) -->
       <form id="expTxForm" class="rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm p-3.5 space-y-2.5">
         <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
           <input type="date" id="expTxDate" required class="h-8 px-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-3" />
@@ -306,16 +323,16 @@
         <div class="flex items-center gap-2">
           <input type="text" id="expTxDesc" required placeholder="지출 내용 (예: 점심 식사, 커피, 장보기)" autocomplete="off"
             class="flex-1 min-w-0 h-8 px-3 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-medium focus:outline-none focus:border-accent-theme" />
-          <button type="submit" class="h-8 px-4 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap active:scale-95 transition">등록</button>
+          <button type="submit" class="h-8 px-4 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap transition">등록</button>
         </div>
       </form>
 
-      <!-- 3. 가계부 4개 서브탭 (달력 | 내역 | 고정지출 | 통계 - 슬라이딩 언더라인) -->
+      <!-- 3. 가계부 4개 핵심 탭 (달력 | 내역 | 예산·고정 | 통계) -->
       <div class="rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm overflow-hidden">
         <div class="relative grid grid-cols-4 border-b border-neutral-200/80 dark:border-neutral-800">
           <button type="button" data-exp-subtab="calendar" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">달력</button>
           <button type="button" data-exp-subtab="list" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">내역</button>
-          <button type="button" data-exp-subtab="fixed" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">고정지출</button>
+          <button type="button" data-exp-subtab="fixed" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">예산·고정</button>
           <button type="button" data-exp-subtab="stats" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">통계</button>
           <div id="expSubtabIndicator" class="pointer-events-none absolute bottom-0 left-0 w-1/4 flex justify-center transition-transform duration-200 ease-out">
             <span class="w-12 h-[2.5px] rounded-full" style="background-color: var(--accent-hex);"></span>
@@ -363,36 +380,62 @@
           <div id="expTransactionList" class="space-y-2.5"></div>
         </div>
 
-        <!-- [가계부 Sub 3] 고정지출 -->
-        <div id="exp-panel-fixed" class="hidden p-3 sm:p-4 space-y-3.5">
-          <div class="flex items-center justify-between gap-2">
-            <span class="text-xs font-bold text-neutral-500 dark:text-neutral-400 whitespace-nowrap">매월 자동 합산 고정지출</span>
-            <span id="expFixedTotalBadge" class="px-2.5 py-1 rounded-xl bg-accent-soft text-accent-theme text-xs font-extrabold tabular-nums whitespace-nowrap shrink-0">0원</span>
+        <!-- [가계부 Sub 3] 예산 · 고정지출 통합 탭 -->
+        <div id="exp-panel-fixed" class="hidden p-3 sm:p-4 space-y-5">
+          <!-- 카테고리별 예산 사용률 섹션 -->
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 min-w-0">
+                <h3 class="text-xs font-extrabold truncate whitespace-nowrap">카테고리별 예산 사용률</h3>
+                <span id="expTotalBudgetBadge" class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-elevated-light dark:bg-elevated-dark text-neutral-500 dark:text-neutral-400 tabular-nums shrink-0 whitespace-nowrap">총 예산 0원</span>
+              </div>
+              <button type="button" id="expBudgetEditBtn" class="px-2.5 py-1 rounded-lg bg-accent-soft text-accent-theme text-[11px] font-bold shrink-0 whitespace-nowrap transition">예산 설정</button>
+            </div>
+            <div id="expBudgetGauges" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
           </div>
 
-          <form id="expFixedForm" class="p-3 rounded-2xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/60 dark:border-neutral-800 space-y-2">
-            <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
-              <input type="number" id="expFixedDay" min="1" max="31" required placeholder="결제일 (1~31)" class="h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-3" />
-              <select id="expFixedCategory" required class="h-8 px-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none min-w-0 sm:col-span-3"></select>
-              <select id="expFixedPayment" required class="h-8 px-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none min-w-0 sm:col-span-2">
-                <option value="계좌이체">계좌이체</option>
-                <option value="신용카드">신용카드</option>
-                <option value="현금">현금</option>
-                <option value="기타">기타</option>
-              </select>
-              <input type="text" id="expFixedAmount" inputmode="numeric" required placeholder="금액 (원)" class="h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-right focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-4" />
+          <!-- 고정지출 관리 섹션 -->
+          <div class="pt-4 border-t border-neutral-200/70 dark:border-neutral-800 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-extrabold whitespace-nowrap">매월 고정지출</span>
+              <span id="expFixedTotalBadge" class="px-2.5 py-0.5 rounded-full bg-accent-soft text-accent-theme text-[11px] font-extrabold tabular-nums whitespace-nowrap shrink-0">0원</span>
             </div>
-            <div class="flex items-center gap-2">
-              <input type="text" id="expFixedTitle" required placeholder="고정지출 내용 (예: 관리비, 통신비, 보험료)" class="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs focus:outline-none focus:border-accent-theme" />
-              <button type="submit" class="h-8 px-3.5 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap active:scale-95 transition">추가</button>
-            </div>
-          </form>
 
-          <div id="expFixedList" class="space-y-2"></div>
+            <form id="expFixedForm" class="p-3 rounded-2xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/60 dark:border-neutral-800 space-y-2">
+              <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
+                <input type="number" id="expFixedDay" min="1" max="31" required placeholder="결제일 (1~31)" class="h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-3" />
+                <select id="expFixedCategory" required class="h-8 px-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none min-w-0 sm:col-span-3"></select>
+                <select id="expFixedPayment" required class="h-8 px-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none min-w-0 sm:col-span-2">
+                  <option value="계좌이체">계좌이체</option>
+                  <option value="신용카드">신용카드</option>
+                  <option value="현금">현금</option>
+                  <option value="기타">기타</option>
+                </select>
+                <input type="text" id="expFixedAmount" inputmode="numeric" required placeholder="금액 (원)" class="h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-right focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-4" />
+              </div>
+              <div class="flex items-center gap-2">
+                <input type="text" id="expFixedTitle" required placeholder="고정지출 내용 (예: 관리비, 통신비, 보험료)" class="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs focus:outline-none focus:border-accent-theme" />
+                <button type="submit" class="h-8 px-3.5 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap transition">추가</button>
+              </div>
+            </form>
+
+            <div id="expFixedList" class="space-y-2"></div>
+          </div>
         </div>
 
-        <!-- [가계부 Sub 4] 지출 통계 -->
-        <div id="exp-panel-stats" class="hidden p-3 sm:p-4">
+        <!-- [가계부 Sub 4] 지출 통계 (핵심 소비 지표 카드 + 차트 2종) -->
+        <div id="exp-panel-stats" class="hidden p-3 sm:p-4 space-y-3">
+          <div class="grid grid-cols-2 gap-2">
+            <div class="rounded-xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/60 dark:border-neutral-800 px-3.5 py-2.5 flex items-center justify-between gap-2 min-w-0">
+              <span class="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">일평균 지출</span>
+              <span id="expSummaryDailyAvg" class="text-xs sm:text-[13px] font-extrabold text-accent-theme tabular-nums truncate whitespace-nowrap">0원</span>
+            </div>
+            <button type="button" id="expCardZero" class="rounded-xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/60 dark:border-neutral-800 px-3.5 py-2.5 flex items-center justify-between gap-2 hover:border-accent-theme transition min-w-0">
+              <span class="text-[11px] font-bold text-neutral-500 dark:text-neutral-400 whitespace-nowrap shrink-0">무지출 일수</span>
+              <span id="expSummaryZeroDays" class="text-xs sm:text-[13px] font-extrabold text-emerald-500 tabular-nums whitespace-nowrap shrink-0">0일</span>
+            </button>
+          </div>
+
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="p-3.5 rounded-2xl bg-elevated-light/70 dark:bg-elevated-dark/70 border border-neutral-200/60 dark:border-neutral-800 space-y-2">
               <h3 class="text-xs font-extrabold whitespace-nowrap">카테고리별 지출 비율 (변동+고정)</h3>
@@ -408,18 +451,6 @@
             </div>
           </div>
         </div>
-      </div>
-
-      <!-- 4. 카테고리별 예산 사용률 (드래그 순서 변경) -->
-      <div class="rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0">
-            <h3 class="text-xs sm:text-sm font-extrabold truncate whitespace-nowrap">카테고리별 예산 사용률</h3>
-            <span id="expTotalBudgetBadge" class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-elevated-light dark:bg-elevated-dark text-neutral-500 dark:text-neutral-400 tabular-nums shrink-0 whitespace-nowrap">총 예산 0원</span>
-          </div>
-          <button type="button" id="expBudgetEditBtn" class="px-2 py-0.5 rounded-lg bg-accent-soft text-accent-theme text-[10.5px] font-bold shrink-0 whitespace-nowrap active:scale-95 transition">설정</button>
-        </div>
-        <div id="expBudgetGauges" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
       </div>
     </section>
   </main>
@@ -463,7 +494,7 @@
     // =========================================================================
     // 1. 상수 및 기본 데이터 (차분한 저채도·파스텔 테마 팔레트 & 공휴일 & 폰트 크기)
     // =========================================================================
-    const APP_VERSION = 'v1.3.0';
+    const APP_VERSION = 'v1.4.1';
 
     const STORAGE_KEYS = {
       CATEGORIES: 'mydaily_categories_v3',
@@ -477,9 +508,9 @@
     };
 
     const FONT_SCALE_OPTIONS = [
-      { id: 'sm', label: '작게', px: 14.5 },
-      { id: 'md', label: '보통', px: 16 },
-      { id: 'lg', label: '크게', px: 17.5 },
+      { id: 'sm', label: '작게', px: 15.5 },
+      { id: 'md', label: '보통', px: 17 },
+      { id: 'lg', label: '크게', px: 18 },
       { id: 'xl', label: '매우 크게', px: 19 }
     ];
 
@@ -649,6 +680,28 @@
       return document.documentElement.classList.contains('dark');
     }
 
+    // 파스텔/저채도 테마 색상도 텍스트 가독성이 또렷하도록 명도·채도 자동 보정
+    function getAccessibleAccentText(hex, dark) {
+      const { r, g, b } = hexToRgb(hex);
+      const rn = r / 255, gn = g / 255, bn = b / 255;
+      const max = Math.max(rn, gn, bn), min = Math.min(rn, gn, bn);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        switch (max) {
+          case rn: h = (gn - bn) / d + (gn < bn ? 6 : 0); break;
+          case gn: h = (bn - rn) / d + 2; break;
+          case bn: h = (rn - gn) / d + 4; break;
+        }
+        h /= 6;
+      }
+      // 원색적이지 않은 선을 유지하면서 시인성(명도 대비) 확보
+      const adjS = s > 0.05 ? Math.min(0.68, Math.max(0.32, s * 1.15)) : s;
+      const adjL = dark ? Math.max(0.68, Math.min(0.80, l + 0.14)) : Math.min(0.39, Math.max(0.27, l - 0.14));
+      return `hsl(${Math.round(h * 360)}, ${Math.round(adjS * 100)}%, ${Math.round(adjL * 100)}%)`;
+    }
+
     function loadJSON(key, fallback) {
       try {
         const raw = localStorage.getItem(key);
@@ -786,9 +839,12 @@
       state.accentHex = hex;
       localStorage.setItem(STORAGE_KEYS.ACCENT_HEX, hex);
       const { r, g, b } = hexToRgb(hex);
+      const dark = isDarkMode();
       document.documentElement.style.setProperty('--accent-hex', hex);
-      document.documentElement.style.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, 0.14)`);
-      document.documentElement.style.setProperty('--accent-ring', `rgba(${r}, ${g}, ${b}, 0.35)`);
+      document.documentElement.style.setProperty('--accent-text-hex', getAccessibleAccentText(hex, dark));
+      document.documentElement.style.setProperty('--accent-soft', `rgba(${r}, ${g}, ${b}, ${dark ? 0.22 : 0.16})`);
+      document.documentElement.style.setProperty('--accent-highlight', `rgba(${r}, ${g}, ${b}, ${dark ? 0.42 : 0.28})`);
+      document.documentElement.style.setProperty('--accent-ring', `rgba(${r}, ${g}, ${b}, 0.38)`);
       updateAppInstallIconsAndManifest(hex);
       if (typeof scheduleMyDailyCloudSync === 'function') {
         scheduleMyDailyCloudSync();
@@ -800,7 +856,7 @@
       localStorage.setItem(STORAGE_KEYS.THEME_DARK, isDark ? '1' : '0');
       const meta = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');
       if (meta) meta.setAttribute('content', isDark ? 'black-translucent' : 'default');
-      updateAppInstallIconsAndManifest(state.accentHex);
+      applyAccentColor(state.accentHex);
       rerenderActiveView();
     }
 
@@ -811,6 +867,14 @@
       document.documentElement.classList.toggle('dark', isDark);
       applyFontScale(state.fontScaleId, false);
       applyAccentColor(state.accentHex);
+    }
+
+    function iconEditSvg(cls = 'w-3.5 h-3.5 block') {
+      return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M4 20h4.586a1 1 0 00.707-.293l10.9-10.9a2 2 0 000-2.828l-2.172-2.172a2 2 0 00-2.828 0l-10.9 10.9A1 1 0 004 15.414V20z"/></svg>`;
+    }
+
+    function iconTrashSvg(cls = 'w-3.5 h-3.5 block') {
+      return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2.1" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>`;
     }
 
     // =========================================================================
@@ -1291,14 +1355,6 @@
         closeModal();
         if (onConfirm) await onConfirm();
       };
-    }
-
-    function iconEditSvg(cls = 'w-3.5 h-3.5') {
-      return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z"/></svg>`;
-    }
-
-    function iconTrashSvg(cls = 'w-3.5 h-3.5') {
-      return `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M14.74 9l-.346 9m-4.788 0L9.26 9m9.968-3.21c.342.052.682.107 1.022.166m-1.022-.165L18.16 19.673a2.25 2.25 0 01-2.244 2.077H8.084a2.25 2.25 0 01-2.244-2.077L4.772 5.79m14.456 0a48.108 48.108 0 00-3.478-.397m-12 .562c.34-.059.68-.114 1.022-.165m0 0a48.11 48.11 0 013.478-.397m7.5 0v-.916c0-1.18-.91-2.164-2.09-2.201a51.964 51.964 0 00-3.32 0c-1.18.037-2.09 1.022-2.09 2.201v.916m7.5 0a48.667 48.667 0 00-7.5 0"/></svg>`;
     }
 
     function openMediaViewer(url, type) {
@@ -1945,9 +2001,9 @@
                       <span class="text-xs font-bold truncate">${escapeHtml(cat.name)}</span>
                     </div>
                     <div class="flex items-center gap-1 shrink-0">
-                      <button type="button" data-edit-cat="${cat.id}" aria-label="수정" class="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-neutral-200/50 dark:hover:bg-neutral-700/50 transition">${iconEditSvg()}</button>
+                      <button type="button" data-edit-cat="${cat.id}" aria-label="수정" class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-neutral-200/50 dark:hover:bg-neutral-700/50 transition-colors">${iconEditSvg()}</button>
                       ${state.categories.length > 1
-                        ? `<button type="button" data-del-cat="${cat.id}" aria-label="삭제" class="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition">${iconTrashSvg()}</button>`
+                        ? `<button type="button" data-del-cat="${cat.id}" aria-label="삭제" class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">${iconTrashSvg()}</button>`
                         : ''}
                     </div>
                   </div>
@@ -2533,37 +2589,33 @@
 
         const dayColorClass = isRed
           ? 'text-rose-500'
-          : (isSat ? 'text-sky-500' : 'text-neutral-800 dark:text-neutral-100');
+          : (isSat ? 'text-sky-500' : 'text-neutral-900 dark:text-white');
 
         return `
           <div data-select-todo-day="${dateKey}"
-            class="rounded-2xl bg-surface-light dark:bg-surface-dark border transition p-3.5 space-y-2.5 cursor-pointer ${
+            class="rounded-2xl bg-surface-light dark:bg-surface-dark border transition-colors p-3.5 space-y-2.5 cursor-pointer ${
               isSelected || isInputOpen
                 ? 'border-accent-theme ring-1 ring-accent-theme shadow-sm'
                 : 'border-neutral-200/70 dark:border-neutral-800 hover:border-neutral-300 dark:hover:border-neutral-700'
             }">
-            <!-- 카드 상단 날짜 & 할 일 추가 버튼 -->
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-1.5 min-w-0">
-                <span class="text-xs sm:text-[13px] font-extrabold whitespace-nowrap ${dayColorClass}">
+            <!-- 카드 상단 날짜 헤더 (누르면 해당 날짜 인라인 입력창 토글) -->
+            <div data-toggle-inline-header="${dateKey}"
+              class="flex items-center justify-between gap-2 pb-1.5 border-b border-neutral-100 dark:border-neutral-800/80">
+              <div class="flex items-center gap-2 min-w-0">
+                <span class="text-sm sm:text-[15px] font-black tracking-tight whitespace-nowrap ${dayColorClass}">
                   ${d.getMonth() + 1}.${d.getDate()} (${DAY_LABELS[idx]})
                 </span>
-                ${holidayName ? `<span class="text-[10px] font-bold text-rose-500 truncate whitespace-nowrap">${escapeHtml(holidayName)}</span>` : ''}
-                ${isToday ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md bg-accent-soft text-accent-theme whitespace-nowrap shrink-0">오늘</span>` : ''}
+                ${holidayName ? `<span class="text-[11px] font-bold text-rose-500 truncate whitespace-nowrap">${escapeHtml(holidayName)}</span>` : ''}
+                ${isToday ? `<span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md bg-accent-soft text-accent-theme whitespace-nowrap shrink-0">오늘</span>` : ''}
               </div>
-              <button type="button" data-open-inline-todo="${dateKey}"
-                class="h-6 px-2 rounded-lg text-[11px] font-bold inline-flex items-center gap-0.5 whitespace-nowrap shrink-0 transition ${
-                  isInputOpen
-                    ? 'bg-neutral-200/80 dark:bg-neutral-800 text-neutral-600 dark:text-neutral-300'
-                    : 'bg-accent-soft text-accent-theme hover:opacity-90'
-                }">
-                ${isInputOpen ? '닫기' : '+ 추가'}
-              </button>
+              ${items.length > 0
+                ? `<span class="text-[11px] font-bold text-neutral-400 tabular-nums whitespace-nowrap shrink-0">${items.filter(it => it.done).length}/${items.length}</span>`
+                : ''}
             </div>
 
             <!-- 등록된 To Do 리스트 (체크, 인라인 수정, 삭제) -->
             ${items.length === 0 && !isInputOpen
-              ? `<p class="text-[11px] text-neutral-400 py-1">카드를 눌러 할 일을 추가하세요</p>`
+              ? `<p class="text-xs text-neutral-400 py-0.5">날짜를 눌러 할 일을 추가하세요</p>`
               : `<ul class="space-y-1.5">
                   ${items.map(item => {
                     const cat = getCategoryById(item.categoryId);
@@ -2590,9 +2642,9 @@
                     }
 
                     return `
-                      <li class="flex items-center justify-between gap-1.5 group">
+                      <li class="flex items-center justify-between gap-1.5">
                         <button type="button" data-toggle-todo="${dateKey}|${item.id}" class="flex items-center gap-2 min-w-0 flex-1 text-left py-0.5">
-                          <span class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition ${
+                          <span class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                             item.done
                               ? 'btn-accent border-transparent text-white'
                               : 'border-neutral-300 dark:border-neutral-600'
@@ -2600,13 +2652,13 @@
                             ${item.done ? `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
                           </span>
                           <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${cat.color};"></span>
-                          <span class="text-xs sm:text-[13px] truncate ${item.done ? 'line-through text-neutral-400' : 'text-neutral-800 dark:text-neutral-100 font-medium'}">${escapeHtml(item.text)}</span>
+                          <span class="text-[13px] truncate ${item.done ? 'line-through text-neutral-400' : 'text-neutral-800 dark:text-neutral-100 font-medium'}">${escapeHtml(item.text)}</span>
                         </button>
                         <div class="flex items-center gap-0.5 shrink-0">
                           <button type="button" data-start-edit-todo="${dateKey}|${item.id}" aria-label="수정"
-                            class="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-neutral-200/50 dark:hover:bg-neutral-800 transition">${iconEditSvg()}</button>
+                            class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-neutral-200/50 dark:hover:bg-neutral-800 transition-colors">${iconEditSvg()}</button>
                           <button type="button" data-del-todo="${dateKey}|${item.id}" aria-label="삭제"
-                            class="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition">${iconTrashSvg()}</button>
+                            class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">${iconTrashSvg()}</button>
                         </div>
                       </li>
                     `;
@@ -2623,7 +2675,7 @@
                   </select>
                   <input type="text" data-inline-todo-input="${dateKey}" placeholder="할 일 입력..." autocomplete="off"
                     class="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs sm:text-[13px] focus:outline-none focus:border-accent-theme" />
-                  <button type="submit" class="h-8 px-3 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap active:scale-95 transition">추가</button>
+                  <button type="submit" class="h-8 px-3 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap transition-colors">추가</button>
                 </div>
               </form>
             ` : ''}
@@ -2631,26 +2683,14 @@
         `;
       }).join('');
 
-      // 카드 본문 클릭 시 해당 카드에 인라인 입력창 열기
+      // 카드 또는 날짜 헤더 클릭 시 해당 날짜 인라인 입력창 토글
       grid.querySelectorAll('[data-select-todo-day]').forEach(card => {
         card.onclick = (e) => {
           if (e.target.closest('button') || e.target.closest('input') || e.target.closest('select') || e.target.closest('form') || e.target.closest('[data-todo-edit-box]')) return;
           const dk = card.dataset.selectTodoDay;
           state.selectedTodoDayKey = dk;
-          state.activeTodoInputDayKey = dk;
           state.editingTodoTarget = null;
-          renderTodoTab(dk);
-        };
-      });
-
-      // 우측 상단 '+ 추가 / 닫기' 버튼
-      grid.querySelectorAll('[data-open-inline-todo]').forEach(btn => {
-        btn.onclick = (e) => {
-          e.stopPropagation();
-          const dk = btn.dataset.openInlineTodo;
-          state.selectedTodoDayKey = dk;
-          state.editingTodoTarget = null;
-          if (state.activeTodoInputDayKey === dk) {
+          if (state.activeTodoInputDayKey === dk && e.target.closest('[data-toggle-inline-header]')) {
             state.activeTodoInputDayKey = null;
             renderTodoTab();
           } else {
@@ -3711,8 +3751,8 @@
                         `).join('')}
                       </div>
                       <div class="flex items-center gap-1 shrink-0">
-                        <button type="button" data-edit-entry="${entry.id}" aria-label="수정" class="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60 transition">${iconEditSvg()}</button>
-                        <button type="button" data-del-entry="${entry.id}" aria-label="삭제" class="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition">${iconTrashSvg()}</button>
+                        <button type="button" data-edit-entry="${entry.id}" aria-label="수정" class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-neutral-200/60 dark:hover:bg-neutral-700/60 transition-colors">${iconEditSvg()}</button>
+                        <button type="button" data-del-entry="${entry.id}" aria-label="삭제" class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">${iconTrashSvg()}</button>
                       </div>
                     </div>
 
@@ -4921,7 +4961,7 @@
 
       let html = '';
       for (let i = 0; i < firstDow; i++) {
-        html += `<div class="min-h-[58px] sm:min-h-[78px] rounded-xl"></div>`;
+        html += `<div class="min-h-[62px] sm:min-h-[82px] rounded-xl"></div>`;
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
@@ -4939,36 +4979,30 @@
           ? 'text-white'
           : ((dow === 0 || isHoliday) ? 'text-rose-500' : (dow === 6 ? 'text-sky-500' : 'text-neutral-700 dark:text-neutral-200'));
 
-        const amountTextColor = isDarkBg
-          ? 'text-white'
-          : 'text-neutral-800 dark:text-neutral-100';
-
         html += `
           <button type="button" data-exp-cal-date="${ds}" style="${bgStyle}"
-            class="min-h-[58px] sm:min-h-[78px] p-1 sm:p-1.5 rounded-xl border text-left flex flex-col justify-between transition overflow-hidden ${
+            class="relative min-h-[62px] sm:min-h-[82px] p-1.5 rounded-xl border flex items-center justify-center transition-colors overflow-hidden ${
               isSel
                 ? 'ring-2 ring-accent-theme border-accent-theme'
                 : (dayTotal > 0 ? '' : 'border-neutral-200/70 dark:border-neutral-800 bg-elevated-light/60 dark:bg-elevated-dark/60 hover:border-neutral-400 dark:hover:border-neutral-600')
             }">
-            <div class="flex items-center justify-between w-full">
-              <span class="text-[11px] font-extrabold ${
-                isToday
-                  ? (isDarkBg
-                      ? 'w-5 h-5 rounded-full bg-white text-neutral-900 inline-flex items-center justify-center text-[10px]'
-                      : 'w-5 h-5 rounded-full btn-accent text-white inline-flex items-center justify-center text-[10px]')
-                  : dayColor
-              }">${day}</span>
-            </div>
+            <!-- 좌측 상단 날짜 고정 배치 (중앙 콘텐츠 정렬에 영향을 주지 않음) -->
+            <span class="absolute top-1 left-1.5 text-[11px] font-extrabold leading-none ${
+              isToday
+                ? (isDarkBg
+                    ? 'w-4 h-4 rounded-full bg-white text-neutral-900 inline-flex items-center justify-center text-[9.5px]'
+                    : 'w-4 h-4 rounded-full btn-accent text-white inline-flex items-center justify-center text-[9.5px]')
+                : dayColor
+            }">${day}</span>
 
-            <div class="w-full my-auto flex items-center justify-center">
-              ${isZero
-                ? `<span class="text-lg sm:text-2xl leading-none select-none" aria-label="무지출">🐷</span>`
-                : (dayTotal > 0
-                    ? `<span class="sm:hidden text-[9.5px] font-extrabold tabular-nums leading-none whitespace-nowrap ${amountTextColor}">${fmtCompactKRW(dayTotal)}</span>
-                       <span class="hidden sm:block text-[11px] font-extrabold tabular-nums truncate text-center w-full ${amountTextColor}">${fmtNum(dayTotal)}</span>`
-                    : '')
-              }
-            </div>
+            <!-- 네모칸 전체 기준 정중앙에 합계금액(반투명 캡슐 배지) 또는 🐷 이모지 배치 -->
+            ${isZero
+              ? `<span class="text-xl sm:text-2xl leading-none select-none" aria-label="무지출">🐷</span>`
+              : (dayTotal > 0
+                  ? `<span class="sm:hidden text-[10px] font-extrabold tabular-nums leading-tight whitespace-nowrap cal-amount-pill">${fmtCompactKRW(dayTotal)}</span>
+                     <span class="hidden sm:inline-block text-[11px] font-extrabold tabular-nums leading-tight max-w-full truncate cal-amount-pill">${fmtNum(dayTotal)}</span>`
+                  : '')
+            }
           </button>
         `;
       }
@@ -4994,11 +5028,11 @@
             <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold text-white shrink-0 whitespace-nowrap" style="background-color:${cat.color};">${escapeHtml(cat.name)}</span>
             <span class="text-xs font-semibold truncate">${escapeHtml(tx.desc)}</span>
           </div>
-          <div class="flex items-center gap-1.5 shrink-0">
+          <div class="flex items-center gap-1 shrink-0">
             <span class="hidden sm:inline text-[10.5px] px-1.5 py-0.5 rounded bg-elevated-light dark:bg-elevated-dark text-neutral-400 whitespace-nowrap">${escapeHtml(tx.payment)}</span>
             <span class="text-xs font-extrabold tabular-nums whitespace-nowrap mr-0.5">${fmtNum(tx.amount)}원</span>
-            <button type="button" data-exp-edit-tx="${tx.id}" aria-label="수정" class="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-elevated-light dark:hover:bg-elevated-dark transition">${iconEditSvg()}</button>
-            <button type="button" data-exp-del-tx="${tx.id}" aria-label="삭제" class="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition">${iconTrashSvg()}</button>
+            <button type="button" data-exp-edit-tx="${tx.id}" aria-label="수정" class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-elevated-light dark:hover:bg-elevated-dark transition-colors">${iconEditSvg()}</button>
+            <button type="button" data-exp-del-tx="${tx.id}" aria-label="삭제" class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">${iconTrashSvg()}</button>
           </div>
         </div>
       `;
@@ -5114,10 +5148,10 @@
               <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold text-white shrink-0 whitespace-nowrap" style="background-color:${cat.color};">${escapeHtml(cat.name)}</span>
               <span class="text-xs font-semibold truncate">${escapeHtml(item.title)}</span>
             </div>
-            <div class="flex items-center gap-1.5 shrink-0">
+            <div class="flex items-center gap-1 shrink-0">
               <span class="text-xs font-extrabold tabular-nums whitespace-nowrap mr-0.5">${fmtNum(item.amount)}원</span>
-              <button type="button" data-exp-edit-fix="${item.id}" aria-label="수정" class="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-surface-light dark:hover:bg-surface-dark transition">${iconEditSvg()}</button>
-              <button type="button" data-exp-del-fix="${item.id}" aria-label="삭제" class="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition">${iconTrashSvg()}</button>
+              <button type="button" data-exp-edit-fix="${item.id}" aria-label="수정" class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-surface-light dark:hover:bg-surface-dark transition-colors">${iconEditSvg()}</button>
+              <button type="button" data-exp-del-fix="${item.id}" aria-label="삭제" class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">${iconTrashSvg()}</button>
             </div>
           </div>
         `;
@@ -5360,7 +5394,7 @@
                     <input type="text" inputmode="numeric" data-exp-cat-budget="${cat.id}" value="${curB > 0 ? fmtNum(curB) : ''}" placeholder="미설정"
                       class="w-24 h-8 px-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-right focus:outline-none" />
                     ${expData.categories.length > 1
-                      ? `<button type="button" data-exp-cat-del="${cat.id}" aria-label="삭제" class="w-7 h-7 rounded-lg flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 shrink-0 transition">${iconTrashSvg()}</button>`
+                      ? `<button type="button" data-exp-cat-del="${cat.id}" aria-label="삭제" class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 shrink-0 transition-colors">${iconTrashSvg()}</button>`
                       : ''}
                   </div>
                 `;
@@ -5581,6 +5615,18 @@
 
       document.getElementById('expBudgetEditBtn').onclick = openExpCategoryModal;
 
+      const summaryToggleBtn = document.getElementById('expSummaryToggleBtn');
+      const summaryDrawer = document.getElementById('expSummaryDrawer');
+      const summaryChevron = document.getElementById('expSummaryChevron');
+      if (summaryToggleBtn && summaryDrawer) {
+        summaryToggleBtn.onclick = () => {
+          const isOpen = !summaryDrawer.classList.contains('hidden');
+          summaryDrawer.classList.toggle('hidden', isOpen);
+          summaryToggleBtn.setAttribute('aria-expanded', String(!isOpen));
+          if (summaryChevron) summaryChevron.classList.toggle('rotate-180', !isOpen);
+        };
+      }
+
       document.getElementById('expCardVariable').onclick = () => switchExpSubTab('list');
       document.getElementById('expCardFixed').onclick = () => switchExpSubTab('fixed');
       document.getElementById('expCardZero').onclick = () => switchExpSubTab('calendar');
@@ -5638,6 +5684,7 @@
         showToast('고정지출이 추가되었습니다.');
       };
 
+      // 달력 좌우 스와이프 월 이동
       const calPanel = document.getElementById('exp-panel-calendar');
       if (calPanel) {
         let sx = 0, sy = 0;
@@ -5657,67 +5704,30 @@
     }
 
     // =========================================================================
-    // 11. 앱 시작
+    // 11. 앱 시작 및 자동 업데이트 감지
     // =========================================================================
-    // 11. 앱 시작 & 배포 시 자동 업데이트 감지
-    // =========================================================================
-    function setupAutoUpdateWatcher() {
-      let reloading = false;
-      const triggerReload = () => {
-        if (reloading) return;
-        reloading = true;
-        window.location.reload();
-      };
+    function checkAppAutoUpdate() {
+      const prevVer = localStorage.getItem('mydaily_last_version');
+      if (prevVer && prevVer !== APP_VERSION) {
+        localStorage.setItem('mydaily_last_version', APP_VERSION);
+        showToast(`최신 버전(${APP_VERSION})으로 자동 업데이트되었습니다.`);
+      } else {
+        localStorage.setItem('mydaily_last_version', APP_VERSION);
+      }
 
       if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('/sw.js', { updateViaCache: 'none' }).then((reg) => {
+        navigator.serviceWorker.register('/sw.js').then((reg) => {
           reg.update().catch(() => {});
-          if (reg.waiting) {
-            reg.waiting.postMessage({ type: 'SKIP_WAITING' });
-          }
           reg.addEventListener('updatefound', () => {
             const newWorker = reg.installing;
             if (!newWorker) return;
             newWorker.addEventListener('statechange', () => {
               if (newWorker.state === 'installed' && navigator.serviceWorker.controller) {
-                newWorker.postMessage({ type: 'SKIP_WAITING' });
+                window.location.reload();
               }
             });
           });
-          document.addEventListener('visibilitychange', () => {
-            if (document.visibilityState === 'visible') {
-              reg.update().catch(() => {});
-            }
-          });
-          setInterval(() => reg.update().catch(() => {}), 5 * 60 * 1000);
         }).catch(() => {});
-
-        navigator.serviceWorker.addEventListener('controllerchange', triggerReload);
-      }
-
-      // 배포된 index.html 파일 변경 여부 자동 감지 (캐시 우회 비교)
-      if (window.location.protocol.startsWith('http')) {
-        let initialFingerprint = null;
-        const checkHtmlRelease = async () => {
-          try {
-            const res = await fetch(window.location.pathname || '/', {
-              cache: 'no-store',
-              headers: { 'Cache-Control': 'no-cache' }
-            });
-            if (!res.ok) return;
-            const htmlText = await res.text();
-            const fingerprint = `${htmlText.length}_${htmlText.slice(0, 400)}_${htmlText.slice(-400)}`;
-            if (initialFingerprint === null) {
-              initialFingerprint = fingerprint;
-            } else if (initialFingerprint !== fingerprint) {
-              triggerReload();
-            }
-          } catch {}
-        };
-        checkHtmlRelease();
-        document.addEventListener('visibilitychange', () => {
-          if (document.visibilityState === 'visible') checkHtmlRelease();
-        });
       }
     }
 
@@ -5727,7 +5737,7 @@
       bindEvents();
       initExpenseModule();
       switchMainTab('todo');
-      setupAutoUpdateWatcher();
+      checkAppAutoUpdate();
     };
   </script>
 </body>
