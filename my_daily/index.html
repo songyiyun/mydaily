@@ -60,9 +60,35 @@
 
     .safe-top { padding-top: var(--safe-top); }
     .safe-bottom { padding-bottom: var(--safe-bottom); }
+    .safe-top-pad { padding-top: calc(1.25rem + var(--safe-top)) !important; }
+    .safe-bottom-pad { padding-bottom: calc(1.25rem + var(--safe-bottom)) !important; }
+    .sticky-below-header { top: calc(3.5rem + var(--safe-top)); }
+    .toast-safe-bottom { bottom: calc(4.25rem + var(--safe-bottom)); }
 
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+    /* 모바일 롱프레스 드래그 시 텍스트 선택/팝업 간섭 방지 */
+    .habit-item-row,
+    .exp-budget-card,
+    [data-cat-filter],
+    [data-cat-drag-handle],
+    [data-exp-cat-drag] {
+      -webkit-touch-callout: none;
+      -webkit-user-select: none;
+      user-select: none;
+    }
+
+    /* iOS Safari 날짜 입력창 높이·정렬 통일 */
+    input[type="date"] {
+      -webkit-appearance: none;
+      appearance: none;
+      display: inline-flex;
+      align-items: center;
+    }
+    input[type="date"]::-webkit-date-and-time-value {
+      text-align: left;
+    }
 
     .btn-accent {
       background-color: var(--accent-hex);
@@ -285,7 +311,7 @@
     <!-- ==================== TAB 4: 가계부 ==================== -->
     <section id="tab-expense" class="hidden space-y-3">
       <!-- 1. 상단 고정 월 선택 + 총 지출 요약 통합 바 -->
-      <div class="sticky top-14 z-20 -mt-3.5 -mx-3.5 sm:-mx-5 px-3.5 sm:px-5 py-2.5 bg-bg-light/95 dark:bg-bg-dark/95 backdrop-blur-md border-b border-neutral-200/60 dark:border-neutral-800/70 space-y-2">
+      <div class="sticky sticky-below-header z-20 -mt-3.5 -mx-3.5 sm:-mx-5 px-3.5 sm:px-5 py-2.5 bg-bg-light/95 dark:bg-bg-dark/95 backdrop-blur-md border-b border-neutral-200/60 dark:border-neutral-800/70 space-y-2">
         <div class="flex items-center justify-between gap-2">
           <!-- 월 선택 -->
           <div class="flex items-center gap-0.5 shrink-0">
@@ -455,7 +481,7 @@
               <!-- 1줄: 카드사 / 상품명 / 무·유·부 선택 -->
               <div class="flex items-center gap-2">
                 <select id="expInstCard" required aria-label="카드사"
-                  class="w-[62px] shrink-0 h-8 px-1.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-center focus:outline-none focus:border-accent-theme">
+                  class="min-w-[60px] shrink-0 h-8 px-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-center focus:outline-none focus:border-accent-theme">
                   <option value="현대">현대</option>
                   <option value="신한">신한</option>
                   <option value="롯데">롯데</option>
@@ -465,7 +491,7 @@
                 <input type="text" id="expInstTitle" required placeholder="상품명" autocomplete="off"
                   class="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-medium focus:outline-none focus:border-accent-theme" />
                 <select id="expInstInterest" required aria-label="이자 구분"
-                  class="w-[82px] shrink-0 h-8 px-1.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold text-center focus:outline-none focus:border-accent-theme">
+                  class="min-w-[84px] shrink-0 h-8 px-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold text-center focus:outline-none focus:border-accent-theme">
                   <option value="free">무이자</option>
                   <option value="paid">유이자</option>
                   <option value="partial">부분무이자</option>
@@ -484,9 +510,9 @@
 
               <!-- 3줄: 월 할부금 (자동) / 비고 (선택) + 추가 버튼 -->
               <div class="flex items-center gap-2">
-                <div class="relative w-[38%] min-w-[104px] shrink-0">
+                <div class="relative w-[42%] min-w-[110px] shrink-0">
                   <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[10.5px] font-bold text-neutral-400">월</span>
-                  <input type="text" id="expInstMonthly" inputmode="numeric" required placeholder="월 할부금 (자동)"
+                  <input type="text" id="expInstMonthly" inputmode="numeric" required placeholder="할부금 (자동)"
                     class="w-full h-8 pl-6 pr-2.5 rounded-xl bg-surface-light/85 dark:bg-surface-dark/85 border border-neutral-200/80 dark:border-neutral-700 text-xs font-extrabold text-right text-accent-theme focus:outline-none focus:border-accent-theme min-w-0" />
                 </div>
                 <input type="text" id="expInstMemo" placeholder="비고 (선택)" autocomplete="off"
@@ -512,18 +538,10 @@
             </button>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-            <div class="p-3.5 rounded-2xl bg-elevated-light/70 dark:bg-elevated-dark/70 border border-neutral-200/60 dark:border-neutral-800 space-y-2">
-              <h3 class="text-xs font-extrabold whitespace-nowrap">카테고리별 지출 비율</h3>
-              <div class="relative h-52 w-full flex items-center justify-center">
-                <canvas id="expCategoryChart"></canvas>
-              </div>
-            </div>
-            <div class="p-3.5 rounded-2xl bg-elevated-light/70 dark:bg-elevated-dark/70 border border-neutral-200/60 dark:border-neutral-800 space-y-2">
-              <h3 class="text-xs font-extrabold whitespace-nowrap">결제수단별 지출 현황</h3>
-              <div class="relative h-52 w-full">
-                <canvas id="expPaymentChart"></canvas>
-              </div>
+          <div class="p-3.5 rounded-2xl bg-elevated-light/70 dark:bg-elevated-dark/70 border border-neutral-200/60 dark:border-neutral-800 space-y-2">
+            <h3 class="text-xs font-extrabold whitespace-nowrap">카테고리별 지출 비율</h3>
+            <div class="relative h-56 sm:h-60 w-full flex items-center justify-center">
+              <canvas id="expCategoryChart"></canvas>
             </div>
           </div>
         </div>
@@ -564,13 +582,13 @@
   <!-- 모달 / 드로어 / 토스트 루트 -->
   <div id="modalRoot" class="hidden fixed inset-0 z-50"></div>
   <div id="drawerRoot" class="hidden fixed inset-0 z-50"></div>
-  <div id="toastRoot" class="fixed bottom-16 left-1/2 -translate-x-1/2 z-[60] pointer-events-none"></div>
+  <div id="toastRoot" class="fixed toast-safe-bottom left-1/2 -translate-x-1/2 z-[60] pointer-events-none"></div>
 
   <script>
     // =========================================================================
     // 1. 상수 및 기본 데이터
     // =========================================================================
-    const APP_VERSION = 'v1.6.1';
+    const APP_VERSION = 'v1.7.0';
 
     const STORAGE_KEYS = {
       CATEGORIES: 'mydaily_categories_v3',
@@ -1472,16 +1490,23 @@
     // =========================================================================
     // 5. 공용 UI 유틸리티 (모달, 확인창, 아이콘 헬퍼, 미디어 뷰어, 토스트)
     // =========================================================================
+    function syncBodyScrollLock() {
+      const modalOpen = !document.getElementById('modalRoot')?.classList.contains('hidden');
+      const drawerOpen = !document.getElementById('drawerRoot')?.classList.contains('hidden');
+      document.body.style.overflow = (modalOpen || drawerOpen) ? 'hidden' : '';
+    }
+
     function openModal(innerHtml) {
       const root = document.getElementById('modalRoot');
       root.innerHTML = `
         <div id="modalBackdrop" class="animate-fade fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div class="animate-slide-up w-full sm:max-w-md max-h-[90vh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 p-5 safe-bottom shadow-2xl">
+          <div class="animate-slide-up w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 p-5 safe-bottom-pad shadow-2xl">
             ${innerHtml}
           </div>
         </div>
       `;
       root.classList.remove('hidden');
+      syncBodyScrollLock();
       document.getElementById('modalBackdrop').addEventListener('click', (e) => {
         if (e.target.id === 'modalBackdrop') closeModal();
       });
@@ -1499,6 +1524,7 @@
       const root = document.getElementById('modalRoot');
       root.classList.add('hidden');
       root.innerHTML = '';
+      syncBodyScrollLock();
     }
 
     function openConfirmModal(title, message, onConfirm, confirmLabel = '삭제') {
@@ -1518,6 +1544,7 @@
         </div>
       `;
       root.classList.remove('hidden');
+      syncBodyScrollLock();
       document.getElementById('modalBackdrop').addEventListener('click', (e) => {
         if (e.target.id === 'modalBackdrop') closeModal();
       });
@@ -1556,9 +1583,9 @@
       `;
 
       root.innerHTML = `
-        <div id="mediaViewerBackdrop" class="animate-fade fixed inset-0 bg-black/92 flex items-center justify-center p-3 sm:p-5 select-none">
-          <div id="mediaViewerStage" class="relative max-w-full max-h-[88vh] flex items-center justify-center touch-pan-y">
-            <div id="mediaViewerContent" class="flex items-center justify-center max-w-full max-h-[88vh]"></div>
+        <div id="mediaViewerBackdrop" class="animate-fade fixed inset-0 bg-black/75 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 select-none">
+          <div id="mediaViewerStage" class="relative max-w-full max-h-[88dvh] flex items-center justify-center touch-pan-y">
+            <div id="mediaViewerContent" class="flex items-center justify-center max-w-full max-h-[88dvh]"></div>
             <div id="mediaViewerRepSlot"></div>
             <button type="button" id="closeMediaViewerTopBtn" aria-label="사진 닫기"
               class="absolute top-2.5 right-2.5 z-20 w-7 h-7 rounded-full bg-black/60 text-white/95 border border-white/20 shadow-md flex items-center justify-center text-xs font-bold backdrop-blur-md hover:bg-black/85">✕</button>
@@ -1580,6 +1607,7 @@
         </div>
       `;
       root.classList.remove('hidden');
+      syncBodyScrollLock();
 
       let renderToken = 0;
 
@@ -1635,8 +1663,8 @@
         }
 
         contentEl.innerHTML = item.type === 'video'
-          ? `<video src="${targetUrl}" controls autoplay playsinline class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl"></video>`
-          : `<img src="${targetUrl}" alt="" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl" />`;
+          ? `<video src="${targetUrl}" controls autoplay playsinline class="max-w-full max-h-[88dvh] rounded-2xl shadow-2xl"></video>`
+          : `<img src="${targetUrl}" alt="" class="max-w-full max-h-[88dvh] rounded-2xl object-contain shadow-2xl" />`;
       };
 
       const goPrev = () => {
@@ -2025,14 +2053,22 @@
       const root = document.getElementById('drawerRoot');
       root.innerHTML = `
         <div id="drawerBackdrop" class="animate-fade fixed inset-0 bg-black/45 backdrop-blur-[2px] flex justify-end">
-          <div id="drawerPanel" class="animate-drawer w-72 sm:w-80 shrink-0 h-full bg-surface-light dark:bg-surface-dark border-l border-neutral-200/70 dark:border-neutral-800 p-5 overflow-y-auto safe-top safe-bottom shadow-2xl flex flex-col"></div>
+          <div id="drawerPanel" class="animate-drawer w-72 sm:w-80 shrink-0 h-full bg-surface-light dark:bg-surface-dark border-l border-neutral-200/70 dark:border-neutral-800 px-5 safe-top-pad safe-bottom-pad overflow-y-auto shadow-2xl flex flex-col"></div>
         </div>
       `;
       root.classList.remove('hidden');
+      syncBodyScrollLock();
       document.getElementById('drawerBackdrop').addEventListener('click', (e) => {
         if (e.target.id === 'drawerBackdrop') closeHamburgerDrawer();
       });
       renderDrawerContent(view);
+    }
+
+    function closeHamburgerDrawer() {
+      const root = document.getElementById('drawerRoot');
+      root.classList.add('hidden');
+      root.innerHTML = '';
+      syncBodyScrollLock();
     }
 
     function closeHamburgerDrawer() {
@@ -2398,7 +2434,7 @@
               <div>
                 <h3 class="text-xs font-extrabold">연도별 ZIP 백업 다운로드</h3>
                 <p class="text-[11px] text-neutral-500 dark:text-neutral-400 mt-1 leading-relaxed">
-                  선택한 연도의 사진·동영상 파일과 메모·To Do·루틴 데이터를 하나의 ZIP 패키지로 묶어 저장합니다.
+                  선택한 연도의 사진·동영상 파일과 메모·To Do·루틴·가계부 데이터를 하나의 ZIP 패키지로 묶어 저장합니다.
                 </p>
               </div>
               <div class="flex items-center gap-2">
@@ -2825,6 +2861,7 @@
         Object.keys(state.habitLogs).forEach(k => {
           if (k.startsWith(yearPrefix)) yearHabitLogs[k] = state.habitLogs[k];
         });
+        const yearExpTransactions = (expData.transactions || []).filter(t => (t.date || '').startsWith(yearPrefix));
 
         const exportedMediaMap = [];
         let mediaIdx = 1;
@@ -2859,7 +2896,14 @@
           mediaFiles: exportedMediaMap,
           todos: yearTodos,
           habits: state.habits,
-          habitLogs: yearHabitLogs
+          habitLogs: yearHabitLogs,
+          expense: {
+            categories: expData.categories,
+            monthlyBudgets: expData.monthlyBudgets,
+            transactions: yearExpTransactions,
+            fixedExpenses: expData.fixedExpenses,
+            installments: expData.installments || []
+          }
         };
 
         zip.file(`backup_${year}.json`, JSON.stringify(backupPayload, null, 2));
@@ -4513,6 +4557,7 @@
         media: []
       };
       const removedMediaIds = [];
+      let userChangedRep = false;
 
       if (existing && existing.media) {
         for (const m of existing.media) {
@@ -4625,6 +4670,7 @@
             if (e.target.closest('[data-remove-media]')) return;
             const targetIdx = Number(box.dataset.setRep);
             draft.media.forEach((item, i) => { item.isRep = (i === targetIdx); });
+            userChangedRep = true;
             renderPreviewGrid();
           };
         });
@@ -4824,6 +4870,20 @@
             state.entries.unshift(entryPayload);
           }
 
+          // 일자별 대표 사진과 작성/수정 모달의 대표 선택 연동
+          const currentDailyRep = state.dailyRepMedia?.[dateKey];
+          if (currentDailyRep && removedMediaIds.includes(currentDailyRep)) {
+            delete state.dailyRepMedia[dateKey];
+            saveJSON(STORAGE_KEYS.PHOTO_DAILY_REP, state.dailyRepMedia);
+          }
+          if (userChangedRep && savedMediaMeta.length > 0) {
+            const pickedRep = savedMediaMeta.find(m => m.isRep) || savedMediaMeta[0];
+            if (pickedRep) {
+              state.dailyRepMedia[dateKey] = pickedRep.id;
+              saveJSON(STORAGE_KEYS.PHOTO_DAILY_REP, state.dailyRepMedia);
+            }
+          }
+
           saveLastPhotoCats(draft.categoryIds);
           saveJSON(STORAGE_KEYS.ENTRIES, state.entries);
           closeModal();
@@ -4986,8 +5046,7 @@
       appSyncTimer: null,
       appLastUpdatedAt: 0,
       isApplyingRemoteApp: false,
-      catChart: null,
-      payChart: null
+      catChart: null
     };
 
     const pendingMediaFetch = new Map();
@@ -6878,13 +6937,13 @@
 
           <div class="flex items-center gap-2">
             <select id="expEditInstCard" required aria-label="카드사"
-              class="w-[62px] shrink-0 h-9 px-1.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-center focus:outline-none">
+              class="min-w-[60px] shrink-0 h-9 px-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-center focus:outline-none">
               ${['현대', '신한', '롯데', '국민', '우리'].map(c => `<option value="${c}" ${c === item.cardCompany ? 'selected' : ''}>${c}</option>`).join('')}
             </select>
             <input type="text" id="expEditInstTitle" value="${escapeHtml(item.title)}" required placeholder="상품명"
               class="flex-1 min-w-0 h-9 px-3 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none" />
             <select id="expEditInstInterest" required aria-label="이자 구분"
-              class="w-[82px] shrink-0 h-9 px-1.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold text-center focus:outline-none">
+              class="min-w-[84px] shrink-0 h-9 px-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold text-center focus:outline-none">
               <option value="free" ${item.interestType === 'free' ? 'selected' : ''}>무이자</option>
               <option value="paid" ${item.interestType === 'paid' ? 'selected' : ''}>유이자</option>
               <option value="partial" ${item.interestType === 'partial' ? 'selected' : ''}>부분무이자</option>
@@ -6982,32 +7041,27 @@
       const recalcEditMonthly = () => {
         const t = parseMoney(editTotalEl.value);
         const m = parseInt(editMonthsEl.value, 10) || 0;
-        if (t > 0 && m > 0) {
-          editMonthlyEl.value = fmtNum(Math.round(t / m));
-        }
-      };
-      editTotalEl.addEventListener('input', recalcEditMonthly);
-      editMonthsEl.addEventListener('input', recalcEditMonthly);
-
-      document.getElementById('expEditInstForm').onsubmit = (e) => {
-        e.preventDefault();
-        const nextCard = document.getElementById('expEditInstCard').value;
-        const nextTitle = document.getElementById('expEditInstTitle').value.trim();
-        const nextTotal = parseMoney(editTotalEl.value);
-        const nextMonths = Math.max(1, parseInt(editMonthsEl.value, 10) || 1);
-        const nextRound = Math.max(1, parseInt(document.getElementById('expEditInstRound').value, 10) || 1);
-        const nextMonthly = parseMoney(editMonthlyEl.value);
-        const prepayAmount = parseMoney(editPrepayEl.value);
-        const nextInterest = document.getElementById('expEditInstInterest').value;
-        const nextMemo = document.getElementById('expEditInstMemo').value.trim();
-
-        if (!nextTitle || nextTotal <= 0 || nextMonthly <= 0) {
-          return showToast('할부 내용과 금액을 확인해 주세요.');
-        }
-
-        // 1) 이번 달 추가 선결제 금액이 입력된 경우 -> 누적 선결제 이벤트로 추가
+        // 1) 이번 달 추가 선결제 금액이 입력된 경우 -> 원본 수정분도 함께 반영 후 누적 선결제 이벤트 추가
         if (prepayAmount > 0) {
-          const baseRemain = maxPrepayAvail;
+          const clampedRound = Math.min(nextRound, nextMonths);
+          const draftBaseItem = {
+            ...item,
+            cardCompany: nextCard,
+            title: nextTitle,
+            interestType: nextInterest,
+            memo: nextMemo,
+            totalAmount: nextTotal,
+            months: nextMonths,
+            monthlyAmount: nextMonthly,
+            startMonth: nextRound !== snap.currentRound ? addMonthsToKey(viewMk, -(clampedRound - 1)) : item.startMonth,
+            startRound: nextRound !== snap.currentRound ? 1 : item.startRound,
+            prepayments: ensureInstallmentPrepayments(item).slice()
+          };
+
+          const baseSim = simulateInstallmentTimeline(draftBaseItem);
+          const baseSnap = baseSim.snapshotsByMonth[viewMk] || snap;
+          const baseRemain = baseSnap.prepayBaseRemain ?? baseSnap.remainAmount;
+
           if (baseRemain <= 0) {
             return showToast('현재 잔여금액이 없어 선결제를 추가할 수 없습니다.');
           }
@@ -7015,29 +7069,34 @@
             return showToast(`선결제 금액이 결제 전 잔여원금(${fmtNum(baseRemain)}원)을 초과했습니다.`);
           }
 
-          const previewShorten = simulateInstallmentTimeline(item, {
+          const previewShorten = simulateInstallmentTimeline(draftBaseItem, {
             id: 'preview_a',
             month: viewMk,
             amount: prepayAmount,
             mode: 'shorten_rounds'
           }).snapshotsByMonth[viewMk];
 
-          const previewReduce = simulateInstallmentTimeline(item, {
+          const previewReduce = simulateInstallmentTimeline(draftBaseItem, {
             id: 'preview_b',
             month: viewMk,
             amount: prepayAmount,
             mode: 'reduce_balance'
           }).snapshotsByMonth[viewMk];
 
-          const newAfterPayRemain = previewShorten ? previewShorten.remainAmount : Math.max(0, snap.remainAmount - prepayAmount);
-          const modeAMonths = previewShorten ? previewShorten.months : snap.months;
-          const modeBNextMonthly = previewReduce ? previewReduce.nextMonthly : snap.monthly;
+          const newAfterPayRemain = previewShorten ? previewShorten.remainAmount : Math.max(0, baseSnap.remainAmount - prepayAmount);
+          const modeAMonths = previewShorten ? previewShorten.months : baseSnap.months;
+          const modeBNextMonthly = previewReduce ? previewReduce.nextMonthly : baseSnap.monthly;
 
           const commitPrepayChoice = (mode) => {
-            item.cardCompany = nextCard;
-            item.title = nextTitle;
-            item.interestType = nextInterest;
-            item.memo = nextMemo;
+            item.cardCompany = draftBaseItem.cardCompany;
+            item.title = draftBaseItem.title;
+            item.interestType = draftBaseItem.interestType;
+            item.memo = draftBaseItem.memo;
+            item.totalAmount = draftBaseItem.totalAmount;
+            item.months = draftBaseItem.months;
+            item.monthlyAmount = draftBaseItem.monthlyAmount;
+            item.startMonth = draftBaseItem.startMonth;
+            item.startRound = draftBaseItem.startRound;
             const list = ensureInstallmentPrepayments(item);
             list.push({
               id: `pp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`,
@@ -7059,7 +7118,7 @@
                 </div>
                 <h3 class="text-base font-extrabold">선결제 ${fmtNum(prepayAmount)}원을 어떻게 반영할까요?</h3>
                 <p class="text-xs text-neutral-500 dark:text-neutral-400">
-                  기존 결제 후 잔여 ${fmtNum(snap.remainAmount)}원 → 결제 후 잔여 <strong class="text-accent-theme">${fmtNum(newAfterPayRemain)}원</strong>
+                  기존 결제 후 잔여 ${fmtNum(baseSnap.remainAmount)}원 → 결제 후 잔여 <strong class="text-accent-theme">${fmtNum(newAfterPayRemain)}원</strong>
                 </p>
               </div>
 
@@ -7067,12 +7126,12 @@
                 <button type="button" id="prepayShortenRoundsBtn"
                   class="w-full p-3 rounded-xl btn-accent text-left space-y-0.5 transition">
                   <div class="text-xs font-extrabold">회차 수정 (할부 개월수 단축)</div>
-                  <div class="text-[11px] opacity-90">월 ${fmtNum(snap.nextMonthly || snap.monthly)}원 유지 · 전체 ${snap.months}개월 → ${modeAMonths}개월${newAfterPayRemain === 0 ? ' (완납)' : ''}</div>
+                  <div class="text-[11px] opacity-90">월 ${fmtNum(baseSnap.nextMonthly || baseSnap.monthly)}원 유지 · 전체 ${baseSnap.months}개월 → ${modeAMonths}개월${newAfterPayRemain === 0 ? ' (완납)' : ''}</div>
                 </button>
                 <button type="button" id="prepayReduceBalanceBtn"
                   class="w-full p-3 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-left space-y-0.5 hover:border-accent-theme transition">
                   <div class="text-xs font-extrabold">잔액 수정 (남은 회차 유지 · 월 할부금 감액)</div>
-                  <div class="text-[11px] text-neutral-500 dark:text-neutral-400">${newAfterPayRemain === 0 ? '결제 후 잔여 0원 (이번 회차 완납)' : `${snap.months}개월 유지 · 다음 달부터 월 ${fmtNum(modeBNextMonthly)}원`}</div>
+                  <div class="text-[11px] text-neutral-500 dark:text-neutral-400">${newAfterPayRemain === 0 ? '결제 후 잔여 0원 (이번 회차 완납)' : `${baseSnap.months}개월 유지 · 다음 달부터 월 ${fmtNum(modeBNextMonthly)}원`}</div>
                 </button>
                 <button type="button" id="cancelPrepayChoiceBtn"
                   class="w-full h-9 rounded-xl bg-elevated-light/60 dark:bg-elevated-dark/60 text-xs font-bold text-neutral-500">이전으로</button>
@@ -7272,10 +7331,14 @@
       if (typeof Chart === 'undefined') return;
       const dark = isDarkMode();
       const textColor = dark ? '#A3A3A3' : '#525252';
-      const gridColor = dark ? 'rgba(255,255,255,0.08)' : 'rgba(0,0,0,0.06)';
       const borderCol = dark ? '#1D1D21' : '#FFFFFF';
       const mk = getExpMonthKey(expUI.year, expUI.month);
       const monthTxs = expData.transactions.filter(t => t.date && t.date.startsWith(mk));
+
+      const instMonthSum = (expData.installments || []).reduce((s, item) => {
+        const snap = getInstallmentMonthSnapshot(item, mk);
+        return s + (snap ? snap.monthly : 0);
+      }, 0);
 
       const catCanvas = document.getElementById('expCategoryChart');
       if (catCanvas) {
@@ -7286,6 +7349,13 @@
           const fSum = expData.fixedExpenses.filter(f => f.categoryId === c.id).reduce((s, f) => s + (Number(f.amount) || 0), 0);
           return vSum + fSum;
         });
+
+        if (instMonthSum > 0) {
+          labels.push('할부');
+          colors.push('#5B7FA6');
+          values.push(instMonthSum);
+        }
+
         const total = values.reduce((s, v) => s + v, 0);
 
         if (expUI.catChart) expUI.catChart.destroy();
@@ -7312,41 +7382,6 @@
                     return ` ${ctx.label}: ${fmtNum(val)}원 (${pct}%)`;
                   }
                 }
-              }
-            }
-          }
-        });
-      }
-
-      const payCanvas = document.getElementById('expPaymentChart');
-      if (payCanvas) {
-        const methods = ['신용카드', '계좌이체', '현금', '기타'];
-        const values = methods.map(m => {
-          const v = monthTxs.filter(t => t.payment === m).reduce((s, t) => s + (Number(t.amount) || 0), 0);
-          const f = expData.fixedExpenses.filter(x => (x.payment || '계좌이체') === m).reduce((s, x) => s + (Number(x.amount) || 0), 0);
-          return v + f;
-        });
-
-        if (expUI.payChart) expUI.payChart.destroy();
-        expUI.payChart = new Chart(payCanvas.getContext('2d'), {
-          type: 'bar',
-          data: {
-            labels: methods,
-            datasets: [{ data: values, backgroundColor: state.accentHex, borderRadius: 8, maxBarThickness: 36 }]
-          },
-          options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-              legend: { display: false },
-              tooltip: { callbacks: { label: (ctx) => `${fmtNum(ctx.raw)}원` } }
-            },
-            scales: {
-              x: { grid: { display: false }, ticks: { font: { size: 11, weight: '600' }, color: textColor } },
-              y: {
-                beginAtZero: true,
-                grid: { color: gridColor },
-                ticks: { font: { size: 10 }, color: textColor, callback: (v) => fmtCompactKRW(v) }
               }
             }
           }
