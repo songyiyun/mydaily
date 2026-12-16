@@ -575,7 +575,7 @@
     // =========================================================================
     // 1. 상수 및 기본 데이터
     // =========================================================================
-    const APP_VERSION = 'v1.7.8';
+    const APP_VERSION = 'v1.7.9';
 
     const STORAGE_KEYS = {
       CATEGORIES: 'mydaily_categories_v3',
@@ -700,6 +700,7 @@
       const now = new Date();
       const nextKey = toDateKey(now);
       if (nextKey === todayKeyStr) return false;
+      const prevDate = todayDate;
       const prevTodayKey = todayKeyStr;
       todayDate = now;
       todayKeyStr = nextKey;
@@ -713,6 +714,10 @@
           state.selectedPhotoDateKey = nextKey;
           state.photoYear = now.getFullYear();
           state.photoMonth = now.getMonth();
+        }
+        if (state.statsYear === prevDate.getFullYear() && state.statsMonth === prevDate.getMonth()) {
+          state.statsYear = now.getFullYear();
+          state.statsMonth = now.getMonth();
         }
       }
       if (typeof expUI !== 'undefined' && expUI.selectedDate === prevTodayKey) {
@@ -1674,6 +1679,7 @@
           if (repBtn) {
             repBtn.onclick = (e) => {
               e.stopPropagation();
+              if (isRep) return;
               state.dailyRepMedia[meta.dateKey] = item.id;
               saveJSON(STORAGE_KEYS.PHOTO_DAILY_REP, state.dailyRepMedia);
               renderCurrentSlide();
@@ -1796,8 +1802,8 @@
       mutateFn();
       firstRects.forEach((first, item) => {
         const last = item.getBoundingClientRect();
-        const dx = axis === 'x' ? first.left - last.left : 0;
-        const dy = axis === 'y' ? first.top - last.top : 0;
+        const dx = (axis === 'x' || axis === 'xy') ? first.left - last.left : 0;
+        const dy = (axis === 'y' || axis === 'xy') ? first.top - last.top : 0;
         if (Math.abs(dx) < 0.5 && Math.abs(dy) < 0.5) return;
         item.classList.add('drag-animating');
         item.style.transition = 'none';
@@ -3163,6 +3169,7 @@
           state.selectedTodoDayKey = dk;
           state.editingTodoTarget = null;
           if (state.activeTodoInputDayKey === dk && e.target.closest('[data-toggle-inline-header]')) {
+            dismissActiveInput();
             state.activeTodoInputDayKey = null;
             renderTodoTab();
           } else {
@@ -3231,6 +3238,7 @@
       if (cancelEditTodoBtn) {
         cancelEditTodoBtn.onclick = (e) => {
           e.stopPropagation();
+          dismissActiveInput();
           state.editingTodoTarget = null;
           renderTodoTab();
         };
@@ -3251,6 +3259,7 @@
             target.text = newText;
             saveJSON(STORAGE_KEYS.TODOS, state.todos);
           }
+          dismissActiveInput();
           state.editingTodoTarget = null;
           renderTodoTab();
           showToast('할 일이 수정되었습니다.');
@@ -3269,6 +3278,7 @@
               commitTodoEdit();
             } else if (ev.key === 'Escape') {
               ev.preventDefault();
+              dismissActiveInput();
               state.editingTodoTarget = null;
               renderTodoTab();
             }
@@ -5101,14 +5111,17 @@
       });
 
       document.getElementById('prevWeekBtn').onclick = () => {
+        dismissActiveInput();
         state.currentWeekMonday = addDays(state.currentWeekMonday, -7);
         rerenderActiveView();
       };
       document.getElementById('nextWeekBtn').onclick = () => {
+        dismissActiveInput();
         state.currentWeekMonday = addDays(state.currentWeekMonday, 7);
         rerenderActiveView();
       };
       document.getElementById('weekResetBtn').onclick = () => {
+        dismissActiveInput();
         state.currentWeekMonday = getMondayOf(todayDate);
         state.selectedTodoDayKey = todayKeyStr;
         rerenderActiveView();
@@ -6218,14 +6231,17 @@
           }
 
           const cards = Array.from(container.querySelectorAll('.exp-budget-card'));
-          for (const other of cards) {
-            if (other === card) continue;
+          const siblings = cards.filter(c => c !== card);
+          for (const other of siblings) {
             const oRect = other.getBoundingClientRect();
             if (clientX >= oRect.left && clientX <= oRect.right && clientY >= oRect.top && clientY <= oRect.bottom) {
               const myIdx = cards.indexOf(card);
               const otherIdx = cards.indexOf(other);
-              if (myIdx < otherIdx) container.insertBefore(card, other.nextSibling);
-              else container.insertBefore(card, other);
+              if (myIdx < otherIdx) {
+                flipAnimateReorder(siblings, 'xy', () => container.insertBefore(card, other.nextSibling));
+              } else {
+                flipAnimateReorder(siblings, 'xy', () => container.insertBefore(card, other));
+              }
               break;
             }
           }
