@@ -575,7 +575,7 @@
     // =========================================================================
     // 1. 상수 및 기본 데이터
     // =========================================================================
-    const APP_VERSION = 'v1.8.0';
+    const APP_VERSION = 'v1.8.1';
 
     const STORAGE_KEYS = {
       CATEGORIES: 'mydaily_categories_v3',
@@ -5903,6 +5903,11 @@
         if (Array.isArray(remote.categories) && remote.categories.length) {
           state.categories = remote.categories;
           localStorage.setItem(STORAGE_KEYS.CATEGORIES, JSON.stringify(state.categories));
+          const validCatIds = new Set(state.categories.map(c => c.id));
+          if (state.todoCategoryId !== 'all' && !validCatIds.has(state.todoCategoryId)) state.todoCategoryId = 'all';
+          if (state.habitCategoryId !== 'all' && !validCatIds.has(state.habitCategoryId)) state.habitCategoryId = 'all';
+          if (state.photoCategoryId !== 'all' && !validCatIds.has(state.photoCategoryId)) state.photoCategoryId = 'all';
+          if (state.statsCategoryId !== 'all' && !validCatIds.has(state.statsCategoryId)) state.statsCategoryId = 'all';
         }
         if (Array.isArray(remote.entries)) {
           state.entries = remote.entries;
@@ -5974,10 +5979,15 @@
         const ledgerRef = fb.fs.doc(fb.db, 'ledgers', ledgerKey);
         const ledgerSnap = await fb.fs.getDoc(ledgerRef);
         if (ledgerSnap.exists()) {
-          expData = normalizeExpState(ledgerSnap.data());
-          saveJSON(`ledger_data_${ledgerKey}`, expData);
+          const remoteLedger = normalizeExpState(ledgerSnap.data());
+          if (localCached && (localCached.updatedAt || 0) > (remoteLedger.updatedAt || 0)) {
+            await fb.fs.setDoc(ledgerRef, sanitizeForFirestore(expData));
+          } else {
+            expData = remoteLedger;
+            saveJSON(`ledger_data_${ledgerKey}`, expData);
+          }
         } else {
-          await fb.fs.setDoc(ledgerRef, expData);
+          await fb.fs.setDoc(ledgerRef, sanitizeForFirestore(expData));
         }
         if (state.activeTab === 'expense') renderExpenseTab();
 
@@ -8334,11 +8344,7 @@
           const vv = window.visualViewport;
           if (vv.height > baseHeight) baseHeight = vv.height;
           const shrink = baseHeight - vv.height;
-          if (shrink > 130) {
-            setKeyboardState(true);
-          } else if (shrink <= 80) {
-            setKeyboardState(false);
-          }
+          setKeyboardState(shrink > 130);
         });
       }
 
