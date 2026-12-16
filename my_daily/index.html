@@ -140,15 +140,6 @@
       bottom: 1rem !important;
     }
 
-    /* iOS Safari 입력창 터치 시 자동 확대(Zoom) 및 화면 튕김 차단 */
-    @media (pointer: coarse) {
-      input:not([type="checkbox"]):not([type="radio"]):not([type="color"]),
-      select,
-      textarea {
-        font-size: 16px !important;
-      }
-    }
-
     @keyframes fadeIn {
       from { opacity: 0; }
       to { opacity: 1; }
@@ -535,6 +526,9 @@
             <h3 class="text-xs font-extrabold whitespace-nowrap">카테고리별 지출 비율</h3>
             <div class="relative h-64 sm:h-60 w-full flex items-center justify-center">
               <canvas id="expCategoryChart"></canvas>
+              <div id="expCategoryChartEmpty" class="hidden absolute inset-0 flex items-center justify-center text-xs font-medium text-neutral-400">
+                기록된 지출이 없습니다.
+              </div>
             </div>
           </div>
         </div>
@@ -581,7 +575,7 @@
     // =========================================================================
     // 1. 상수 및 기본 데이터
     // =========================================================================
-    const APP_VERSION = 'v1.7.5';
+    const APP_VERSION = 'v1.7.8';
 
     const STORAGE_KEYS = {
       CATEGORIES: 'mydaily_categories_v3',
@@ -699,8 +693,38 @@
       return d === 0 ? 6 : d - 1;
     }
 
-    const todayDate = new Date();
-    const todayKeyStr = toDateKey(todayDate);
+    let todayDate = new Date();
+    let todayKeyStr = toDateKey(todayDate);
+
+    function refreshTodayIfNeeded() {
+      const now = new Date();
+      const nextKey = toDateKey(now);
+      if (nextKey === todayKeyStr) return false;
+      const prevTodayKey = todayKeyStr;
+      todayDate = now;
+      todayKeyStr = nextKey;
+
+      if (typeof state !== 'undefined') {
+        if (state.selectedTodoDayKey === prevTodayKey) {
+          state.selectedTodoDayKey = nextKey;
+          state.currentWeekMonday = getMondayOf(now);
+        }
+        if (state.selectedPhotoDateKey === prevTodayKey) {
+          state.selectedPhotoDateKey = nextKey;
+          state.photoYear = now.getFullYear();
+          state.photoMonth = now.getMonth();
+        }
+      }
+      if (typeof expUI !== 'undefined' && expUI.selectedDate === prevTodayKey) {
+        expUI.selectedDate = nextKey;
+        expUI.year = now.getFullYear();
+        expUI.month = now.getMonth();
+        const txDateEl = document.getElementById('expTxDate');
+        if (txDateEl && txDateEl.value === prevTodayKey) txDateEl.value = nextKey;
+      }
+      if (typeof rerenderActiveView === 'function') rerenderActiveView();
+      return true;
+    }
 
     function isKoreanHoliday(dateKey) {
       return Object.prototype.hasOwnProperty.call(KR_HOLIDAYS, dateKey);
@@ -1482,6 +1506,14 @@
     // =========================================================================
     // 5. 공용 UI 유틸리티 (스크롤 잠금, 모달, 확인창, 아이콘 헬퍼, 미디어 뷰어, 토스트)
     // =========================================================================
+    function dismissActiveInput() {
+      const ae = document.activeElement;
+      if (ae && typeof ae.blur === 'function' && ae !== document.body && ae !== document.documentElement) {
+        try { ae.blur(); } catch {}
+      }
+      document.body.classList.remove('keyboard-open');
+    }
+
     function syncBodyScrollLock() {
       const modalRoot = document.getElementById('modalRoot');
       const drawerRoot = document.getElementById('drawerRoot');
@@ -1521,6 +1553,7 @@
     }
 
     function closeModal() {
+      dismissActiveInput();
       const root = document.getElementById('modalRoot');
       if (root) {
         root.classList.add('hidden');
@@ -1581,7 +1614,7 @@
           }">
             <svg class="w-2 h-2" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
           </span>
-          <span class="whitespace-nowrap">${isRep ? '대표 지정 됨' : '대표 지정'}</span>
+          <span class="whitespace-nowrap">${isRep ? '대표 사진' : '대표 지정'}</span>
         </button>
       `;
 
@@ -2077,6 +2110,7 @@
     }
 
     function closeHamburgerDrawer() {
+      dismissActiveInput();
       const root = document.getElementById('drawerRoot');
       if (root) {
         root.classList.add('hidden');
@@ -3456,7 +3490,7 @@
                     <span class="text-[13.5px] sm:text-sm font-extrabold text-neutral-900 dark:text-neutral-50 truncate group-hover:underline">${escapeHtml(habit.title)}</span>
                     <span class="text-[11px] font-medium text-neutral-400 dark:text-neutral-400 shrink-0 whitespace-nowrap">(${escapeHtml(freqText)})</span>
                   </button>
-                  <span class="text-[10px] text-neutral-300 dark:text-neutral-600 select-none shrink-0" title="길게 눌러 순서 변경">⋮⋮</span>
+                  <span data-habit-drag-handle class="w-6 h-6 inline-flex items-center justify-center text-[11px] text-neutral-300 dark:text-neutral-600 hover:text-neutral-500 cursor-grab active:cursor-grabbing select-none shrink-0" style="touch-action:none;" title="드래그하여 순서 변경">⋮⋮</span>
                 </div>
 
                 <div class="grid grid-cols-7 gap-0.5">
@@ -3489,6 +3523,7 @@
           let startY = 0;
           let ghost = null;
           let originTop = 0;
+          let lastTouchAt = 0;
 
           const startDrag = () => {
             dragging = true;
@@ -3514,89 +3549,161 @@
             document.body.appendChild(ghost);
 
             row.style.opacity = '0.22';
+            document.body.style.overflow = 'hidden';
             if (navigator.vibrate) {
               try { navigator.vibrate(25); } catch {}
             }
           };
 
-          row.addEventListener('pointerdown', (e) => {
-            if (e.button === 2) return;
+          const updateDrag = (clientY) => {
+            if (ghost) {
+              ghost.style.transform = `translate3d(0, ${clientY - startY}px, 0) scale(1.01)`;
+            }
+
+            const rows = Array.from(groupListEl.querySelectorAll('.habit-item-row'));
+            const siblings = rows.filter(r => r !== row);
+            for (const other of siblings) {
+              const oRect = other.getBoundingClientRect();
+              const mid = oRect.top + oRect.height / 2;
+              const myIdx = rows.indexOf(row);
+              const otherIdx = rows.indexOf(other);
+              if (myIdx < otherIdx && clientY > mid) {
+                flipAnimateReorder(siblings, 'y', () => groupListEl.insertBefore(row, other.nextSibling));
+                break;
+              } else if (myIdx > otherIdx && clientY < mid) {
+                flipAnimateReorder(siblings, 'y', () => groupListEl.insertBefore(row, other));
+                break;
+              }
+            }
+          };
+
+          const endDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            const finalRect = row.getBoundingClientRect();
+            const finishDrop = () => {
+              if (ghost) { ghost.remove(); ghost = null; }
+              row.style.opacity = '';
+              syncBodyScrollLock();
+              const newOrderIds = Array.from(groupListEl.querySelectorAll('.habit-item-row')).map(r => r.dataset.habitRow);
+              if (newOrderIds.length > 1) {
+                const orderSet = new Set(newOrderIds);
+                const reorderedSubset = newOrderIds.map(id => state.habits.find(h => h.id === id)).filter(Boolean);
+                let ptr = 0;
+                state.habits = state.habits.map(h => orderSet.has(h.id) ? reorderedSubset[ptr++] : h);
+                saveJSON(STORAGE_KEYS.HABITS, state.habits);
+                renderHabitTab();
+              }
+              setTimeout(() => { suppressClick = false; }, 300);
+            };
+
+            if (ghost) {
+              ghost.style.transition = 'transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms ease';
+              ghost.style.transform = `translate3d(0, ${finalRect.top - originTop}px, 0) scale(1)`;
+              ghost.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.08)';
+              setTimeout(finishDrop, 165);
+            } else {
+              finishDrop();
+            }
+          };
+
+          // 모바일 터치 전용 드래그 (touchmove에서 스크롤 차단으로 드래그 풀림 방지)
+          row.addEventListener('touchstart', (e) => {
+            if (e.touches.length !== 1) return;
+            if (e.target.closest('.habit-cell-btn')) return;
+            lastTouchAt = Date.now();
+            const t = e.touches[0];
+            startX = t.clientX;
+            startY = t.clientY;
+            dragging = false;
+            suppressClick = false;
+
+            const isHandle = Boolean(e.target.closest('[data-habit-drag-handle]'));
+            if (isHandle) {
+              e.preventDefault();
+              startDrag();
+            } else {
+              holdTimer = setTimeout(() => {
+                startDrag();
+              }, 280);
+            }
+
+            const onTouchMove = (ev) => {
+              const touch = ev.touches[0];
+              if (!touch) return;
+              if (!dragging) {
+                if (Math.hypot(touch.clientX - startX, touch.clientY - startY) > 10) {
+                  clearTimeout(holdTimer);
+                  cleanupTouch();
+                }
+                return;
+              }
+              ev.preventDefault();
+              updateDrag(touch.clientY);
+            };
+
+            const cleanupTouch = () => {
+              clearTimeout(holdTimer);
+              window.removeEventListener('touchmove', onTouchMove, { passive: false });
+              window.removeEventListener('touchend', onTouchEnd);
+              window.removeEventListener('touchcancel', onTouchEnd);
+            };
+
+            const onTouchEnd = () => {
+              cleanupTouch();
+              endDrag();
+            };
+
+            window.addEventListener('touchmove', onTouchMove, { passive: false });
+            window.addEventListener('touchend', onTouchEnd);
+            window.addEventListener('touchcancel', onTouchEnd);
+          }, { passive: false });
+
+          // 데스크톱 마우스 전용 드래그
+          row.addEventListener('mousedown', (e) => {
+            if (Date.now() - lastTouchAt < 600) return;
+            if (e.button !== 0) return;
             if (e.target.closest('.habit-cell-btn')) return;
             startX = e.clientX;
             startY = e.clientY;
             dragging = false;
             suppressClick = false;
 
-            holdTimer = setTimeout(() => {
+            const isHandle = Boolean(e.target.closest('[data-habit-drag-handle]'));
+            if (isHandle) {
+              e.preventDefault();
               startDrag();
-              try { row.setPointerCapture(e.pointerId); } catch {}
-            }, 340);
+            } else {
+              holdTimer = setTimeout(() => {
+                startDrag();
+              }, 280);
+            }
 
-            const onMove = (ev) => {
+            const onMouseMove = (ev) => {
               if (!dragging) {
                 if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) {
                   clearTimeout(holdTimer);
+                  cleanupMouse();
                 }
                 return;
               }
               ev.preventDefault();
-              if (ghost) {
-                ghost.style.transform = `translate3d(0, ${ev.clientY - startY}px, 0) scale(1.01)`;
-              }
-
-              const rows = Array.from(groupListEl.querySelectorAll('.habit-item-row'));
-              const siblings = rows.filter(r => r !== row);
-              for (const other of siblings) {
-                const oRect = other.getBoundingClientRect();
-                const mid = oRect.top + oRect.height / 2;
-                const myIdx = rows.indexOf(row);
-                const otherIdx = rows.indexOf(other);
-                if (myIdx < otherIdx && ev.clientY > mid) {
-                  flipAnimateReorder(siblings, 'y', () => groupListEl.insertBefore(row, other.nextSibling));
-                  break;
-                } else if (myIdx > otherIdx && ev.clientY < mid) {
-                  flipAnimateReorder(siblings, 'y', () => groupListEl.insertBefore(row, other));
-                  break;
-                }
-              }
+              updateDrag(ev.clientY);
             };
 
-            const onUp = () => {
+            const cleanupMouse = () => {
               clearTimeout(holdTimer);
-              window.removeEventListener('pointermove', onMove);
-              window.removeEventListener('pointerup', onUp);
-              window.removeEventListener('pointercancel', onUp);
-
-              if (dragging) {
-                const finalRect = row.getBoundingClientRect();
-                const finishDrop = () => {
-                  if (ghost) { ghost.remove(); ghost = null; }
-                  row.style.opacity = '';
-                  const newOrderIds = Array.from(groupListEl.querySelectorAll('.habit-item-row')).map(r => r.dataset.habitRow);
-                  if (newOrderIds.length > 1) {
-                    const orderSet = new Set(newOrderIds);
-                    const reorderedSubset = newOrderIds.map(id => state.habits.find(h => h.id === id)).filter(Boolean);
-                    let ptr = 0;
-                    state.habits = state.habits.map(h => orderSet.has(h.id) ? reorderedSubset[ptr++] : h);
-                    saveJSON(STORAGE_KEYS.HABITS, state.habits);
-                    renderHabitTab();
-                  }
-                };
-
-                if (ghost) {
-                  ghost.style.transition = 'transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms ease';
-                  ghost.style.transform = `translate3d(0, ${finalRect.top - originTop}px, 0) scale(1)`;
-                  ghost.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.08)';
-                  setTimeout(finishDrop, 165);
-                } else {
-                  finishDrop();
-                }
-              }
+              window.removeEventListener('mousemove', onMouseMove);
+              window.removeEventListener('mouseup', onMouseUp);
             };
 
-            window.addEventListener('pointermove', onMove, { passive: false });
-            window.addEventListener('pointerup', onUp);
-            window.addEventListener('pointercancel', onUp);
+            const onMouseUp = () => {
+              cleanupMouse();
+              endDrag();
+            };
+
+            window.addEventListener('mousemove', onMouseMove);
+            window.addEventListener('mouseup', onMouseUp);
           });
 
           row.addEventListener('click', (e) => {
@@ -4954,6 +5061,7 @@
     // 10. 네비게이션 및 이벤트 바인딩
     // =========================================================================
     function switchMainTab(tab) {
+      dismissActiveInput();
       state.activeTab = tab;
       ['todo', 'habit', 'photo', 'expense'].forEach(t => {
         const sec = document.getElementById(`tab-${t}`);
@@ -5159,9 +5267,9 @@
     function fmtCompactKRW(n) {
       const v = Number(n) || 0;
       if (v === 0) return '0';
-      if (v >= 100000000) return `${Math.round((v / 100000000) * 10) / 10}억`;
+      if (v >= 99950000) return `${Math.round((v / 100000000) * 10) / 10}억`;
       if (v >= 100000) return `${Math.round(v / 10000)}만`;
-      if (v >= 10000) return `${Math.round((v / 10000) * 10) / 10}만`;
+      if (v >= 9950) return `${Math.round((v / 10000) * 10) / 10}만`;
       if (v >= 1000) return `${Math.round((v / 1000) * 10) / 10}천`;
       return `${v}`;
     }
@@ -5855,8 +5963,9 @@
         } else {
           scheduleMyDailyCloudSync();
         }
-        await backfillLocalMediaToCloud();
-        if (state.activeTab === 'photo') renderPhotoTab();
+        backfillLocalMediaToCloud().then(() => {
+          if (state.activeTab === 'photo') renderPhotoTab();
+        }).catch(() => {});
 
         expUI.appUnsub = fb.fs.onSnapshot(appRef, (docSnap) => {
           if (docSnap.exists() && !docSnap.metadata.hasPendingWrites) {
@@ -6071,100 +6180,168 @@
         let ghost = null;
         let originLeft = 0;
         let originTop = 0;
+        let lastTouchAt = 0;
 
-        card.addEventListener('pointerdown', (e) => {
-          if (e.button === 2) return;
+        const startDrag = () => {
+          dragging = true;
+          suppressClick = true;
+          const rect = card.getBoundingClientRect();
+          originLeft = rect.left;
+          originTop = rect.top;
+
+          ghost = card.cloneNode(true);
+          ghost.classList.add('drag-ghost');
+          ghost.style.position = 'fixed';
+          ghost.style.left = `${rect.left}px`;
+          ghost.style.top = `${rect.top}px`;
+          ghost.style.width = `${card.offsetWidth}px`;
+          ghost.style.height = `${card.offsetHeight}px`;
+          ghost.style.margin = '0';
+          ghost.style.zIndex = '9999';
+          ghost.style.pointerEvents = 'none';
+          ghost.style.boxShadow = '0 14px 28px rgba(0, 0, 0, 0.22)';
+          ghost.style.transition = 'none';
+          ghost.style.transform = 'translate3d(0, 0, 0) scale(1.03)';
+          ghost.classList.add('ring-2', 'ring-accent-theme');
+          document.body.appendChild(ghost);
+
+          card.style.opacity = '0.22';
+          document.body.style.overflow = 'hidden';
+          if (navigator.vibrate) {
+            try { navigator.vibrate(25); } catch {}
+          }
+        };
+
+        const updateDrag = (clientX, clientY) => {
+          if (ghost) {
+            ghost.style.transform = `translate3d(${clientX - startX}px, ${clientY - startY}px, 0) scale(1.03)`;
+          }
+
+          const cards = Array.from(container.querySelectorAll('.exp-budget-card'));
+          for (const other of cards) {
+            if (other === card) continue;
+            const oRect = other.getBoundingClientRect();
+            if (clientX >= oRect.left && clientX <= oRect.right && clientY >= oRect.top && clientY <= oRect.bottom) {
+              const myIdx = cards.indexOf(card);
+              const otherIdx = cards.indexOf(other);
+              if (myIdx < otherIdx) container.insertBefore(card, other.nextSibling);
+              else container.insertBefore(card, other);
+              break;
+            }
+          }
+        };
+
+        const endDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          const finalRect = card.getBoundingClientRect();
+          const finishDrop = () => {
+            if (ghost) { ghost.remove(); ghost = null; }
+            card.style.opacity = '';
+            syncBodyScrollLock();
+            const orderedIds = Array.from(container.querySelectorAll('.exp-budget-card')).map(c => c.dataset.expBudgetCat);
+            const reordered = orderedIds.map(id => expData.categories.find(c => c.id === id)).filter(Boolean);
+            if (reordered.length === expData.categories.length) {
+              expData.categories = reordered;
+              saveExpData();
+              renderExpenseTab();
+            }
+            setTimeout(() => { suppressClick = false; }, 300);
+          };
+
+          if (ghost) {
+            ghost.style.transition = 'transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms ease';
+            ghost.style.transform = `translate3d(${finalRect.left - originLeft}px, ${finalRect.top - originTop}px, 0) scale(1)`;
+            ghost.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.08)';
+            setTimeout(finishDrop, 165);
+          } else {
+            finishDrop();
+          }
+        };
+
+        // 모바일 터치 전용 드래그 (롱프레스 활성화 후 touchmove 스크롤 차단)
+        card.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          lastTouchAt = Date.now();
+          const t = e.touches[0];
+          startX = t.clientX;
+          startY = t.clientY;
+          dragging = false;
+          suppressClick = false;
+
+          holdTimer = setTimeout(() => {
+            startDrag();
+          }, 280);
+
+          const onTouchMove = (ev) => {
+            const touch = ev.touches[0];
+            if (!touch) return;
+            if (!dragging) {
+              if (Math.hypot(touch.clientX - startX, touch.clientY - startY) > 10) {
+                clearTimeout(holdTimer);
+                cleanupTouch();
+              }
+              return;
+            }
+            ev.preventDefault();
+            updateDrag(touch.clientX, touch.clientY);
+          };
+
+          const cleanupTouch = () => {
+            clearTimeout(holdTimer);
+            window.removeEventListener('touchmove', onTouchMove, { passive: false });
+            window.removeEventListener('touchend', onTouchEnd);
+            window.removeEventListener('touchcancel', onTouchEnd);
+          };
+
+          const onTouchEnd = () => {
+            cleanupTouch();
+            endDrag();
+          };
+
+          window.addEventListener('touchmove', onTouchMove, { passive: false });
+          window.addEventListener('touchend', onTouchEnd);
+          window.addEventListener('touchcancel', onTouchEnd);
+        }, { passive: true });
+
+        // 데스크톱 마우스 전용 드래그
+        card.addEventListener('mousedown', (e) => {
+          if (Date.now() - lastTouchAt < 600) return;
+          if (e.button !== 0) return;
           startX = e.clientX;
           startY = e.clientY;
           dragging = false;
           suppressClick = false;
 
           holdTimer = setTimeout(() => {
-            dragging = true;
-            suppressClick = true;
-            const rect = card.getBoundingClientRect();
-            originLeft = rect.left;
-            originTop = rect.top;
+            startDrag();
+          }, 280);
 
-            ghost = card.cloneNode(true);
-            ghost.classList.add('drag-ghost');
-            ghost.style.position = 'fixed';
-            ghost.style.left = `${rect.left}px`;
-            ghost.style.top = `${rect.top}px`;
-            ghost.style.width = `${card.offsetWidth}px`;
-            ghost.style.height = `${card.offsetHeight}px`;
-            ghost.style.margin = '0';
-            ghost.style.zIndex = '9999';
-            ghost.style.pointerEvents = 'none';
-            ghost.style.boxShadow = '0 14px 28px rgba(0, 0, 0, 0.22)';
-            ghost.style.transition = 'none';
-            ghost.style.transform = 'translate3d(0, 0, 0) scale(1.03)';
-            ghost.classList.add('ring-2', 'ring-accent-theme');
-            document.body.appendChild(ghost);
-
-            card.style.opacity = '0.22';
-            if (navigator.vibrate) {
-              try { navigator.vibrate(25); } catch {}
-            }
-            try { card.setPointerCapture(e.pointerId); } catch {}
-          }, 300);
-
-          const onMove = (ev) => {
+          const onMouseMove = (ev) => {
             if (!dragging) {
-              if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) clearTimeout(holdTimer);
+              if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) {
+                clearTimeout(holdTimer);
+                cleanupMouse();
+              }
               return;
             }
             ev.preventDefault();
-            if (ghost) ghost.style.transform = `translate3d(${ev.clientX - startX}px, ${ev.clientY - startY}px, 0) scale(1.03)`;
-
-            const cards = Array.from(container.querySelectorAll('.exp-budget-card'));
-            for (const other of cards) {
-              if (other === card) continue;
-              const oRect = other.getBoundingClientRect();
-              if (ev.clientX >= oRect.left && ev.clientX <= oRect.right && ev.clientY >= oRect.top && ev.clientY <= oRect.bottom) {
-                const myIdx = cards.indexOf(card);
-                const otherIdx = cards.indexOf(other);
-                if (myIdx < otherIdx) container.insertBefore(card, other.nextSibling);
-                else container.insertBefore(card, other);
-                break;
-              }
-            }
+            updateDrag(ev.clientX, ev.clientY);
           };
 
-          const onUp = () => {
+          const cleanupMouse = () => {
             clearTimeout(holdTimer);
-            window.removeEventListener('pointermove', onMove);
-            window.removeEventListener('pointerup', onUp);
-            window.removeEventListener('pointercancel', onUp);
-
-            if (dragging) {
-              const finalRect = card.getBoundingClientRect();
-              const finishDrop = () => {
-                if (ghost) { ghost.remove(); ghost = null; }
-                card.style.opacity = '';
-                const orderedIds = Array.from(container.querySelectorAll('.exp-budget-card')).map(c => c.dataset.expBudgetCat);
-                const reordered = orderedIds.map(id => expData.categories.find(c => c.id === id)).filter(Boolean);
-                if (reordered.length === expData.categories.length) {
-                  expData.categories = reordered;
-                  saveExpData();
-                  renderExpenseTab();
-                }
-              };
-
-              if (ghost) {
-                ghost.style.transition = 'transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms ease';
-                ghost.style.transform = `translate3d(${finalRect.left - originLeft}px, ${finalRect.top - originTop}px, 0) scale(1)`;
-                ghost.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.08)';
-                setTimeout(finishDrop, 165);
-              } else {
-                finishDrop();
-              }
-            }
+            window.removeEventListener('mousemove', onMouseMove);
+            window.removeEventListener('mouseup', onMouseUp);
           };
 
-          window.addEventListener('pointermove', onMove, { passive: false });
-          window.addEventListener('pointerup', onUp);
-          window.addEventListener('pointercancel', onUp);
+          const onMouseUp = () => {
+            cleanupMouse();
+            endDrag();
+          };
+
+          window.addEventListener('mousemove', onMouseMove);
+          window.addEventListener('mouseup', onMouseUp);
         });
 
         card.addEventListener('click', () => {
@@ -6278,8 +6455,12 @@
           if (alreadySelected) {
             const txForm = document.getElementById('expTxForm');
             const amtInput = document.getElementById('expTxAmount');
-            if (txForm) txForm.scrollIntoView({ behavior: 'smooth', block: 'center' });
-            if (amtInput) setTimeout(() => amtInput.focus(), 180);
+            if (amtInput) {
+              try { amtInput.focus({ preventScroll: true }); } catch { amtInput.focus(); }
+            }
+            if (txForm) {
+              requestAnimationFrame(() => txForm.scrollIntoView({ behavior: 'smooth', block: 'nearest' }));
+            }
           }
         };
       });
@@ -7100,7 +7281,8 @@
             mode: 'reduce_balance'
           }).snapshotsByMonth[viewMk];
 
-          const newAfterPayRemain = previewShorten ? previewShorten.remainAmount : Math.max(0, baseSnap.remainAmount - prepayAmount);
+          const modeAAfterRemain = previewShorten ? previewShorten.remainAmount : Math.max(0, baseSnap.remainAmount - prepayAmount);
+          const modeBAfterRemain = previewReduce ? previewReduce.remainAmount : Math.max(0, baseSnap.remainAmount - prepayAmount);
           const modeAMonths = previewShorten ? previewShorten.months : baseSnap.months;
           const modeBNextMonthly = previewReduce ? previewReduce.nextMonthly : baseSnap.monthly;
 
@@ -7135,7 +7317,7 @@
                 </div>
                 <h3 class="text-base font-extrabold">선결제 ${fmtNum(prepayAmount)}원을 어떻게 반영할까요?</h3>
                 <p class="text-xs text-neutral-500 dark:text-neutral-400">
-                  기존 결제 후 잔여 ${fmtNum(baseSnap.remainAmount)}원 → 결제 후 잔여 <strong class="text-accent-theme">${fmtNum(newAfterPayRemain)}원</strong>
+                  기존 결제 후 잔여 ${fmtNum(baseSnap.remainAmount)}원 · 반영 방식을 선택해 주세요.
                 </p>
               </div>
 
@@ -7143,12 +7325,12 @@
                 <button type="button" id="prepayShortenRoundsBtn"
                   class="w-full p-3 rounded-xl btn-accent text-left space-y-0.5 transition">
                   <div class="text-xs font-extrabold">회차 수정 (할부 개월수 단축)</div>
-                  <div class="text-[11px] opacity-90">월 ${fmtNum(baseSnap.nextMonthly || baseSnap.monthly)}원 유지 · 전체 ${baseSnap.months}개월 → ${modeAMonths}개월${newAfterPayRemain === 0 ? ' (완납)' : ''}</div>
+                  <div class="text-[11px] opacity-90">월 ${fmtNum(baseSnap.nextMonthly || baseSnap.monthly)}원 유지 · ${baseSnap.months}→${modeAMonths}개월 · 결제 후 잔여 ${fmtNum(modeAAfterRemain)}원${modeAAfterRemain === 0 ? ' (완납)' : ''}</div>
                 </button>
                 <button type="button" id="prepayReduceBalanceBtn"
                   class="w-full p-3 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-left space-y-0.5 hover:border-accent-theme transition">
                   <div class="text-xs font-extrabold">잔액 수정 (남은 회차 유지 · 월 할부금 감액)</div>
-                  <div class="text-[11px] text-neutral-500 dark:text-neutral-400">${newAfterPayRemain === 0 ? '결제 후 잔여 0원 (이번 회차 완납)' : `${baseSnap.months}개월 유지 · 다음 달부터 월 ${fmtNum(modeBNextMonthly)}원`}</div>
+                  <div class="text-[11px] text-neutral-500 dark:text-neutral-400">${modeBAfterRemain === 0 ? '결제 후 잔여 0원 (이번 회차 완납)' : `${baseSnap.months}개월 유지 · 이번 달부터 월 ${fmtNum(modeBNextMonthly)}원 · 결제 후 잔여 ${fmtNum(modeBAfterRemain)}원`}</div>
                 </button>
                 <button type="button" id="cancelPrepayChoiceBtn"
                   class="w-full h-9 rounded-xl bg-elevated-light/60 dark:bg-elevated-dark/60 text-xs font-bold text-neutral-500">이전으로</button>
@@ -7357,6 +7539,7 @@
       }, 0);
 
       const catCanvas = document.getElementById('expCategoryChart');
+      const emptyEl = document.getElementById('expCategoryChartEmpty');
       if (catCanvas) {
         const labels = expData.categories.map(c => c.name);
         const colors = expData.categories.map(c => c.color);
@@ -7373,9 +7556,21 @@
         }
 
         const total = values.reduce((s, v) => s + v, 0);
+        if (expUI.catChart) {
+          expUI.catChart.destroy();
+          expUI.catChart = null;
+        }
+
+        if (total <= 0) {
+          catCanvas.classList.add('hidden');
+          if (emptyEl) emptyEl.classList.remove('hidden');
+          return;
+        }
+
+        catCanvas.classList.remove('hidden');
+        if (emptyEl) emptyEl.classList.add('hidden');
         const isNarrowScreen = window.innerWidth < 520;
 
-        if (expUI.catChart) expUI.catChart.destroy();
         expUI.catChart = new Chart(catCanvas.getContext('2d'), {
           type: 'doughnut',
           data: {
@@ -7538,11 +7733,15 @@
             </div>
 
             <form id="expAddCatForm" class="p-3 rounded-2xl bg-elevated-light dark:bg-elevated-dark space-y-2.5">
-              <div class="flex items-center gap-2">
-                <input type="color" id="expNewCatColor" value="${newColor}" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0" />
-                <input type="text" id="expNewCatName" required placeholder="새 카테고리명" class="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none" />
-                <input type="text" id="expNewCatBudget" inputmode="numeric" placeholder="월 예산" class="w-24 h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-right focus:outline-none" />
-                <button type="submit" class="h-8 px-3 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap">추가</button>
+              <div class="grid grid-cols-12 gap-2 items-center">
+                <div class="col-span-12 sm:col-span-6 flex items-center gap-2 min-w-0">
+                  <input type="color" id="expNewCatColor" value="${newColor}" class="w-8 h-8 rounded-lg border-0 bg-transparent cursor-pointer shrink-0" />
+                  <input type="text" id="expNewCatName" required placeholder="새 카테고리명" class="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none" />
+                </div>
+                <div class="col-span-12 sm:col-span-6 flex items-center gap-2 min-w-0">
+                  <input type="text" id="expNewCatBudget" inputmode="numeric" placeholder="월 예산 (원)" class="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-right focus:outline-none" />
+                  <button type="submit" class="h-8 px-3.5 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap">추가</button>
+                </div>
               </div>
               <div class="flex flex-wrap gap-1.5">
                 ${EXP_COLOR_PALETTE.map(c => `<button type="button" data-exp-new-col="${c}" class="w-5 h-5 rounded-full" style="background-color:${c};"></button>`).join('')}
@@ -7936,6 +8135,7 @@
         expUI.selectedDate = date;
         document.getElementById('expTxDesc').value = '';
         document.getElementById('expTxAmount').value = '';
+        dismissActiveInput();
         saveExpData();
         renderExpenseTab();
         showToast('지출 내역이 등록되었습니다.');
@@ -7957,6 +8157,7 @@
         document.getElementById('expFixedDay').value = '';
         document.getElementById('expFixedTitle').value = '';
         document.getElementById('expFixedAmount').value = '';
+        dismissActiveInput();
         saveExpData();
         renderExpenseTab();
         showToast('고정지출이 추가되었습니다.');
@@ -8002,6 +8203,7 @@
           document.getElementById('expInstRound').value = '1';
           document.getElementById('expInstMonthly').value = '';
           document.getElementById('expInstMemo').value = '';
+          dismissActiveInput();
           saveExpData();
           renderExpenseTab();
           showToast('할부내역이 추가되었습니다.');
@@ -8031,15 +8233,22 @@
     // 11. 모바일 뷰포트·가상 키보드 보호 및 무설정 자동 배포 감지
     // =========================================================================
     function initMobileViewportGuards() {
-      const isEditableEl = (el) => {
+      const isTouchDevice = () =>
+        (window.matchMedia && window.matchMedia('(pointer: coarse)').matches) ||
+        ('ontouchstart' in window);
+
+      const isTextKeyboardEl = (el) => {
         if (!el || !el.tagName) return false;
         const tag = el.tagName.toUpperCase();
-        if (tag === 'TEXTAREA' || tag === 'SELECT') return true;
+        if (tag === 'TEXTAREA') return true;
         if (tag === 'INPUT') {
           const t = (el.type || 'text').toLowerCase();
-          return !['checkbox', 'radio', 'button', 'submit', 'reset', 'file', 'color', 'range'].includes(t);
+          return ![
+            'checkbox', 'radio', 'button', 'submit', 'reset',
+            'file', 'color', 'range', 'date', 'month', 'week', 'time', 'datetime-local'
+          ].includes(t);
         }
-        return el.isContentEditable;
+        return Boolean(el.isContentEditable);
       };
 
       const setKeyboardState = (open) => {
@@ -8053,30 +8262,44 @@
       };
 
       document.addEventListener('focusin', (e) => {
-        if (isEditableEl(e.target)) setKeyboardState(true);
+        if (isTouchDevice() && isTextKeyboardEl(e.target)) {
+          setKeyboardState(true);
+        }
       });
 
       document.addEventListener('focusout', () => {
         setTimeout(() => {
-          if (!isEditableEl(document.activeElement)) setKeyboardState(false);
+          if (!isTextKeyboardEl(document.activeElement)) {
+            setKeyboardState(false);
+          }
         }, 120);
       });
 
       if (window.visualViewport) {
         let baseHeight = window.visualViewport.height;
+        window.addEventListener('orientationchange', () => {
+          setTimeout(() => {
+            if (window.visualViewport) baseHeight = window.visualViewport.height;
+            setKeyboardState(false);
+          }, 300);
+        });
+
         window.visualViewport.addEventListener('resize', () => {
           const vv = window.visualViewport;
-          if (!isEditableEl(document.activeElement) && vv.height > baseHeight) {
-            baseHeight = vv.height;
+          if (vv.height > baseHeight) baseHeight = vv.height;
+          const shrink = baseHeight - vv.height;
+          if (shrink > 130) {
+            setKeyboardState(true);
+          } else if (shrink <= 80) {
+            setKeyboardState(false);
           }
-          const keyboardVisible = (baseHeight - vv.height) > 130 || isEditableEl(document.activeElement);
-          setKeyboardState(keyboardVisible);
         });
       }
 
       window.addEventListener('pageshow', () => {
-        setKeyboardState(false);
+        dismissActiveInput();
         syncBodyScrollLock();
+        refreshTodayIfNeeded();
       });
     }
 
@@ -8164,21 +8387,29 @@
 
     function checkAppAutoUpdate() {
       const prevVer = localStorage.getItem('mydaily_last_version');
-      if (prevVer && prevVer !== APP_VERSION) {
+      if (prevVer !== APP_VERSION) {
         localStorage.setItem('mydaily_last_version', APP_VERSION);
-        notifyAppUpdateAvailable(null);
-      } else {
-        localStorage.setItem('mydaily_last_version', APP_VERSION);
+        localStorage.removeItem(HTML_FINGERPRINT_KEY);
+        localStorage.removeItem(HTML_HEADER_SIG_KEY);
       }
 
       checkHtmlDeploymentChange(true);
       document.addEventListener('visibilitychange', () => {
-        if (document.visibilityState === 'visible') checkHtmlDeploymentChange(true);
+        if (document.visibilityState === 'visible') {
+          refreshTodayIfNeeded();
+          checkHtmlDeploymentChange(true);
+        }
       });
-      window.addEventListener('focus', () => checkHtmlDeploymentChange(false));
+      window.addEventListener('focus', () => {
+        refreshTodayIfNeeded();
+        checkHtmlDeploymentChange(false);
+      });
 
       setInterval(() => {
-        if (document.visibilityState === 'visible') checkHtmlDeploymentChange(false);
+        if (document.visibilityState === 'visible') {
+          refreshTodayIfNeeded();
+          checkHtmlDeploymentChange(false);
+        }
       }, 60000);
 
       if ('serviceWorker' in navigator) {
