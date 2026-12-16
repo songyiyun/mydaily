@@ -79,6 +79,10 @@
       user-select: none;
     }
 
+    .habit-item-row {
+      touch-action: pan-y;
+    }
+
     /* iOS Safari 날짜 입력창 높이·정렬 통일 */
     input[type="date"] {
       -webkit-appearance: none;
@@ -353,7 +357,7 @@
       <!-- 2. 즉시 지출 입력 폼 -->
       <form id="expTxForm" class="rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm p-3.5 space-y-2.5">
         <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
-          <input type="date" id="expTxDate" required class="h-8 px-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-3" />
+          <input type="date" id="expTxDate" required class="w-full h-8 px-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-3" />
           <select id="expTxCategory" required class="h-8 px-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-3"></select>
           <select id="expTxPayment" required class="h-8 px-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-2">
             <option value="신용카드">신용카드</option>
@@ -456,7 +460,7 @@
           <div id="exp-fixed-sub-fixed" class="space-y-2.5">
             <form id="expFixedForm" class="p-3 rounded-2xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/60 dark:border-neutral-800 space-y-2">
               <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
-                <input type="number" id="expFixedDay" min="1" max="31" required placeholder="결제일 (1~31)" class="h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-3" />
+                <input type="number" id="expFixedDay" inputmode="numeric" min="1" max="31" required placeholder="결제일 (1~31)" class="h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-3" />
                 <select id="expFixedCategory" required class="h-8 px-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none min-w-0 sm:col-span-3"></select>
                 <select id="expFixedPayment" required class="h-8 px-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none min-w-0 sm:col-span-2">
                   <option value="계좌이체">계좌이체</option>
@@ -502,20 +506,20 @@
               <div class="grid grid-cols-4 gap-2">
                 <input type="text" id="expInstTotal" inputmode="numeric" required placeholder="전체 금액"
                   class="col-span-2 h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-right focus:outline-none focus:border-accent-theme min-w-0" />
-                <input type="number" id="expInstMonths" min="2" max="60" required placeholder="할부 개월"
+                <input type="number" id="expInstMonths" inputmode="numeric" min="2" max="60" required placeholder="개월"
                   class="col-span-1 h-8 px-1.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-center focus:outline-none focus:border-accent-theme min-w-0" />
-                <input type="number" id="expInstRound" min="1" max="60" value="1" required placeholder="회차"
+                <input type="number" id="expInstRound" inputmode="numeric" min="1" max="60" value="1" required placeholder="회차"
                   class="col-span-1 h-8 px-1.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-center focus:outline-none focus:border-accent-theme min-w-0" />
               </div>
 
-              <!-- 3줄: 월 할부금 (자동) / 비고 (선택) + 추가 버튼 -->
+              <!-- 3줄: 월 할부금 (자동) / 비고 + 추가 버튼 -->
               <div class="flex items-center gap-2">
-                <div class="relative w-[42%] min-w-[110px] shrink-0">
+                <div class="relative w-[44%] min-w-[100px] shrink-0">
                   <span class="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[10.5px] font-bold text-neutral-400">월</span>
                   <input type="text" id="expInstMonthly" inputmode="numeric" required placeholder="할부금 (자동)"
-                    class="w-full h-8 pl-6 pr-2.5 rounded-xl bg-surface-light/85 dark:bg-surface-dark/85 border border-neutral-200/80 dark:border-neutral-700 text-xs font-extrabold text-right text-accent-theme focus:outline-none focus:border-accent-theme min-w-0" />
+                    class="w-full h-8 pl-6 pr-2 rounded-xl bg-surface-light/85 dark:bg-surface-dark/85 border border-neutral-200/80 dark:border-neutral-700 text-xs font-extrabold text-right text-accent-theme focus:outline-none focus:border-accent-theme min-w-0" />
                 </div>
-                <input type="text" id="expInstMemo" placeholder="비고 (선택)" autocomplete="off"
+                <input type="text" id="expInstMemo" placeholder="비고" autocomplete="off"
                   class="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs focus:outline-none focus:border-accent-theme" />
                 <button type="submit" class="h-8 px-3.5 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap transition">추가</button>
               </div>
@@ -540,7 +544,7 @@
 
           <div class="p-3.5 rounded-2xl bg-elevated-light/70 dark:bg-elevated-dark/70 border border-neutral-200/60 dark:border-neutral-800 space-y-2">
             <h3 class="text-xs font-extrabold whitespace-nowrap">카테고리별 지출 비율</h3>
-            <div class="relative h-56 sm:h-60 w-full flex items-center justify-center">
+            <div class="relative h-64 sm:h-60 w-full flex items-center justify-center">
               <canvas id="expCategoryChart"></canvas>
             </div>
           </div>
@@ -588,7 +592,7 @@
     // =========================================================================
     // 1. 상수 및 기본 데이터
     // =========================================================================
-    const APP_VERSION = 'v1.7.0';
+    const APP_VERSION = 'v1.7.2';
 
     const STORAGE_KEYS = {
       CATEGORIES: 'mydaily_categories_v3',
@@ -1500,7 +1504,7 @@
       const root = document.getElementById('modalRoot');
       root.innerHTML = `
         <div id="modalBackdrop" class="animate-fade fixed inset-0 bg-black/50 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4">
-          <div class="animate-slide-up w-full sm:max-w-md max-h-[90dvh] overflow-y-auto rounded-t-3xl sm:rounded-3xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 p-5 safe-bottom-pad shadow-2xl">
+          <div class="animate-slide-up w-full sm:max-w-md max-h-[90dvh] overflow-y-auto overscroll-contain rounded-t-3xl sm:rounded-3xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 p-5 safe-bottom-pad shadow-2xl">
             ${innerHtml}
           </div>
         </div>
@@ -1665,6 +1669,18 @@
         contentEl.innerHTML = item.type === 'video'
           ? `<video src="${targetUrl}" controls autoplay playsinline class="max-w-full max-h-[88dvh] rounded-2xl shadow-2xl"></video>`
           : `<img src="${targetUrl}" alt="" class="max-w-full max-h-[88dvh] rounded-2xl object-contain shadow-2xl" />`;
+
+        // 인접 사진 백그라운드 프리로드 (슬라이드 전환 지연 최소화)
+        if (isGallery) {
+          [currentIndex + 1, currentIndex - 1].forEach(adjIdx => {
+            const adj = mediaItems[adjIdx];
+            if (adj && adj.id && !adj.url && adj.type !== 'video') {
+              getMediaUrl(adj.id, false, false).then(u => {
+                if (u) adj.url = u;
+              }).catch(() => {});
+            }
+          });
+        }
       };
 
       const goPrev = () => {
@@ -1740,7 +1756,7 @@
     function showToast(msg) {
       const root = document.getElementById('toastRoot');
       if (!root) return;
-      root.innerHTML = `<div class="animate-fade px-4 py-2.5 rounded-2xl bg-neutral-900/92 dark:bg-neutral-100/95 text-white dark:text-neutral-900 text-xs font-bold shadow-lg whitespace-nowrap">${escapeHtml(msg)}</div>`;
+      root.innerHTML = `<div class="animate-fade px-4 py-2.5 rounded-2xl bg-neutral-900/95 dark:bg-neutral-100/95 text-white dark:text-neutral-900 ring-1 ring-black/10 dark:ring-white/15 text-xs font-bold shadow-xl whitespace-nowrap">${escapeHtml(msg)}</div>`;
       clearTimeout(toastTimer);
       toastTimer = setTimeout(() => { root.innerHTML = ''; }, 2400);
     }
@@ -2053,7 +2069,7 @@
       const root = document.getElementById('drawerRoot');
       root.innerHTML = `
         <div id="drawerBackdrop" class="animate-fade fixed inset-0 bg-black/45 backdrop-blur-[2px] flex justify-end">
-          <div id="drawerPanel" class="animate-drawer w-72 sm:w-80 shrink-0 h-full bg-surface-light dark:bg-surface-dark border-l border-neutral-200/70 dark:border-neutral-800 px-5 safe-top-pad safe-bottom-pad overflow-y-auto shadow-2xl flex flex-col"></div>
+          <div id="drawerPanel" class="animate-drawer w-72 sm:w-80 shrink-0 h-full bg-surface-light dark:bg-surface-dark border-l border-neutral-200/70 dark:border-neutral-800 px-5 safe-top-pad safe-bottom-pad overflow-y-auto overscroll-contain shadow-2xl flex flex-col"></div>
         </div>
       `;
       root.classList.remove('hidden');
@@ -2069,12 +2085,6 @@
       root.classList.add('hidden');
       root.innerHTML = '';
       syncBodyScrollLock();
-    }
-
-    function closeHamburgerDrawer() {
-      const root = document.getElementById('drawerRoot');
-      root.classList.add('hidden');
-      root.innerHTML = '';
     }
 
     function renderDrawerContent(view = 'main') {
@@ -3190,6 +3200,7 @@
           if (editInput) {
             editInput.focus();
             editInput.setSelectionRange(editInput.value.length, editInput.value.length);
+            setTimeout(() => editInput.scrollIntoView({ behavior: 'smooth', block: 'center' }), 180);
           }
         };
       });
@@ -3255,7 +3266,10 @@
 
       if (focusInputKey) {
         const inp = grid.querySelector(`[data-inline-todo-input="${focusInputKey}"]`);
-        if (inp) inp.focus();
+        if (inp) {
+          inp.focus();
+          setTimeout(() => inp.scrollIntoView({ behavior: 'smooth', block: 'center' }), 180);
+        }
       }
     }
 
@@ -4287,7 +4301,7 @@
             class="relative aspect-square rounded-xl overflow-hidden border transition flex flex-col justify-between p-1 sm:p-1.5 text-left ${cellBgClass} ${
               isSelected ? 'ring-2 ring-accent-theme border-accent-theme' : ''
             }">
-            ${repMedia ? `<img data-media-thumb="${repMedia.id}" alt="" class="smooth-thumb absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-200" />` : ''}
+            ${repMedia ? `<img data-media-thumb="${repMedia.id}" loading="lazy" decoding="async" alt="" class="smooth-thumb absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-200" />` : ''}
             ${repMedia ? `<div class="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25 pointer-events-none"></div>` : ''}
 
             <div class="relative z-10 w-full flex items-center justify-between gap-0.5">
@@ -4428,7 +4442,7 @@
                       ? `<div class="grid ${adaptiveGridClass}">
                           ${mediaList.map((m, mIdx) => `
                             <div data-open-media="${entry.id}|${mIdx}" class="relative aspect-square rounded-xl overflow-hidden bg-neutral-200/70 dark:bg-neutral-800 cursor-pointer group">
-                              <img data-detail-thumb="${m.id}" alt="" class="smooth-thumb w-full h-full object-cover opacity-0 transition-opacity duration-200" />
+                              <img data-detail-thumb="${m.id}" loading="lazy" decoding="async" alt="" class="smooth-thumb w-full h-full object-cover opacity-0 transition-opacity duration-200" />
                               ${totalDayMediaCount >= 2 && m.id === activeDailyRepId
                                 ? `<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md btn-accent text-[9px] font-extrabold shadow whitespace-nowrap">대표</span>`
                                 : ''}
@@ -4525,8 +4539,13 @@
           openConfirmModal('기록 삭제', '이 기록과 첨부된 사진·동영상을 삭제할까요?', async () => {
             const target = state.entries.find(x => x.id === id);
             if (target && target.media) {
+              const deletedIds = new Set(target.media.map(m => m.id));
               for (const m of target.media) {
                 await deleteMediaFromDB(m.id);
+              }
+              if (target.date && state.dailyRepMedia?.[target.date] && deletedIds.has(state.dailyRepMedia[target.date])) {
+                delete state.dailyRepMedia[target.date];
+                saveJSON(STORAGE_KEYS.PHOTO_DAILY_REP, state.dailyRepMedia);
               }
             }
             state.entries = state.entries.filter(x => x.id !== id);
@@ -4557,7 +4576,11 @@
         media: []
       };
       const removedMediaIds = [];
-      let userChangedRep = false;
+      const otherEntriesOnDate = state.entries.filter(en => en.date === dateKey && (!existing || en.id !== existing.id));
+      const otherDayHasPhoto = otherEntriesOnDate.some(en => (en.media || []).length > 0);
+      const currentDailyRepId = resolveDailyRepMediaId(dateKey, 'all');
+      const existingOwnsDailyRep = Boolean(existing && currentDailyRepId && (existing.media || []).some(m => m.id === currentDailyRepId));
+      let useAsDailyRep = !otherDayHasPhoto || existingOwnsDailyRep;
 
       if (existing && existing.media) {
         for (const m of existing.media) {
@@ -4565,7 +4588,7 @@
           draft.media.push({
             id: m.id,
             type: m.type,
-            isRep: !!m.isRep,
+            isRep: existingOwnsDailyRep ? (m.id === currentDailyRepId) : !!m.isRep,
             previewUrl: url || '',
             isNew: false
           });
@@ -4632,6 +4655,17 @@
                 class="w-full h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs focus:outline-none focus:border-accent-theme" />
             </div>
 
+            <div id="entryDailyRepOptionBox" class="hidden px-3 py-2 rounded-xl bg-elevated-light/85 dark:bg-elevated-dark/85 border border-neutral-200/70 dark:border-neutral-800 flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <p class="text-xs font-bold text-neutral-700 dark:text-neutral-200">캘린더 대표 사진으로 변경</p>
+                <p id="entryDailyRepHint" class="text-[10.5px] text-neutral-400 mt-0.5 truncate"></p>
+              </div>
+              <button type="button" id="entryDailyRepToggleBtn" role="switch" aria-checked="${useAsDailyRep}"
+                class="w-10 h-5 rounded-full p-0.5 transition-colors shrink-0 ${useAsDailyRep ? 'btn-accent' : 'bg-neutral-300 dark:bg-neutral-700'}">
+                <span class="block w-4 h-4 rounded-full bg-white shadow transform transition-transform ${useAsDailyRep ? 'translate-x-5' : 'translate-x-0'}"></span>
+              </button>
+            </div>
+
             <div id="entryMediaPreviewGrid" class="grid grid-cols-4 gap-2"></div>
           </div>
 
@@ -4642,35 +4676,62 @@
         </form>
       `);
 
+      const syncDailyRepOptionUI = () => {
+        const optBox = document.getElementById('entryDailyRepOptionBox');
+        const toggleBtn = document.getElementById('entryDailyRepToggleBtn');
+        const hintEl = document.getElementById('entryDailyRepHint');
+        if (!optBox) return;
+        const shouldShow = otherDayHasPhoto && draft.media.length > 0;
+        optBox.classList.toggle('hidden', !shouldShow);
+        if (!shouldShow) return;
+        if (toggleBtn) {
+          toggleBtn.setAttribute('aria-checked', String(useAsDailyRep));
+          toggleBtn.className = `w-10 h-5 rounded-full p-0.5 transition-colors shrink-0 ${useAsDailyRep ? 'btn-accent' : 'bg-neutral-300 dark:bg-neutral-700'}`;
+          const knob = toggleBtn.querySelector('span');
+          if (knob) knob.className = `block w-4 h-4 rounded-full bg-white shadow transform transition-transform ${useAsDailyRep ? 'translate-x-5' : 'translate-x-0'}`;
+        }
+        if (hintEl) {
+          hintEl.textContent = useAsDailyRep
+            ? (draft.media.length > 1 ? '아래 사진 중 대표로 쓸 사진을 눌러 선택하세요' : '저장 시 이 사진이 캘린더 대표가 됩니다')
+            : '기존에 지정된 이 날짜의 대표 사진을 유지합니다';
+        }
+      };
+
       const renderPreviewGrid = () => {
         const gridEl = document.getElementById('entryMediaPreviewGrid');
         if (!gridEl) return;
+        syncDailyRepOptionUI();
         if (draft.media.length === 0) {
           gridEl.innerHTML = '';
           return;
         }
-        if (!draft.media.some(m => m.isRep)) draft.media[0].isRep = true;
+        if (useAsDailyRep && !draft.media.some(m => m.isRep)) {
+          draft.media[0].isRep = true;
+        }
 
-        gridEl.innerHTML = draft.media.map((m, idx) => `
+        gridEl.innerHTML = draft.media.map((m, idx) => {
+          const showRep = useAsDailyRep && m.isRep;
+          return `
           <div data-set-rep="${idx}" class="relative aspect-square rounded-xl overflow-hidden bg-neutral-200 dark:bg-neutral-800 cursor-pointer border ${
-            m.isRep ? 'border-accent-theme ring-2 ring-accent-theme' : 'border-transparent'
+            showRep ? 'border-accent-theme ring-2 ring-accent-theme' : 'border-transparent'
           }">
             ${m.previewUrl
               ? `<img src="${m.previewUrl}" alt="" class="smooth-thumb w-full h-full object-cover" />`
               : `<div class="w-full h-full flex items-center justify-center text-xs text-neutral-400">${m.type === 'video' ? '🎬' : '🖼️'}</div>`}
-            ${m.isRep ? `<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md btn-accent text-[9px] font-extrabold shadow whitespace-nowrap">대표</span>` : ''}
+            ${showRep ? `<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md btn-accent text-[9px] font-extrabold shadow whitespace-nowrap">대표</span>` : ''}
             ${m.type === 'video' ? `<span class="absolute bottom-1 right-1 px-1 rounded bg-black/60 text-white text-[9px]">▶</span>` : ''}
             <button type="button" data-remove-media="${idx}" aria-label="제거"
               class="absolute top-1 right-1 w-5 h-5 rounded-full bg-black/65 text-white text-[10px] flex items-center justify-center">✕</button>
           </div>
-        `).join('');
+        `;
+        }).join('');
 
         gridEl.querySelectorAll('[data-set-rep]').forEach(box => {
           box.onclick = (e) => {
             if (e.target.closest('[data-remove-media]')) return;
             const targetIdx = Number(box.dataset.setRep);
             draft.media.forEach((item, i) => { item.isRep = (i === targetIdx); });
-            userChangedRep = true;
+            useAsDailyRep = true;
             renderPreviewGrid();
           };
         });
@@ -4688,6 +4749,17 @@
           };
         });
       };
+
+      const dailyRepToggleBtn = document.getElementById('entryDailyRepToggleBtn');
+      if (dailyRepToggleBtn) {
+        dailyRepToggleBtn.onclick = () => {
+          useAsDailyRep = !useAsDailyRep;
+          if (useAsDailyRep && draft.media.length > 0 && !draft.media.some(m => m.isRep)) {
+            draft.media[0].isRep = true;
+          }
+          renderPreviewGrid();
+        };
+      }
 
       renderPreviewGrid();
 
@@ -4849,7 +4921,7 @@
             savedMediaMeta.push({
               id: m.id,
               type: m.type,
-              isRep: !!m.isRep
+              isRep: useAsDailyRep ? !!m.isRep : false
             });
           }
 
@@ -4870,16 +4942,24 @@
             state.entries.unshift(entryPayload);
           }
 
-          // 일자별 대표 사진과 작성/수정 모달의 대표 선택 연동
+          // 일자별 대표 사진과 작성/수정 모달의 대표 변경 옵션 연동
           const currentDailyRep = state.dailyRepMedia?.[dateKey];
           if (currentDailyRep && removedMediaIds.includes(currentDailyRep)) {
             delete state.dailyRepMedia[dateKey];
             saveJSON(STORAGE_KEYS.PHOTO_DAILY_REP, state.dailyRepMedia);
           }
-          if (userChangedRep && savedMediaMeta.length > 0) {
+          if (useAsDailyRep && savedMediaMeta.length > 0) {
             const pickedRep = savedMediaMeta.find(m => m.isRep) || savedMediaMeta[0];
             if (pickedRep) {
               state.dailyRepMedia[dateKey] = pickedRep.id;
+              saveJSON(STORAGE_KEYS.PHOTO_DAILY_REP, state.dailyRepMedia);
+            }
+          } else if (otherDayHasPhoto && !useAsDailyRep) {
+            if (existingOwnsDailyRep) {
+              delete state.dailyRepMedia[dateKey];
+              saveJSON(STORAGE_KEYS.PHOTO_DAILY_REP, state.dailyRepMedia);
+            } else if (!state.dailyRepMedia?.[dateKey] && currentDailyRepId) {
+              state.dailyRepMedia[dateKey] = currentDailyRepId;
               saveJSON(STORAGE_KEYS.PHOTO_DAILY_REP, state.dailyRepMedia);
             }
           }
@@ -6958,7 +7038,12 @@
             </div>
             <div class="col-span-1 space-y-1">
               <label class="text-[10.5px] font-bold text-neutral-400">원본 개월</label>
-              <input type="number" id="expEditInstMonths" min="1" max="60" value="${item.months}" required
+              <input type="number" id="expEditInstMonths" inputmode="numeric" min="1" max="60" value="${item.months}" required
+                class="w-full h-9 px-1.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-center focus:outline-none" />
+            </div>
+            <div class="col-span-1 space-y-1">
+              <label class="text-[10.5px] font-bold text-neutral-400">현재 회차</label>
+              <input type="number" id="expEditInstRound" inputmode="numeric" min="1" max="60" value="${snap.currentRound}" required
                 class="w-full h-9 px-1.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-center focus:outline-none" />
             </div>
             <div class="col-span-1 space-y-1">
@@ -7041,6 +7126,27 @@
       const recalcEditMonthly = () => {
         const t = parseMoney(editTotalEl.value);
         const m = parseInt(editMonthsEl.value, 10) || 0;
+        if (t > 0 && m > 0) editMonthlyEl.value = fmtNum(Math.round(t / m));
+      };
+      editTotalEl.addEventListener('input', recalcEditMonthly);
+      editMonthsEl.addEventListener('input', recalcEditMonthly);
+
+      document.getElementById('expEditInstForm').onsubmit = (e) => {
+        e.preventDefault();
+        const nextCard = document.getElementById('expEditInstCard').value;
+        const nextTitle = document.getElementById('expEditInstTitle').value.trim();
+        const nextInterest = document.getElementById('expEditInstInterest').value;
+        const nextTotal = parseMoney(editTotalEl.value);
+        const nextMonths = Math.min(60, Math.max(1, parseInt(editMonthsEl.value, 10) || 1));
+        const nextRound = Math.max(1, parseInt(document.getElementById('expEditInstRound').value, 10) || 1);
+        const nextMonthly = parseMoney(editMonthlyEl.value);
+        const prepayAmount = parseMoney(editPrepayEl.value);
+        const nextMemo = document.getElementById('expEditInstMemo').value.trim();
+
+        if (!nextTitle || nextTotal <= 0 || nextMonthly <= 0) {
+          return showToast('상품명과 금액을 확인해 주세요.');
+        }
+
         // 1) 이번 달 추가 선결제 금액이 입력된 경우 -> 원본 수정분도 함께 반영 후 누적 선결제 이벤트 추가
         if (prepayAmount > 0) {
           const clampedRound = Math.min(nextRound, nextMonths);
@@ -7357,6 +7463,7 @@
         }
 
         const total = values.reduce((s, v) => s + v, 0);
+        const isNarrowScreen = window.innerWidth < 520;
 
         if (expUI.catChart) expUI.catChart.destroy();
         expUI.catChart = new Chart(catCanvas.getContext('2d'), {
@@ -7371,8 +7478,8 @@
             cutout: '58%',
             plugins: {
               legend: {
-                position: 'right',
-                labels: { boxWidth: 10, usePointStyle: true, pointStyle: 'circle', padding: 10, font: { size: 11, weight: '600' }, color: textColor }
+                position: isNarrowScreen ? 'bottom' : 'right',
+                labels: { boxWidth: 9, usePointStyle: true, pointStyle: 'circle', padding: isNarrowScreen ? 8 : 10, font: { size: 11, weight: '600' }, color: textColor }
               },
               tooltip: {
                 callbacks: {
@@ -7399,7 +7506,7 @@
             <button type="button" id="closeExpEditTxBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0">✕</button>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <input type="date" id="expEditDate" value="${tx.date}" required class="h-9 px-2.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none" />
+            <input type="date" id="expEditDate" value="${tx.date}" required class="w-full h-9 px-2.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none" />
             <select id="expEditCat" required class="h-9 px-2.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none">
               ${expData.categories.map(c => `<option value="${escapeHtml(c.id)}" ${c.id === tx.categoryId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
             </select>
@@ -7447,7 +7554,7 @@
             <button type="button" id="closeExpEditFixBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 shrink-0">✕</button>
           </div>
           <div class="grid grid-cols-2 gap-2">
-            <input type="number" id="expEditFixDay" min="1" max="31" value="${item.day}" required class="h-9 px-2.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none" />
+            <input type="number" id="expEditFixDay" inputmode="numeric" min="1" max="31" value="${item.day}" required class="h-9 px-2.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none" />
             <select id="expEditFixCat" required class="h-9 px-2.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none">
               ${expData.categories.map(c => `<option value="${escapeHtml(c.id)}" ${c.id === item.categoryId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
             </select>
@@ -8039,6 +8146,7 @@
     // 11. 앱 시작 및 무설정 자동 배포 감지 / 수동 업데이트
     // =========================================================================
     const HTML_FINGERPRINT_KEY = 'mydaily_html_fingerprint_v1';
+    const HTML_HEADER_SIG_KEY = 'mydaily_html_header_sig_v1';
     let lastHtmlCheckAt = 0;
 
     function computeQuickHash(str) {
@@ -8053,15 +8161,34 @@
     async function checkHtmlDeploymentChange(force = false) {
       if (!window.location.protocol.startsWith('http')) return;
       const now = Date.now();
-      if (!force && now - lastHtmlCheckAt < 10000) return;
+      if (!force && now - lastHtmlCheckAt < 30000) return;
       lastHtmlCheckAt = now;
 
+      const checkUrl = `${window.location.pathname || '/'}${window.location.search ? window.location.search + '&' : '?'}_chk=${now}`;
+      const noCacheHeaders = { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' };
+
       try {
-        const checkUrl = `${window.location.pathname || '/'}${window.location.search ? window.location.search + '&' : '?'}_chk=${now}`;
-        const res = await fetch(checkUrl, {
-          cache: 'no-store',
-          headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate', 'Pragma': 'no-cache' }
-        });
+        // 1단계: 가벼운 HEAD 요청으로 변경 여부 선확인 (데이터·배터리 절약)
+        const headRes = await fetch(checkUrl, { method: 'HEAD', cache: 'no-store', headers: noCacheHeaders });
+        if (headRes.ok) {
+          const etag = headRes.headers.get('etag') || '';
+          const lastMod = headRes.headers.get('last-modified') || '';
+          const contentLen = headRes.headers.get('content-length') || '';
+          const headerSig = [etag, lastMod, contentLen].filter(Boolean).join('|');
+          if (headerSig) {
+            const savedSig = localStorage.getItem(HTML_HEADER_SIG_KEY);
+            if (savedSig && savedSig === headerSig) {
+              return; // 변경 없음 -> 본문 다운로드 생략
+            }
+            if (!savedSig) {
+              localStorage.setItem(HTML_HEADER_SIG_KEY, headerSig);
+            }
+          }
+        }
+      } catch {}
+
+      try {
+        const res = await fetch(checkUrl, { cache: 'no-store', headers: noCacheHeaders });
         if (!res.ok) return;
         const htmlText = await res.text();
         if (!htmlText || htmlText.length < 200) return;
@@ -8092,6 +8219,7 @@
     function applyManualAppUpdate() {
       showToast('최신 버전으로 업데이트하는 중...');
       localStorage.removeItem(HTML_FINGERPRINT_KEY);
+      localStorage.removeItem(HTML_HEADER_SIG_KEY);
       if (state.waitingServiceWorker) {
         state.waitingServiceWorker.postMessage({ type: 'SKIP_WAITING' });
       }
@@ -8123,7 +8251,7 @@
         if (document.visibilityState === 'visible') {
           checkHtmlDeploymentChange(false);
         }
-      }, 15000);
+      }, 60000);
 
       if ('serviceWorker' in navigator) {
         navigator.serviceWorker.register('/sw.js').then((reg) => {
@@ -8132,7 +8260,7 @@
             if (document.visibilityState === 'visible') {
               reg.update().catch(() => {});
             }
-          }, 20000);
+          }, 60000);
 
           if (reg.waiting && navigator.serviceWorker.controller) {
             notifyAppUpdateAvailable(reg.waiting);
