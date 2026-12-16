@@ -575,7 +575,7 @@
     // =========================================================================
     // 1. 상수 및 기본 데이터
     // =========================================================================
-    const APP_VERSION = 'v1.7.9';
+    const APP_VERSION = 'v1.8.0';
 
     const STORAGE_KEYS = {
       CATEGORIES: 'mydaily_categories_v3',
@@ -837,6 +837,14 @@
         key === STORAGE_KEYS.HABITS ||
         key === STORAGE_KEYS.HABIT_LOGS
       ) {
+        if (typeof expUI !== 'undefined' && !expUI.isApplyingRemoteApp) {
+          const nowTs = Date.now();
+          expUI.appLastUpdatedAt = nowTs;
+          try {
+            localStorage.setItem(APP_UPDATED_AT_KEY, String(nowTs));
+            if (expUI.ledgerKey) localStorage.setItem(APP_UPDATED_KEY_OWNER, expUI.ledgerKey);
+          } catch {}
+        }
         if (typeof scheduleMyDailyCloudSync === 'function') {
           scheduleMyDailyCloudSync();
         }
@@ -4270,10 +4278,11 @@
           days: draft.days.slice().sort(),
           weeklyTarget: draft.weeklyTarget || 3,
           dailyTarget: draft.dailyTarget || 1,
-          excludeHolidays: draft.excludeHolidays,
-          startWeek: existing ? existing.startWeek : currentWeekKey,
-          endWeek: existing ? existing.endWeek : undefined
+          excludeHolidays: draft.excludeHolidays
         };
+        const resolvedStartWeek = existing ? existing.startWeek : currentWeekKey;
+        if (resolvedStartWeek) payload.startWeek = resolvedStartWeek;
+        if (existing && existing.endWeek) payload.endWeek = existing.endWeek;
 
         if (existing) {
           const idx = state.habits.findIndex(h => h.id === existing.id);
@@ -5180,6 +5189,12 @@
     const EXP_LOCAL_KEY = 'mydaily_expense_local_v1';
     const EXP_LAST_INPUT_KEY = 'mydaily_exp_last_input_v1';
     const SYNC_PERMANENT_KEY = 'mydaily_sync_key_v1';
+    const APP_UPDATED_AT_KEY = 'mydaily_app_updated_at_v1';
+    const APP_UPDATED_KEY_OWNER = 'mydaily_app_updated_key_v1';
+
+    function sanitizeForFirestore(obj) {
+      return JSON.parse(JSON.stringify(obj));
+    }
 
     const EXP_COLOR_PALETTE = [
       '#C6997E', '#B98389', '#769B86', '#6B8EAD',
@@ -5212,7 +5227,7 @@
       unsub: null,
       appUnsub: null,
       appSyncTimer: null,
-      appLastUpdatedAt: 0,
+      appLastUpdatedAt: Number(localStorage.getItem('mydaily_app_updated_at_v1') || 0),
       isApplyingRemoteApp: false,
       catChart: null
     };
@@ -5336,7 +5351,7 @@
       if (expUI.ledgerKey && expUI.fbDb && expUI.fbMod) {
         try {
           const docRef = expUI.fbMod.doc(expUI.fbDb, 'ledgers', expUI.ledgerKey);
-          await expUI.fbMod.setDoc(docRef, expData);
+          await expUI.fbMod.setDoc(docRef, sanitizeForFirestore(expData));
         } catch (err) {
           console.warn('가계부 클라우드 저장 실패:', err);
         }
@@ -5735,10 +5750,10 @@
 
       expData.updatedAt = Date.now();
       saveJSON(`ledger_data_${newKey}`, expData);
-      await fb.fs.setDoc(fb.fs.doc(fb.db, 'ledgers', newKey), expData);
+      await fb.fs.setDoc(fb.fs.doc(fb.db, 'ledgers', newKey), sanitizeForFirestore(expData));
 
       expUI.appLastUpdatedAt = Date.now();
-      const appPayload = {
+      const appPayload = sanitizeForFirestore({
         categories: state.categories,
         entries: state.entries,
         dailyRepMedia: state.dailyRepMedia,
@@ -5747,7 +5762,7 @@
         habitLogs: state.habitLogs,
         accentHex: state.accentHex,
         updatedAt: expUI.appLastUpdatedAt
-      };
+      });
       await fb.fs.setDoc(fb.fs.doc(fb.db, 'mydaily_sync', newKey), appPayload);
 
       const allMedia = [];
@@ -5859,7 +5874,7 @@
         if (!expUI.ledgerKey || !expUI.fbDb || !expUI.fbMod) return;
         try {
           expUI.appLastUpdatedAt = Date.now();
-          const payload = {
+          const payload = sanitizeForFirestore({
             categories: state.categories,
             entries: state.entries,
             dailyRepMedia: state.dailyRepMedia,
@@ -5868,9 +5883,13 @@
             habitLogs: state.habitLogs,
             accentHex: state.accentHex,
             updatedAt: expUI.appLastUpdatedAt
-          };
+          });
           const appRef = expUI.fbMod.doc(expUI.fbDb, 'mydaily_sync', expUI.ledgerKey);
           await expUI.fbMod.setDoc(appRef, payload);
+          try {
+            localStorage.setItem(APP_UPDATED_AT_KEY, String(expUI.appLastUpdatedAt));
+            localStorage.setItem(APP_UPDATED_KEY_OWNER, expUI.ledgerKey);
+          } catch {}
         } catch (err) {
           console.warn('My Daily 클라우드 저장 실패:', err);
         }
@@ -5912,6 +5931,10 @@
           applyAccentCssVars(state.accentHex);
         }
         expUI.appLastUpdatedAt = remote.updatedAt || Date.now();
+        try {
+          localStorage.setItem(APP_UPDATED_AT_KEY, String(expUI.appLastUpdatedAt));
+          if (expUI.ledgerKey) localStorage.setItem(APP_UPDATED_KEY_OWNER, expUI.ledgerKey);
+        } catch {}
         rerenderActiveView();
       } finally {
         expUI.isApplyingRemoteApp = false;
@@ -5972,7 +5995,14 @@
         const appRef = fb.fs.doc(fb.db, 'mydaily_sync', ledgerKey);
         const appSnap = await fb.fs.getDoc(appRef);
         if (appSnap.exists()) {
-          applyRemoteMyDailyData(appSnap.data());
+          const remoteApp = appSnap.data();
+          const localOwner = localStorage.getItem(APP_UPDATED_KEY_OWNER);
+          const localTs = Number(localStorage.getItem(APP_UPDATED_AT_KEY) || 0);
+          if (localOwner === ledgerKey && localTs > (remoteApp.updatedAt || 0)) {
+            scheduleMyDailyCloudSync();
+          } else {
+            applyRemoteMyDailyData(remoteApp);
+          }
         } else {
           scheduleMyDailyCloudSync();
         }
