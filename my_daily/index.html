@@ -35,9 +35,9 @@
   </script>
   <style>
     :root {
-      --accent-hex: #6B8EAD;
-      --accent-soft: rgba(107, 142, 173, 0.14);
-      --accent-ring: rgba(107, 142, 173, 0.35);
+      --accent-hex: #4E86B8;
+      --accent-soft: rgba(78, 134, 184, 0.14);
+      --accent-ring: rgba(78, 134, 184, 0.35);
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
@@ -338,21 +338,22 @@
           <input type="text" id="expTxAmount" inputmode="numeric" required placeholder="금액 (원)" class="h-8 px-2.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-right focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-4" />
         </div>
         <div class="flex items-center gap-2">
-          <input type="text" id="expTxDesc" required placeholder="지출 내용 (예: 점심 식사, 커피, 장보기)" autocomplete="off"
+          <input type="text" id="expTxDesc" required placeholder="지출 내용 입력" autocomplete="off"
             class="flex-1 min-w-0 h-8 px-3 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-medium focus:outline-none focus:border-accent-theme" />
           <button type="submit" class="h-8 px-4 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap transition">등록</button>
         </div>
       </form>
 
-      <!-- 3. 가계부 4개 핵심 탭 -->
+      <!-- 3. 가계부 5개 핵심 탭 -->
       <div class="rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm overflow-hidden">
-        <div class="relative grid grid-cols-4 border-b border-neutral-200/80 dark:border-neutral-800">
+        <div class="relative grid grid-cols-5 border-b border-neutral-200/80 dark:border-neutral-800">
           <button type="button" data-exp-subtab="calendar" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">달력</button>
           <button type="button" data-exp-subtab="list" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">내역</button>
-          <button type="button" data-exp-subtab="fixed" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">예산·고정</button>
+          <button type="button" data-exp-subtab="budget" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">예산</button>
+          <button type="button" data-exp-subtab="fixed" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">고정</button>
           <button type="button" data-exp-subtab="stats" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">통계</button>
-          <div id="expSubtabIndicator" class="pointer-events-none absolute bottom-0 left-0 w-1/4 flex justify-center transition-transform duration-200 ease-out">
-            <span class="w-12 h-[2.5px] rounded-full" style="background-color: var(--accent-hex);"></span>
+          <div id="expSubtabIndicator" class="pointer-events-none absolute bottom-0 left-0 w-1/5 flex justify-center transition-transform duration-200 ease-out">
+            <span class="w-10 h-[2.5px] rounded-full" style="background-color: var(--accent-hex);"></span>
           </div>
         </div>
 
@@ -398,47 +399,44 @@
         </div>
 
         <!-- [가계부 Sub 3] 예산 · 고정지출 통합 탭 -->
-        <div id="exp-panel-fixed" class="hidden p-3 sm:p-4 space-y-5">
-          <div class="space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div class="flex items-center gap-2 min-w-0">
-                <h3 class="text-xs font-extrabold truncate whitespace-nowrap">카테고리별 예산 사용률</h3>
-                <span id="expTotalBudgetBadge" class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-elevated-light dark:bg-elevated-dark text-neutral-500 dark:text-neutral-400 tabular-nums shrink-0 whitespace-nowrap">총 예산 0원</span>
-              </div>
-              <button type="button" id="expBudgetEditBtn" class="px-2.5 py-1 rounded-lg bg-accent-soft text-accent-theme text-[11px] font-bold shrink-0 whitespace-nowrap transition">예산 설정</button>
-            </div>
-            <div id="expBudgetGauges" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+        <!-- [가계부 Sub 3] 예산 탭 -->
+        <div id="exp-panel-budget" class="hidden p-3 sm:p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold truncate whitespace-nowrap">예산 사용률</h3>
+            <span id="expTotalBudgetBadge" class="px-2 py-0.5 rounded-full text-[10.5px] font-bold bg-elevated-light dark:bg-elevated-dark text-neutral-500 dark:text-neutral-400 tabular-nums shrink-0 whitespace-nowrap">총 예산 0원</span>
           </div>
-
-          <div class="pt-4 border-t border-neutral-200/70 dark:border-neutral-800 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-extrabold whitespace-nowrap">매월 고정지출</span>
-              <span id="expFixedTotalBadge" class="px-2.5 py-0.5 rounded-full bg-accent-soft text-accent-theme text-[11px] font-extrabold tabular-nums whitespace-nowrap shrink-0">0원</span>
-            </div>
-
-            <form id="expFixedForm" class="p-3 rounded-2xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/60 dark:border-neutral-800 space-y-2">
-              <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
-                <input type="number" id="expFixedDay" min="1" max="31" required placeholder="결제일 (1~31)" class="h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-3" />
-                <select id="expFixedCategory" required class="h-8 px-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none min-w-0 sm:col-span-3"></select>
-                <select id="expFixedPayment" required class="h-8 px-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none min-w-0 sm:col-span-2">
-                  <option value="계좌이체">계좌이체</option>
-                  <option value="신용카드">신용카드</option>
-                  <option value="현금">현금</option>
-                  <option value="기타">기타</option>
-                </select>
-                <input type="text" id="expFixedAmount" inputmode="numeric" required placeholder="금액 (원)" class="h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-right focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-4" />
-              </div>
-              <div class="flex items-center gap-2">
-                <input type="text" id="expFixedTitle" required placeholder="고정지출 내용 (예: 관리비, 통신비, 보험료)" class="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs focus:outline-none focus:border-accent-theme" />
-                <button type="submit" class="h-8 px-3.5 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap transition">추가</button>
-              </div>
-            </form>
-
-            <div id="expFixedList" class="space-y-2"></div>
-          </div>
+          <div id="expBudgetGauges" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
         </div>
 
-        <!-- [가계부 Sub 4] 지출 통계 -->
+        <!-- [가계부 Sub 4] 고정지출 탭 -->
+        <div id="exp-panel-fixed" class="hidden p-3 sm:p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-extrabold whitespace-nowrap">고정지출</span>
+            <span id="expFixedTotalBadge" class="px-2.5 py-0.5 rounded-full bg-accent-soft text-accent-theme text-[11px] font-extrabold tabular-nums whitespace-nowrap shrink-0">0원</span>
+          </div>
+
+          <form id="expFixedForm" class="p-3 rounded-2xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/60 dark:border-neutral-800 space-y-2">
+            <div class="grid grid-cols-2 sm:grid-cols-12 gap-2">
+              <input type="number" id="expFixedDay" min="1" max="31" required placeholder="결제일 (1~31)" class="h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-3" />
+              <select id="expFixedCategory" required class="h-8 px-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none min-w-0 sm:col-span-3"></select>
+              <select id="expFixedPayment" required class="h-8 px-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none min-w-0 sm:col-span-2">
+                <option value="계좌이체">계좌이체</option>
+                <option value="신용카드">신용카드</option>
+                <option value="현금">현금</option>
+                <option value="기타">기타</option>
+              </select>
+              <input type="text" id="expFixedAmount" inputmode="numeric" required placeholder="금액 (원)" class="h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold text-right focus:outline-none focus:border-accent-theme min-w-0 sm:col-span-4" />
+            </div>
+            <div class="flex items-center gap-2">
+              <input type="text" id="expFixedTitle" required placeholder="고정지출 내용 (예: 관리비, 통신비, 보험료)" class="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs focus:outline-none focus:border-accent-theme" />
+              <button type="submit" class="h-8 px-3.5 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap transition">추가</button>
+            </div>
+          </form>
+
+          <div id="expFixedList" class="space-y-2"></div>
+        </div>
+
+        <!-- [가계부 Sub 5] 지출 통계 -->
         <div id="exp-panel-stats" class="hidden p-3 sm:p-4 space-y-3">
           <div class="grid grid-cols-2 gap-2">
             <div class="rounded-xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/60 dark:border-neutral-800 px-3.5 py-2.5 flex items-center justify-between gap-2 min-w-0">
@@ -453,13 +451,13 @@
 
           <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
             <div class="p-3.5 rounded-2xl bg-elevated-light/70 dark:bg-elevated-dark/70 border border-neutral-200/60 dark:border-neutral-800 space-y-2">
-              <h3 class="text-xs font-extrabold whitespace-nowrap">카테고리별 지출 비율 (변동+고정)</h3>
+              <h3 class="text-xs font-extrabold whitespace-nowrap">카테고리별 지출 비율</h3>
               <div class="relative h-52 w-full flex items-center justify-center">
                 <canvas id="expCategoryChart"></canvas>
               </div>
             </div>
             <div class="p-3.5 rounded-2xl bg-elevated-light/70 dark:bg-elevated-dark/70 border border-neutral-200/60 dark:border-neutral-800 space-y-2">
-              <h3 class="text-xs font-extrabold whitespace-nowrap">결제수단별 지출 현황 (변동+고정)</h3>
+              <h3 class="text-xs font-extrabold whitespace-nowrap">결제수단별 지출 현황</h3>
               <div class="relative h-52 w-full">
                 <canvas id="expPaymentChart"></canvas>
               </div>
@@ -514,6 +512,8 @@
     const STORAGE_KEYS = {
       CATEGORIES: 'mydaily_categories_v3',
       ENTRIES: 'mydaily_photo_entries_v3',
+      PHOTO_LAST_CATS: 'mydaily_photo_last_cats_v1',
+      PHOTO_DAILY_REP: 'mydaily_photo_daily_rep_v1',
       TODOS: 'mydaily_todos_v3',
       HABITS: 'mydaily_habits_v3',
       HABIT_LOGS: 'mydaily_habit_logs_v3',
@@ -531,20 +531,20 @@
     ];
 
     const APP_THEME_PRESETS = [
-      { hex: '#6B8EAD' },
-      { hex: '#769B86' },
-      { hex: '#B98389' },
-      { hex: '#C6997E' },
-      { hex: '#9186B3' },
-      { hex: '#6E9EA0' },
-      { hex: '#9A8C82' },
-      { hex: '#64748B' }
+      { hex: '#4E86B8' },
+      { hex: '#549674' },
+      { hex: '#C46874' },
+      { hex: '#D18258' },
+      { hex: '#8372B8' },
+      { hex: '#4A999D' },
+      { hex: '#9D836E' },
+      { hex: '#526D88' }
     ];
 
     const COLOR_PRESETS = [
-      '#6B8EAD', '#769B86', '#B98389', '#C6997E',
-      '#9186B3', '#6E9EA0', '#B5A168', '#8A9A5B',
-      '#A6859B', '#7A8B99'
+      '#4E86B8', '#549674', '#C46874', '#D18258',
+      '#8372B8', '#4A999D', '#C29D46', '#76963D',
+      '#AF6B98', '#607E96'
     ];
 
     const KR_HOLIDAYS = {
@@ -669,19 +669,19 @@
     function getMutedHabitColor(hex, isDark) {
       const { r, g, b } = hexToRgb(hex);
       const gray = 0.299 * r + 0.587 * g + 0.114 * b;
-      const satFactor = 0.72;
+      const satFactor = 0.88;
       let nr = gray + (r - gray) * satFactor;
       let ng = gray + (g - gray) * satFactor;
       let nb = gray + (b - gray) * satFactor;
 
       if (isDark) {
-        nr = nr * 0.78 + 20;
-        ng = ng * 0.78 + 20;
-        nb = nb * 0.78 + 20;
+        nr = nr * 0.86 + 14;
+        ng = ng * 0.86 + 14;
+        nb = nb * 0.86 + 14;
       } else {
-        nr = nr * 0.84 + 32;
-        ng = ng * 0.84 + 32;
-        nb = nb * 0.84 + 32;
+        nr = nr * 0.90 + 18;
+        ng = ng * 0.90 + 18;
+        nb = nb * 0.90 + 18;
       }
       return `rgb(${Math.round(nr)}, ${Math.round(ng)}, ${Math.round(nb)})`;
     }
@@ -710,8 +710,8 @@
         }
         h /= 6;
       }
-      const adjS = s > 0.05 ? Math.min(0.68, Math.max(0.32, s * 1.15)) : s;
-      const adjL = dark ? Math.max(0.68, Math.min(0.80, l + 0.14)) : Math.min(0.39, Math.max(0.27, l - 0.14));
+      const adjS = s > 0.05 ? Math.min(0.82, Math.max(0.45, s * 1.25)) : s;
+      const adjL = dark ? Math.max(0.66, Math.min(0.78, l + 0.12)) : Math.min(0.42, Math.max(0.30, l - 0.10));
       return `hsl(${Math.round(h * 360)}, ${Math.round(adjS * 100)}%, ${Math.round(adjL * 100)}%)`;
     }
 
@@ -729,6 +729,7 @@
       if (
         key === STORAGE_KEYS.CATEGORIES ||
         key === STORAGE_KEYS.ENTRIES ||
+        key === STORAGE_KEYS.PHOTO_DAILY_REP ||
         key === STORAGE_KEYS.TODOS ||
         key === STORAGE_KEYS.HABITS ||
         key === STORAGE_KEYS.HABIT_LOGS
@@ -737,6 +738,19 @@
           scheduleMyDailyCloudSync();
         }
       }
+    }
+
+    function saveLastPhotoCats(catIds) {
+      if (Array.isArray(catIds) && catIds.length > 0) {
+        saveJSON(STORAGE_KEYS.PHOTO_LAST_CATS, catIds);
+      }
+    }
+
+    function loadLastPhotoCats() {
+      const saved = loadJSON(STORAGE_KEYS.PHOTO_LAST_CATS, []);
+      if (!Array.isArray(saved)) return [];
+      const validIds = new Set(state.categories.map(c => c.id));
+      return saved.filter(id => validIds.has(id));
     }
 
     // =========================================================================
@@ -1451,29 +1465,183 @@
       };
     }
 
-    function openMediaViewer(url, type) {
+    function openMediaViewer(url, type, meta = null) {
       const root = document.getElementById('modalRoot');
+      const mediaItems = (meta && Array.isArray(meta.items) && meta.items.length > 0)
+        ? meta.items
+        : [{ id: meta?.mediaId || null, type, url }];
+      let currentIndex = (meta && typeof meta.index === 'number' && meta.index >= 0 && meta.index < mediaItems.length)
+        ? meta.index
+        : 0;
+      const isGallery = mediaItems.length > 1;
+      const hasDailyRepToggle = Boolean(meta && meta.dateKey && mediaItems[currentIndex]?.id);
+
+      const getRepButtonHtml = (isRep) => `
+        <button type="button" id="toggleDailyRepMediaBtn" aria-label="캘린더 대표 사진 지정"
+          class="absolute top-2.5 left-2.5 z-20 h-7 px-2.5 rounded-full shadow-md flex items-center gap-1 text-[11px] font-bold backdrop-blur-md transition-colors ${
+            isRep
+              ? 'btn-accent border border-white/25'
+              : 'bg-black/60 text-white/95 border border-white/20 hover:bg-black/80'
+          }">
+          <span class="w-3.5 h-3.5 rounded-full flex items-center justify-center shrink-0 ${
+            isRep ? 'bg-white/25 text-white' : 'border border-white/55 text-transparent'
+          }">
+            <svg class="w-2 h-2" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+          </span>
+          <span class="whitespace-nowrap">${isRep ? '대표 지정 됨' : '대표 지정'}</span>
+        </button>
+      `;
+
       root.innerHTML = `
-        <div id="mediaViewerBackdrop" class="animate-fade fixed inset-0 bg-black/92 flex flex-col items-center justify-center p-4 gap-3">
-          <div class="relative max-w-full max-h-[82vh] flex items-center justify-center">
-            ${type === 'video'
-              ? `<video src="${url}" controls autoplay playsinline class="max-w-full max-h-[82vh] rounded-2xl shadow-2xl"></video>`
-              : `<img src="${url}" alt="" class="max-w-full max-h-[82vh] rounded-2xl object-contain shadow-2xl" />`}
+        <div id="mediaViewerBackdrop" class="animate-fade fixed inset-0 bg-black/92 flex items-center justify-center p-3 sm:p-5 select-none">
+          <div id="mediaViewerStage" class="relative max-w-full max-h-[88vh] flex items-center justify-center touch-pan-y">
+            <div id="mediaViewerContent" class="flex items-center justify-center max-w-full max-h-[88vh]"></div>
+            <div id="mediaViewerRepSlot"></div>
             <button type="button" id="closeMediaViewerTopBtn" aria-label="사진 닫기"
-              class="absolute top-2.5 right-2.5 z-10 w-9 h-9 rounded-full bg-black/70 text-white border border-white/25 shadow-lg flex items-center justify-center text-base font-bold hover:bg-black/90">✕</button>
+              class="absolute top-2.5 right-2.5 z-20 w-7 h-7 rounded-full bg-black/60 text-white/95 border border-white/20 shadow-md flex items-center justify-center text-xs font-bold backdrop-blur-md hover:bg-black/85">✕</button>
+            ${isGallery ? `
+              <button type="button" id="mediaPrevBtn" aria-label="이전 사진"
+                class="absolute left-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/45 hover:bg-black/75 text-white/95 border border-white/15 backdrop-blur-md flex items-center justify-center transition-opacity">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
+              </button>
+              <button type="button" id="mediaNextBtn" aria-label="다음 사진"
+                class="absolute right-2.5 top-1/2 -translate-y-1/2 z-20 w-8 h-8 rounded-full bg-black/45 hover:bg-black/75 text-white/95 border border-white/15 backdrop-blur-md flex items-center justify-center transition-opacity">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"/></svg>
+              </button>
+              <div id="mediaViewerCounter"
+                class="absolute bottom-2.5 right-2.5 z-20 px-2 py-0.5 rounded-full bg-black/55 text-white/90 text-[10.5px] font-semibold tracking-wider tabular-nums backdrop-blur-md border border-white/15">
+                1/${mediaItems.length}
+              </div>
+            ` : ''}
           </div>
-          <button type="button" id="closeMediaViewerBottomBtn" aria-label="닫기"
-            class="px-4 py-2 rounded-full bg-white/15 hover:bg-white/25 text-white text-xs font-bold border border-white/20 backdrop-blur-sm flex items-center gap-1.5">
-            <span>✕</span>
-            <span>닫기</span>
-          </button>
         </div>
       `;
       root.classList.remove('hidden');
-      document.getElementById('closeMediaViewerTopBtn').onclick = closeModal;
-      document.getElementById('closeMediaViewerBottomBtn').onclick = closeModal;
+
+      let renderToken = 0;
+
+      const renderCurrentSlide = async () => {
+        const token = ++renderToken;
+        const item = mediaItems[currentIndex];
+        const contentEl = document.getElementById('mediaViewerContent');
+        const repSlot = document.getElementById('mediaViewerRepSlot');
+        const counterEl = document.getElementById('mediaViewerCounter');
+        const prevBtn = document.getElementById('mediaPrevBtn');
+        const nextBtn = document.getElementById('mediaNextBtn');
+        if (!contentEl) return;
+
+        if (counterEl) {
+          counterEl.textContent = `${currentIndex + 1}/${mediaItems.length}`;
+        }
+        if (prevBtn) {
+          prevBtn.classList.toggle('opacity-30', currentIndex === 0);
+          prevBtn.classList.toggle('pointer-events-none', currentIndex === 0);
+        }
+        if (nextBtn) {
+          nextBtn.classList.toggle('opacity-30', currentIndex === mediaItems.length - 1);
+          nextBtn.classList.toggle('pointer-events-none', currentIndex === mediaItems.length - 1);
+        }
+
+        if (repSlot && hasDailyRepToggle && item.id) {
+          const isRep = resolveDailyRepMediaId(meta.dateKey, state.photoCategoryId) === item.id;
+          repSlot.innerHTML = getRepButtonHtml(isRep);
+          const repBtn = document.getElementById('toggleDailyRepMediaBtn');
+          if (repBtn) {
+            repBtn.onclick = (e) => {
+              e.stopPropagation();
+              state.dailyRepMedia[meta.dateKey] = item.id;
+              saveJSON(STORAGE_KEYS.PHOTO_DAILY_REP, state.dailyRepMedia);
+              renderCurrentSlide();
+              renderPhotoTab();
+              showToast('캘린더 대표 사진으로 지정되었습니다.');
+            };
+          }
+        }
+
+        let targetUrl = item.url || '';
+        if (!targetUrl && item.id) {
+          contentEl.innerHTML = `<div class="w-48 h-48 rounded-2xl bg-white/5 flex items-center justify-center"><svg class="w-6 h-6 text-white/70 animate-spin" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path></svg></div>`;
+          targetUrl = await getMediaUrl(item.id, false, true) || await getMediaUrl(item.id, true, true) || '';
+          if (token !== renderToken || !contentEl.isConnected) return;
+          item.url = targetUrl;
+        }
+
+        if (!targetUrl) {
+          contentEl.innerHTML = `<div class="px-4 py-3 rounded-2xl bg-black/70 text-white/80 text-xs">미디어를 불러올 수 없습니다.</div>`;
+          return;
+        }
+
+        contentEl.innerHTML = item.type === 'video'
+          ? `<video src="${targetUrl}" controls autoplay playsinline class="max-w-full max-h-[88vh] rounded-2xl shadow-2xl"></video>`
+          : `<img src="${targetUrl}" alt="" class="max-w-full max-h-[88vh] rounded-2xl object-contain shadow-2xl" />`;
+      };
+
+      const goPrev = () => {
+        if (currentIndex > 0) {
+          currentIndex--;
+          renderCurrentSlide();
+        }
+      };
+
+      const goNext = () => {
+        if (currentIndex < mediaItems.length - 1) {
+          currentIndex++;
+          renderCurrentSlide();
+        }
+      };
+
+      if (isGallery) {
+        document.getElementById('mediaPrevBtn').onclick = (e) => { e.stopPropagation(); goPrev(); };
+        document.getElementById('mediaNextBtn').onclick = (e) => { e.stopPropagation(); goNext(); };
+
+        const stage = document.getElementById('mediaViewerStage');
+        let touchStartX = 0;
+        let touchStartY = 0;
+        stage.addEventListener('touchstart', (e) => {
+          if (e.changedTouches?.[0]) {
+            touchStartX = e.changedTouches[0].clientX;
+            touchStartY = e.changedTouches[0].clientY;
+          }
+        }, { passive: true });
+        stage.addEventListener('touchend', (e) => {
+          if (e.changedTouches?.[0]) {
+            const dx = e.changedTouches[0].clientX - touchStartX;
+            const dy = e.changedTouches[0].clientY - touchStartY;
+            if (Math.abs(dx) > 42 && Math.abs(dx) > Math.abs(dy) * 1.2) {
+              if (dx < 0) goNext();
+              else goPrev();
+            }
+          }
+        }, { passive: true });
+      }
+
+      const onKeyDown = (e) => {
+        if (document.getElementById('modalRoot').classList.contains('hidden')) {
+          window.removeEventListener('keydown', onKeyDown);
+          return;
+        }
+        if (e.key === 'Escape') {
+          window.removeEventListener('keydown', onKeyDown);
+          closeModal();
+        } else if (isGallery && e.key === 'ArrowLeft') {
+          goPrev();
+        } else if (isGallery && e.key === 'ArrowRight') {
+          goNext();
+        }
+      };
+      window.addEventListener('keydown', onKeyDown);
+
+      renderCurrentSlide();
+
+      document.getElementById('closeMediaViewerTopBtn').onclick = () => {
+        window.removeEventListener('keydown', onKeyDown);
+        closeModal();
+      };
       document.getElementById('mediaViewerBackdrop').addEventListener('click', (e) => {
-        if (e.target.id === 'mediaViewerBackdrop') closeModal();
+        if (e.target.id === 'mediaViewerBackdrop') {
+          window.removeEventListener('keydown', onKeyDown);
+          closeModal();
+        }
       });
     }
 
@@ -1655,17 +1823,17 @@
     }
 
     const defaultCategories = [
-      { id: 'cat-suwan', name: '수완이', color: '#B98389' },
-      { id: 'cat-study', name: '공부', color: '#6B8EAD' },
-      { id: 'cat-daily', name: '일상', color: '#769B86' }
+      { id: 'cat-suwan', name: '수완이', color: '#C46874' },
+      { id: 'cat-study', name: '공부', color: '#4E86B8' },
+      { id: 'cat-daily', name: '일상', color: '#549674' }
     ];
 
     const defaultHabits = [
-      { id: 'hab-1', icon: '📚', title: '수완이 책 읽어주기', categoryId: 'cat-suwan', color: '#B98389', freqType: 'days', days: [0,1,2,3,4,5,6], weeklyTarget: 7, dailyTarget: 1, excludeHolidays: false },
-      { id: 'hab-2', icon: '📖', title: '영어 단어 암기', categoryId: 'cat-study', color: '#6B8EAD', freqType: 'weekdays', days: [0,1,2,3,4], weeklyTarget: 5, dailyTarget: 1, excludeHolidays: true },
-      { id: 'hab-3', icon: '💧', title: '물 500ml 마시기', categoryId: 'cat-daily', color: '#6E9EA0', freqType: 'days', days: [0,1,2,3,4,5,6], weeklyTarget: 7, dailyTarget: 4, excludeHolidays: false },
-      { id: 'hab-4', icon: '🪟', title: '환기하기', categoryId: 'cat-daily', color: '#769B86', freqType: 'days', days: [0,1,2,3,4,5,6], weeklyTarget: 7, dailyTarget: 2, excludeHolidays: false },
-      { id: 'hab-5', icon: '🧘', title: '가벼운 스트레칭', categoryId: 'cat-daily', color: '#C6997E', freqType: 'weekly', days: [0,1,2,3,4,5,6], weeklyTarget: 3, dailyTarget: 1, excludeHolidays: false }
+      { id: 'hab-1', icon: '📚', title: '수완이 책 읽어주기', categoryId: 'cat-suwan', color: '#C46874', freqType: 'days', days: [0,1,2,3,4,5,6], weeklyTarget: 7, dailyTarget: 1, excludeHolidays: false },
+      { id: 'hab-2', icon: '📖', title: '영어 단어 암기', categoryId: 'cat-study', color: '#4E86B8', freqType: 'weekdays', days: [0,1,2,3,4], weeklyTarget: 5, dailyTarget: 1, excludeHolidays: true },
+      { id: 'hab-3', icon: '💧', title: '물 500ml 마시기', categoryId: 'cat-daily', color: '#4A999D', freqType: 'days', days: [0,1,2,3,4,5,6], weeklyTarget: 7, dailyTarget: 4, excludeHolidays: false },
+      { id: 'hab-4', icon: '🪟', title: '환기하기', categoryId: 'cat-daily', color: '#549674', freqType: 'days', days: [0,1,2,3,4,5,6], weeklyTarget: 7, dailyTarget: 2, excludeHolidays: false },
+      { id: 'hab-5', icon: '🧘', title: '가벼운 스트레칭', categoryId: 'cat-daily', color: '#D18258', freqType: 'weekly', days: [0,1,2,3,4,5,6], weeklyTarget: 3, dailyTarget: 1, excludeHolidays: false }
     ];
 
     const EMOJI_CATEGORIES = [
@@ -1754,13 +1922,14 @@
     const state = {
       activeTab: 'todo',
       themeMode: localStorage.getItem(STORAGE_KEYS.THEME_MODE) || 'system',
-      accentHex: localStorage.getItem(STORAGE_KEYS.ACCENT_HEX) || '#6B8EAD',
+      accentHex: localStorage.getItem(STORAGE_KEYS.ACCENT_HEX) || '#4E86B8',
       fontScaleId: localStorage.getItem(STORAGE_KEYS.FONT_SCALE) || 'md',
       updateAvailable: false,
       waitingServiceWorker: null,
       notifiedHtmlHash: null,
       categories: loadJSON(STORAGE_KEYS.CATEGORIES, defaultCategories),
       entries: loadJSON(STORAGE_KEYS.ENTRIES, []),
+      dailyRepMedia: loadJSON(STORAGE_KEYS.PHOTO_DAILY_REP, {}),
       todos: loadJSON(STORAGE_KEYS.TODOS, {}),
       habits: loadJSON(STORAGE_KEYS.HABITS, defaultHabits),
       habitLogs: loadJSON(STORAGE_KEYS.HABIT_LOGS, {}),
@@ -1771,6 +1940,7 @@
       editingTodoTarget: null,
       todoCategoryId: 'all',
       habitCategoryId: 'all',
+      statsCategoryId: 'all',
 
       statsMode: 'week',
       statsYear: todayDate.getFullYear(),
@@ -2026,22 +2196,26 @@
                 </button>
               </form>
             ` : `
-              <!-- 연결 상태일 때 표시되는 전용 '비밀번호 변경' 카드 -->
-              <form id="drawerChangePwForm" class="p-3.5 rounded-2xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/70 dark:border-neutral-800 space-y-2.5">
-                <div class="space-y-0.5">
-                  <h3 class="text-xs font-extrabold">비밀번호 변경</h3>
-                  <p class="text-[11px] text-neutral-400 leading-relaxed">기존 데이터와 사진·영상을 그대로 유지한 채 새 비밀번호로 이전합니다.</p>
-                </div>
-                <input type="password" id="drawerCurrentPwInput" minlength="4" required placeholder="현재 비밀번호"
-                  class="w-full h-9 px-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme" />
-                <input type="password" id="drawerNewPwInput" minlength="4" required placeholder="변경할 비밀번호 (4자리 이상)"
-                  class="w-full h-9 px-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme" />
-                <input type="password" id="drawerNewPwConfirmInput" minlength="4" required placeholder="변경할 비밀번호 확인"
-                  class="w-full h-9 px-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme" />
-                <button type="submit" id="drawerChangePwSubmitBtn" class="w-full h-9 rounded-xl btn-accent text-xs font-bold whitespace-nowrap transition">
-                  비밀번호 변경
+              <!-- 연결 상태일 때 표시되는 접이식 토글 '비밀번호 변경' 카드 -->
+              <div class="rounded-2xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/70 dark:border-neutral-800 overflow-hidden">
+                <button type="button" id="drawerToggleChangePwBtn" aria-expanded="false"
+                  class="w-full flex items-center justify-between px-3.5 py-3 text-left hover:opacity-90 transition">
+                  <span class="text-xs font-extrabold">비밀번호 변경</span>
+                  <svg id="drawerChangePwChevron" class="w-4 h-4 text-neutral-400 shrink-0 transition-transform duration-200" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7"/></svg>
                 </button>
-              </form>
+                <form id="drawerChangePwForm" class="hidden px-3.5 pb-3.5 pt-2.5 border-t border-neutral-200/70 dark:border-neutral-800 space-y-2.5">
+                  <p class="text-[11px] text-neutral-400 leading-relaxed">기존 데이터와 사진·영상을 그대로 유지한 채 새 비밀번호로 이전합니다.</p>
+                  <input type="password" id="drawerCurrentPwInput" minlength="4" required placeholder="현재 비밀번호"
+                    class="w-full h-9 px-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme" />
+                  <input type="password" id="drawerNewPwInput" minlength="4" required placeholder="변경할 비밀번호 (4자리 이상)"
+                    class="w-full h-9 px-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme" />
+                  <input type="password" id="drawerNewPwConfirmInput" minlength="4" required placeholder="변경할 비밀번호 확인"
+                    class="w-full h-9 px-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-semibold focus:outline-none focus:border-accent-theme" />
+                  <button type="submit" id="drawerChangePwSubmitBtn" class="w-full h-9 rounded-xl btn-accent text-xs font-bold whitespace-nowrap transition">
+                    비밀번호 변경
+                  </button>
+                </form>
+              </div>
             `}
           </div>
         `;
@@ -2464,6 +2638,18 @@
           };
         }
 
+        const toggleChangePwBtn = panel.querySelector('#drawerToggleChangePwBtn');
+        const changePwFormEl = panel.querySelector('#drawerChangePwForm');
+        const changePwChevron = panel.querySelector('#drawerChangePwChevron');
+        if (toggleChangePwBtn && changePwFormEl) {
+          toggleChangePwBtn.onclick = () => {
+            const isOpen = !changePwFormEl.classList.contains('hidden');
+            changePwFormEl.classList.toggle('hidden', isOpen);
+            toggleChangePwBtn.setAttribute('aria-expanded', String(!isOpen));
+            if (changePwChevron) changePwChevron.classList.toggle('rotate-180', !isOpen);
+          };
+        }
+
         const syncForm = panel.querySelector('#drawerSyncForm');
         if (syncForm) {
           syncForm.onsubmit = async (e) => {
@@ -2594,6 +2780,7 @@
           year,
           categories: state.categories,
           photoEntries: yearEntries,
+          dailyRepMedia: state.dailyRepMedia,
           mediaFiles: exportedMediaMap,
           todos: yearTodos,
           habits: state.habits,
@@ -2760,13 +2947,13 @@
 
                       if (isEditing) {
                         return `
-                          <li class="p-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-accent-theme/60 space-y-1.5" data-todo-edit-box>
+                          <li class="p-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-accent-theme/60 space-y-2" data-todo-edit-box>
                             <div class="flex items-center gap-1.5">
-                              <select data-edit-todo-cat class="h-8 px-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none max-w-[96px] truncate shrink-0">
+                              <select data-edit-todo-cat class="h-9 px-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-[13px] font-bold focus:outline-none max-w-[104px] truncate shrink-0">
                                 ${state.categories.map(c => `<option value="${c.id}" ${c.id === item.categoryId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
                               </select>
                               <input type="text" data-edit-todo-text value="${escapeHtml(item.text)}" autocomplete="off"
-                                class="flex-1 min-w-0 h-8 px-2.5 rounded-lg bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-medium focus:outline-none focus:border-accent-theme" />
+                                class="flex-1 min-w-0 h-9 px-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-sm sm:text-[14.5px] font-medium focus:outline-none focus:border-accent-theme" />
                             </div>
                             <div class="flex items-center justify-end gap-1.5">
                               <button type="button" data-cancel-edit-todo class="h-7 px-2.5 rounded-lg bg-surface-light dark:bg-surface-dark text-[11px] font-bold text-neutral-500 whitespace-nowrap">취소</button>
@@ -2779,15 +2966,15 @@
                       return `
                         <li class="flex items-center justify-between gap-1.5">
                           <button type="button" data-toggle-todo="${dateKey}|${item.id}" class="flex items-center gap-2 min-w-0 flex-1 text-left py-0.5">
-                            <span class="w-4 h-4 rounded-md border flex items-center justify-center shrink-0 transition-colors ${
+                            <span class="w-[18px] h-[18px] rounded-md border flex items-center justify-center shrink-0 transition-colors ${
                               item.done
                                 ? 'btn-accent border-transparent text-white'
                                 : 'border-neutral-300 dark:border-neutral-600'
                             }">
                               ${item.done ? `<svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>` : ''}
                             </span>
-                            <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${cat.color};"></span>
-                            <span class="text-[13px] truncate ${item.done ? 'line-through text-neutral-400' : 'text-neutral-800 dark:text-neutral-100 font-medium'}">${escapeHtml(item.text)}</span>
+                            <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${cat.color};"></span>
+                            <span class="text-[14.5px] sm:text-[15px] leading-snug truncate ${item.done ? 'line-through text-neutral-400' : 'text-neutral-800 dark:text-neutral-100 font-medium'}">${escapeHtml(item.text)}</span>
                           </button>
                           <div class="flex items-center shrink-0 ml-2">
                             <button type="button" data-start-edit-todo="${dateKey}|${item.id}" aria-label="수정"
@@ -2803,14 +2990,14 @@
             }
 
             ${isInputOpen ? `
-              <form data-inline-todo-form="${dateKey}" class="${items.length > 0 ? 'pt-2 border-t border-neutral-100 dark:border-neutral-800/80' : 'pt-0.5'}">
+              <form data-inline-todo-form="${dateKey}" class="${items.length > 0 ? 'pt-2.5 border-t border-neutral-100 dark:border-neutral-800/80' : 'pt-0.5'}">
                 <div class="flex items-center gap-1.5">
-                  <select data-inline-todo-cat class="h-8 px-2 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none max-w-[96px] truncate shrink-0">
+                  <select data-inline-todo-cat class="h-9 px-2.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-[13px] font-bold focus:outline-none max-w-[104px] truncate shrink-0">
                     ${state.categories.map(c => `<option value="${c.id}" ${c.id === defaultNewCatId ? 'selected' : ''}>${escapeHtml(c.name)}</option>`).join('')}
                   </select>
                   <input type="text" data-inline-todo-input="${dateKey}" placeholder="할 일 입력..." autocomplete="off"
-                    class="flex-1 min-w-0 h-8 px-2.5 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs sm:text-[13px] focus:outline-none focus:border-accent-theme" />
-                  <button type="submit" class="h-8 px-3 rounded-xl btn-accent text-xs font-bold shrink-0 whitespace-nowrap transition-colors">추가</button>
+                    class="flex-1 min-w-0 h-9 px-3 rounded-xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-sm sm:text-[14.5px] focus:outline-none focus:border-accent-theme" />
+                  <button type="submit" class="h-9 px-3.5 rounded-xl btn-accent text-[13px] font-bold shrink-0 whitespace-nowrap transition-colors">추가</button>
                 </div>
               </form>
             ` : ''}
@@ -3006,6 +3193,7 @@
     function renderHabitTab() {
       renderCategoryFilterBar('habitCategoryBar', state.habitCategoryId, (catId) => {
         state.habitCategoryId = catId;
+        state.statsCategoryId = catId;
         renderHabitTab();
       });
 
@@ -3023,10 +3211,10 @@
         const textClass = isRed ? 'text-rose-500' : (isSat ? 'text-sky-500' : 'text-neutral-500 dark:text-neutral-400');
 
         return `
-          <div class="flex flex-col items-center justify-center gap-0.5">
-            <span class="text-[11px] font-bold whitespace-nowrap ${textClass}">${DAY_LABELS[idx]}</span>
+          <div class="flex flex-col items-center justify-center gap-0.5 py-0.5 rounded-xl ${isToday ? 'bg-accent-soft' : ''}">
+            <span class="text-[11px] font-extrabold whitespace-nowrap ${isToday ? 'text-accent-theme' : textClass}">${DAY_LABELS[idx]}</span>
             <span class="text-[11px] font-extrabold w-6 h-6 rounded-full flex items-center justify-center whitespace-nowrap ${
-              isToday ? 'btn-accent text-white' : (isRed ? 'text-rose-500' : 'text-neutral-700 dark:text-neutral-200')
+              isToday ? 'btn-accent text-white shadow-sm' : (isRed ? 'text-rose-500' : 'text-neutral-700 dark:text-neutral-200')
             }">${d.getDate()}</span>
           </div>
         `;
@@ -3048,18 +3236,30 @@
         orderedGroups.push({ cat: { id: 'other', name: '기타', color: '#888888' }, items: orphanHabits });
       }
 
-      const monthDaysCount = new Date(state.statsYear, state.statsMonth + 1, 0).getDate();
-      const monthDatesCheck = Array.from({ length: monthDaysCount }, (_, i) => new Date(state.statsYear, state.statsMonth, i + 1));
-      const monthActiveHabits = catFilteredHabits.filter(h => monthDatesCheck.some(d => isHabitActiveOnDate(h, d)));
-      const orderedMonthHabits = [];
-      state.categories.forEach(cat => {
-        orderedMonthHabits.push(...monthActiveHabits.filter(h => h.categoryId === cat.id));
-      });
-      orderedMonthHabits.push(...monthActiveHabits.filter(h => !knownCatIds.has(h.categoryId)));
+      const statsFilteredBase = state.statsCategoryId === 'all'
+        ? state.habits
+        : state.habits.filter(h => h.categoryId === state.statsCategoryId);
 
-      const orderedHabitsForStats = state.statsMode === 'week'
-        ? orderedGroups.flatMap(g => g.items)
-        : orderedMonthHabits;
+      const orderedHabitsForStats = (() => {
+        if (state.statsMode === 'week') {
+          const weekAct = statsFilteredBase.filter(h => isHabitActiveInWeek(h, currentWeekKey));
+          const list = [];
+          state.categories.forEach(cat => {
+            list.push(...weekAct.filter(h => h.categoryId === cat.id));
+          });
+          list.push(...weekAct.filter(h => !knownCatIds.has(h.categoryId)));
+          return list;
+        }
+        const monthDaysCount = new Date(state.statsYear, state.statsMonth + 1, 0).getDate();
+        const monthDatesCheck = Array.from({ length: monthDaysCount }, (_, i) => new Date(state.statsYear, state.statsMonth, i + 1));
+        const monthActiveHabits = statsFilteredBase.filter(h => monthDatesCheck.some(d => isHabitActiveOnDate(h, d)));
+        const list = [];
+        state.categories.forEach(cat => {
+          list.push(...monthActiveHabits.filter(h => h.categoryId === cat.id));
+        });
+        list.push(...monthActiveHabits.filter(h => !knownCatIds.has(h.categoryId)));
+        return list;
+      })();
 
       const bodyEl = document.getElementById('habitMatrixBody');
       if (filteredHabits.length === 0) {
@@ -3071,8 +3271,15 @@
             const freqText = getHabitFreqBadgeText(habit);
             const iconChar = habit.icon || '✨';
 
-            const cellsHtml = weekDates.map((d) => {
+            const cellsHtml = weekDates.map((d, idx) => {
               const dk = toDateKey(d);
+              const isToday = dk === todayKeyStr;
+              const isSun = idx === 6;
+              const isSat = idx === 5;
+              const isRed = isSun || isKoreanHoliday(dk);
+              const dayBadgeColor = isToday
+                ? 'text-accent-theme font-extrabold'
+                : (isRed ? 'text-rose-400/90' : (isSat ? 'text-sky-400/90' : 'text-neutral-400/80 dark:text-neutral-500'));
               const applicable = isHabitApplicableOnDate(habit, d);
               const count = getHabitCount(habit.id, dk);
               const isDone = count >= dailyTarget;
@@ -3080,7 +3287,8 @@
 
               if (!applicable) {
                 return `
-                  <div class="flex items-center justify-center py-0.5">
+                  <div class="flex flex-col items-center justify-center py-0.5 gap-0.5 rounded-xl ${isToday ? 'bg-accent-soft/45' : ''}">
+                    <span class="text-[9px] font-bold leading-none ${dayBadgeColor}">${DAY_LABELS[idx]}</span>
                     <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-neutral-200/75 dark:bg-neutral-800/90 border border-neutral-300/50 dark:border-neutral-700/60 flex items-center justify-center opacity-55">
                       <span class="w-1.5 h-0.5 rounded-full bg-neutral-400 dark:bg-neutral-600"></span>
                     </div>
@@ -3089,7 +3297,9 @@
               }
 
               let cellStyle = '';
-              let cellClass = 'bg-elevated-light dark:bg-elevated-dark border-neutral-200/80 dark:border-neutral-700/80 text-neutral-500';
+              let cellClass = isToday
+                ? 'bg-surface-light dark:bg-elevated-dark border-accent-theme/60 ring-1 ring-accent-theme/30 text-neutral-500'
+                : 'bg-elevated-light dark:bg-elevated-dark border-neutral-200/80 dark:border-neutral-700/80 text-neutral-500';
               let innerContent = '';
 
               if (isDone) {
@@ -3105,7 +3315,8 @@
               }
 
               return `
-                <div class="flex items-center justify-center py-0.5">
+                <div class="flex flex-col items-center justify-center py-0.5 gap-0.5 rounded-xl ${isToday ? 'bg-accent-soft/45' : ''}">
+                  <span class="text-[9px] font-bold leading-none ${dayBadgeColor}">${DAY_LABELS[idx]}</span>
                   <button type="button"
                     data-habit-cell="${habit.id}|${dk}"
                     style="${cellStyle}"
@@ -3117,16 +3328,17 @@
             }).join('');
 
             return `
-              <div class="px-3 py-2.5 space-y-2">
+              <div data-habit-row="${habit.id}" data-habit-cat-id="${cat.id}" class="habit-item-row px-3 py-2.5 space-y-1.5 bg-surface-light dark:bg-surface-dark transition-colors">
                 <div class="flex items-center justify-between gap-2">
                   <button type="button" data-edit-habit="${habit.id}" class="flex items-center gap-1.5 min-w-0 text-left group">
                     <span class="text-[15px] leading-none shrink-0">${escapeHtml(iconChar)}</span>
                     <span class="text-[13.5px] sm:text-sm font-extrabold text-neutral-900 dark:text-neutral-50 truncate group-hover:underline">${escapeHtml(habit.title)}</span>
                     <span class="text-[11px] font-medium text-neutral-400 dark:text-neutral-400 shrink-0 whitespace-nowrap">(${escapeHtml(freqText)})</span>
                   </button>
+                  <span class="text-[10px] text-neutral-300 dark:text-neutral-600 select-none shrink-0" title="길게 눌러 순서 변경">⋮⋮</span>
                 </div>
 
-                <div class="grid grid-cols-7">
+                <div class="grid grid-cols-7 gap-0.5">
                   ${cellsHtml}
                 </div>
               </div>
@@ -3139,13 +3351,143 @@
                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background-color:${cat.color};"></span>
                 <span class="text-[13.5px] sm:text-sm font-extrabold tracking-tight whitespace-nowrap" style="color:${cat.color};">${escapeHtml(cat.name)}</span>
               </div>
-              <div class="divide-y divide-neutral-200/50 dark:divide-neutral-800/70">
+              <div data-habit-group-list="${cat.id}" class="divide-y divide-neutral-200/50 dark:divide-neutral-800/70">
                 ${groupRowsHtml}
               </div>
             </div>
           `;
         }).join('');
       }
+
+      // 루틴 그룹 내 길게 눌러 드래그 앤 드롭 순서 변경
+      bodyEl.querySelectorAll('[data-habit-group-list]').forEach(groupListEl => {
+        groupListEl.querySelectorAll('.habit-item-row').forEach(row => {
+          let holdTimer = null;
+          let dragging = false;
+          let suppressClick = false;
+          let startX = 0;
+          let startY = 0;
+          let ghost = null;
+          let originTop = 0;
+
+          const startDrag = (clientY) => {
+            dragging = true;
+            suppressClick = true;
+            const rect = row.getBoundingClientRect();
+            originTop = rect.top;
+
+            ghost = row.cloneNode(true);
+            ghost.classList.add('drag-ghost');
+            ghost.style.position = 'fixed';
+            ghost.style.left = `${rect.left}px`;
+            ghost.style.top = `${rect.top}px`;
+            ghost.style.width = `${row.offsetWidth}px`;
+            ghost.style.height = `${row.offsetHeight}px`;
+            ghost.style.margin = '0';
+            ghost.style.zIndex = '9999';
+            ghost.style.pointerEvents = 'none';
+            ghost.style.borderRadius = '14px';
+            ghost.style.boxShadow = '0 14px 28px rgba(0, 0, 0, 0.22)';
+            ghost.style.transition = 'none';
+            ghost.style.transform = 'translate3d(0, 0, 0) scale(1.01)';
+            ghost.classList.add('ring-2', 'ring-accent-theme');
+            document.body.appendChild(ghost);
+
+            row.style.opacity = '0.22';
+            if (navigator.vibrate) {
+              try { navigator.vibrate(25); } catch {}
+            }
+          };
+
+          row.addEventListener('pointerdown', (e) => {
+            if (e.button === 2) return;
+            if (e.target.closest('.habit-cell-btn')) return;
+            startX = e.clientX;
+            startY = e.clientY;
+            dragging = false;
+            suppressClick = false;
+
+            holdTimer = setTimeout(() => {
+              startDrag(e.clientY);
+              try { row.setPointerCapture(e.pointerId); } catch {}
+            }, 340);
+
+            const onMove = (ev) => {
+              if (!dragging) {
+                if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) {
+                  clearTimeout(holdTimer);
+                }
+                return;
+              }
+              ev.preventDefault();
+              if (ghost) {
+                ghost.style.transform = `translate3d(0, ${ev.clientY - startY}px, 0) scale(1.01)`;
+              }
+
+              const rows = Array.from(groupListEl.querySelectorAll('.habit-item-row'));
+              const siblings = rows.filter(r => r !== row);
+              for (const other of siblings) {
+                const oRect = other.getBoundingClientRect();
+                const mid = oRect.top + oRect.height / 2;
+                const myIdx = rows.indexOf(row);
+                const otherIdx = rows.indexOf(other);
+                if (myIdx < otherIdx && ev.clientY > mid) {
+                  flipAnimateReorder(siblings, 'y', () => groupListEl.insertBefore(row, other.nextSibling));
+                  break;
+                } else if (myIdx > otherIdx && ev.clientY < mid) {
+                  flipAnimateReorder(siblings, 'y', () => groupListEl.insertBefore(row, other));
+                  break;
+                }
+              }
+            };
+
+            const onUp = () => {
+              clearTimeout(holdTimer);
+              window.removeEventListener('pointermove', onMove);
+              window.removeEventListener('pointerup', onUp);
+              window.removeEventListener('pointercancel', onUp);
+
+              if (dragging) {
+                const finalRect = row.getBoundingClientRect();
+                const finishDrop = () => {
+                  if (ghost) { ghost.remove(); ghost = null; }
+                  row.style.opacity = '';
+                  const newOrderIds = Array.from(groupListEl.querySelectorAll('.habit-item-row')).map(r => r.dataset.habitRow);
+                  if (newOrderIds.length > 1) {
+                    const orderSet = new Set(newOrderIds);
+                    const reorderedSubset = newOrderIds.map(id => state.habits.find(h => h.id === id)).filter(Boolean);
+                    let ptr = 0;
+                    state.habits = state.habits.map(h => orderSet.has(h.id) ? reorderedSubset[ptr++] : h);
+                    saveJSON(STORAGE_KEYS.HABITS, state.habits);
+                    renderHabitTab();
+                  }
+                };
+
+                if (ghost) {
+                  ghost.style.transition = 'transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms ease';
+                  ghost.style.transform = `translate3d(0, ${finalRect.top - originTop}px, 0) scale(1)`;
+                  ghost.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.08)';
+                  setTimeout(finishDrop, 165);
+                } else {
+                  finishDrop();
+                }
+              }
+            };
+
+            window.addEventListener('pointermove', onMove, { passive: false });
+            window.addEventListener('pointerup', onUp);
+            window.addEventListener('pointercancel', onUp);
+          });
+
+          row.addEventListener('click', (e) => {
+            if (suppressClick) {
+              e.stopImmediatePropagation();
+              e.preventDefault();
+              suppressClick = false;
+            }
+          }, true);
+        });
+      });
 
       bodyEl.querySelectorAll('.habit-cell-btn').forEach(btn => {
         const [habitId, dk] = btn.dataset.habitCell.split('|');
@@ -3215,6 +3557,41 @@
       const container = document.getElementById('habitStatsContainer');
       const overallEl = document.getElementById('statsOverallRate');
 
+      // 달성 현황 내 카테고리 필터 바 렌더링
+      let statsCatBar = document.getElementById('statsCategoryFilterBar');
+      if (!statsCatBar && container && container.parentElement) {
+        statsCatBar = document.createElement('div');
+        statsCatBar.id = 'statsCategoryFilterBar';
+        statsCatBar.className = 'flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5';
+        container.parentElement.insertBefore(statsCatBar, container);
+      }
+      if (statsCatBar) {
+        const catItems = [{ id: 'all', name: '전체', color: null }, ...state.categories];
+        statsCatBar.innerHTML = catItems.map(cat => {
+          const active = cat.id === state.statsCategoryId;
+          const dot = cat.color
+            ? `<span class="w-2 h-2 rounded-full shrink-0 ${active ? 'ring-1 ring-white/80' : ''}" style="background-color:${cat.color};"></span>`
+            : '';
+          return `
+            <button type="button" data-stats-cat="${cat.id}"
+              class="h-7 px-2.5 rounded-full text-[11px] font-bold shrink-0 inline-flex items-center gap-1.5 border whitespace-nowrap transition-colors ${
+                active
+                  ? 'btn-accent border-transparent shadow-sm'
+                  : 'bg-elevated-light dark:bg-elevated-dark border-neutral-200/80 dark:border-neutral-700/80 text-neutral-600 dark:text-neutral-300'
+              }">
+              ${dot}
+              <span>${escapeHtml(cat.name)}</span>
+            </button>
+          `;
+        }).join('');
+        statsCatBar.querySelectorAll('[data-stats-cat]').forEach(btn => {
+          btn.onclick = () => {
+            state.statsCategoryId = btn.dataset.statsCat;
+            renderHabitTab();
+          };
+        });
+      }
+
       let dates = [];
       if (mode === 'week') {
         monthNav.classList.add('hidden');
@@ -3233,6 +3610,7 @@
 
       if (filteredHabits.length === 0) {
         overallEl.textContent = '0%';
+        container.className = '';
         container.innerHTML = `<p class="text-xs text-neutral-400 text-center py-4">표시할 루틴이 없습니다.</p>`;
         return;
       }
@@ -3283,25 +3661,25 @@
       overallEl.textContent = `${overallPct}%`;
 
       if (mode === 'week') {
-        container.className = 'space-y-3';
+        container.className = 'grid grid-cols-2 sm:grid-cols-3 gap-2.5';
         container.innerHTML = habitSummaries.map(({ habit, mutedColor, blocks, rate }) => `
-          <div class="p-3 rounded-xl bg-elevated-light/70 dark:bg-elevated-dark/70 space-y-2">
-            <div class="flex items-center justify-between gap-2">
-              <span class="text-xs font-bold truncate flex items-center gap-1.5 min-w-0"><span class="shrink-0">${escapeHtml(habit.icon || '✨')}</span><span class="truncate">${escapeHtml(habit.title)}</span></span>
-              <span class="text-xs font-extrabold shrink-0 whitespace-nowrap tabular-nums" style="color:${mutedColor};">${rate}%</span>
+          <div class="p-3 rounded-xl bg-elevated-light/70 dark:bg-elevated-dark/70 flex flex-col justify-between gap-2 min-w-0">
+            <div class="flex items-center justify-between gap-1.5">
+              <span class="text-[11.5px] font-bold truncate flex items-center gap-1 min-w-0"><span class="shrink-0">${escapeHtml(habit.icon || '✨')}</span><span class="truncate">${escapeHtml(habit.title)}</span></span>
+              <span class="text-[11px] font-extrabold shrink-0 whitespace-nowrap tabular-nums" style="color:${mutedColor};">${rate}%</span>
             </div>
-            <div class="grid grid-cols-7 gap-1.5">
+            <div class="grid grid-cols-7 gap-1">
               ${blocks.map((b, i) => {
                 if (!b.applicable) {
-                  return `<div title="${DAY_LABELS[i]} (휴무)" class="h-5 rounded-md bg-neutral-300/80 dark:bg-neutral-700/80 border border-neutral-400/20"></div>`;
+                  return `<div title="${DAY_LABELS[i]} (휴무)" class="aspect-square rounded-[4px] bg-neutral-300/80 dark:bg-neutral-700/80"></div>`;
                 }
                 if (b.isCompleted) {
-                  return `<div title="${DAY_LABELS[i]} (완료)" class="h-5 rounded-md transition-colors" style="background-color:${mutedColor};"></div>`;
+                  return `<div title="${DAY_LABELS[i]} (완료)" class="aspect-square rounded-[4px]" style="background-color:${mutedColor};"></div>`;
                 }
                 if (b.isPartial) {
-                  return `<div title="${DAY_LABELS[i]} (진행 중)" class="h-5 rounded-md border" style="background-color:${getSoftTint(habit.color, 0.25)}; border-color:${mutedColor};"></div>`;
+                  return `<div title="${DAY_LABELS[i]} (진행 중)" class="aspect-square rounded-[4px] border" style="background-color:${getSoftTint(habit.color, 0.28)}; border-color:${mutedColor};"></div>`;
                 }
-                return `<div title="${DAY_LABELS[i]} (미완료)" class="h-5 rounded-md bg-surface-light dark:bg-surface-dark border border-neutral-200/90 dark:border-neutral-700"></div>`;
+                return `<div title="${DAY_LABELS[i]} (미완료)" class="aspect-square rounded-[4px] bg-surface-light dark:bg-surface-dark border border-neutral-200/90 dark:border-neutral-700"></div>`;
               }).join('')}
             </div>
           </div>
@@ -3691,6 +4069,30 @@
     // =========================================================================
     // 9. TAB 3: 사진 기록 (월간 캘린더 + 하단 상세 패널 + 작성/수정 모달)
     // =========================================================================
+    function resolveDailyRepMediaItem(dateKey, categoryFilterId = state.photoCategoryId) {
+      const dayEntries = state.entries.filter(en => {
+        if (en.date !== dateKey) return false;
+        if (categoryFilterId === 'all') return true;
+        return getEntryCategoryIds(en).includes(categoryFilterId);
+      });
+      const allMedia = [];
+      dayEntries.forEach(en => {
+        (en.media || []).forEach(item => allMedia.push(item));
+      });
+      if (allMedia.length === 0) return null;
+
+      const pinnedId = state.dailyRepMedia?.[dateKey];
+      if (pinnedId) {
+        const pinnedMatch = allMedia.find(item => item.id === pinnedId);
+        if (pinnedMatch) return pinnedMatch;
+      }
+      return allMedia.find(item => item.isRep) || allMedia[0];
+    }
+
+    function resolveDailyRepMediaId(dateKey, categoryFilterId = state.photoCategoryId) {
+      return resolveDailyRepMediaItem(dateKey, categoryFilterId)?.id || null;
+    }
+
     function getAdaptivePhotoGridClass(count) {
       if (count === 1) return 'grid-cols-1 max-w-[150px] gap-2';
       if (count === 2) return 'grid-cols-2 max-w-[308px] gap-2';
@@ -3743,16 +4145,13 @@
         const isSat = dow === 5;
 
         const dayEntries = entriesByDate[dk] || [];
-        let repMedia = null;
+        const repMedia = resolveDailyRepMediaItem(dk, state.photoCategoryId);
         let totalMediaCount = 0;
         let hasExternalLink = false;
 
         dayEntries.forEach(en => {
           const list = en.media || [];
           totalMediaCount += list.length;
-          if (!repMedia && list.length > 0) {
-            repMedia = list.find(item => item.isRep) || list[0];
-          }
           if (en.googlePhotoUrl) hasExternalLink = true;
         });
 
@@ -3843,6 +4242,9 @@
         return getEntryCategoryIds(en).includes(state.photoCategoryId);
       });
 
+      const totalDayMediaCount = dayEntries.reduce((sum, en) => sum + ((en.media || []).length), 0);
+      const activeDailyRepId = resolveDailyRepMediaId(dk, state.photoCategoryId);
+
       panel.innerHTML = `
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-1.5 min-w-0">
@@ -3894,11 +4296,23 @@
                       </div>
                     </div>
 
+                    ${entry.memo
+                      ? `<div class="relative px-3.5 py-3 rounded-2xl bg-surface-light/95 dark:bg-surface-dark/95 border border-neutral-200/70 dark:border-neutral-800/90 shadow-[0_2px_10px_-4px_rgba(0,0,0,0.06)]">
+                          <div class="flex items-start gap-2.5">
+                            <span class="w-1 self-stretch rounded-full shrink-0 opacity-85" style="background-color:${primaryColor};"></span>
+                            <p class="text-[13px] sm:text-[13.5px] text-neutral-800 dark:text-neutral-100 font-medium leading-[1.65] tracking-[-0.01em] whitespace-pre-wrap break-words flex-1 min-w-0">${escapeHtml(entry.memo)}</p>
+                          </div>
+                        </div>`
+                      : ''}
+
                     ${mediaList.length > 0
                       ? `<div class="grid ${adaptiveGridClass}">
-                          ${mediaList.map(m => `
-                            <div data-open-media="${m.id}|${m.type}" class="relative aspect-square rounded-xl overflow-hidden bg-neutral-200/70 dark:bg-neutral-800 cursor-pointer group">
+                          ${mediaList.map((m, mIdx) => `
+                            <div data-open-media="${entry.id}|${mIdx}" class="relative aspect-square rounded-xl overflow-hidden bg-neutral-200/70 dark:bg-neutral-800 cursor-pointer group">
                               <img data-detail-thumb="${m.id}" alt="" class="smooth-thumb w-full h-full object-cover opacity-0 transition-opacity duration-200" />
+                              ${totalDayMediaCount >= 2 && m.id === activeDailyRepId
+                                ? `<span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded-md btn-accent text-[9px] font-extrabold shadow whitespace-nowrap">대표</span>`
+                                : ''}
                               ${m.type === 'video'
                                 ? `<div class="absolute inset-0 bg-black/25 flex items-center justify-center">
                                     <span class="w-8 h-8 rounded-full bg-black/65 text-white flex items-center justify-center text-xs pl-0.5">▶</span>
@@ -3915,12 +4329,6 @@
                           <span class="flex items-center gap-2 truncate"><span>🎬</span><span class="truncate">구글 포토에서 연결된 동영상 보기</span></span>
                           <span class="shrink-0 whitespace-nowrap">열기 ↗</span>
                         </a>`
-                      : ''}
-
-                    ${entry.memo
-                      ? `<div class="p-3 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/60 dark:border-neutral-800/90" style="border-left: 3px solid ${primaryColor};">
-                          <p class="text-xs sm:text-[13px] text-neutral-700 dark:text-neutral-200 leading-relaxed whitespace-pre-wrap">${escapeHtml(entry.memo)}</p>
-                        </div>`
                       : ''}
                   </article>
                 `;
@@ -3959,10 +4367,29 @@
 
       panel.querySelectorAll('[data-open-media]').forEach(box => {
         box.onclick = async () => {
-          const [id, type] = box.dataset.openMedia.split('|');
-          const url = await getMediaUrl(id, false, true) || await getMediaUrl(id, true, true);
-          if (url) openMediaViewer(url, type);
-          else showToast('미디어를 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
+          const [entryIdStr, idxStr] = box.dataset.openMedia.split('|');
+          const targetEntry = dayEntries.find(en => en.id === entryIdStr);
+          const list = targetEntry?.media || [];
+          const startIdx = Math.max(0, Math.min(list.length - 1, Number(idxStr) || 0));
+          const initialItem = list[startIdx];
+          if (!initialItem) return;
+
+          const url = await getMediaUrl(initialItem.id, false, true) || await getMediaUrl(initialItem.id, true, true);
+          if (url) {
+            const galleryItems = list.map((m, i) => ({
+              id: m.id,
+              type: m.type,
+              url: i === startIdx ? url : ''
+            }));
+            openMediaViewer(url, initialItem.type, {
+              dateKey: dk,
+              mediaId: initialItem.id,
+              items: galleryItems,
+              index: startIdx
+            });
+          } else {
+            showToast('미디어를 불러오는 중입니다. 잠시 후 다시 눌러주세요.');
+          }
         };
       });
 
@@ -3996,10 +4423,16 @@
       if (isFutureDate(dateKey)) return showToast('미래 날짜에는 미리 기록할 수 없습니다.');
 
       const existing = entryId ? state.entries.find(e => e.id === entryId) : null;
-      const defaultCatId = state.photoCategoryId !== 'all' ? state.photoCategoryId : (state.categories[0]?.id || 'cat-daily');
+      const fallbackCatId = state.categories[0]?.id || 'cat-daily';
+      const lastSavedCats = loadLastPhotoCats();
+      const initialCatIds = existing
+        ? [...getEntryCategoryIds(existing)]
+        : (state.photoCategoryId !== 'all'
+            ? [state.photoCategoryId]
+            : (lastSavedCats.length > 0 ? lastSavedCats : [fallbackCatId]));
 
       const draft = {
-        categoryIds: existing ? [...getEntryCategoryIds(existing)] : [defaultCatId],
+        categoryIds: initialCatIds,
         memo: existing ? (existing.memo || '') : '',
         googlePhotoUrl: existing ? (existing.googlePhotoUrl || '') : '',
         media: []
@@ -4049,6 +4482,11 @@
             }).join('')}
           </div>
 
+          <div class="relative rounded-2xl bg-elevated-light/85 dark:bg-elevated-dark/85 border border-neutral-200/80 dark:border-neutral-800 focus-within:border-accent-theme focus-within:bg-surface-light dark:focus-within:bg-surface-dark transition-colors p-3">
+            <textarea id="entryMemoInput" rows="3" placeholder="오늘의 순간을 짧게 기록해 보세요..."
+              class="w-full bg-transparent text-[13px] sm:text-sm text-neutral-800 dark:text-neutral-100 placeholder:text-neutral-400/80 leading-[1.65] tracking-[-0.01em] focus:outline-none resize-none">${escapeHtml(draft.memo)}</textarea>
+          </div>
+
           <div class="space-y-2.5">
             <label class="block p-4 rounded-2xl border border-dashed border-neutral-300 dark:border-neutral-700 bg-elevated-light/60 dark:bg-elevated-dark/60 text-center cursor-pointer hover:border-accent-theme transition">
               <input type="file" id="entryMediaInput" accept="image/*,video/*,.heic,.heif,.mov" multiple class="hidden" />
@@ -4077,14 +4515,9 @@
             <div id="entryMediaPreviewGrid" class="grid grid-cols-4 gap-2"></div>
           </div>
 
-          <div>
-            <textarea id="entryMemoInput" rows="3" placeholder="메모 입력"
-              class="w-full p-2.5 rounded-2xl bg-elevated-light dark:bg-elevated-dark border border-neutral-200/80 dark:border-neutral-700 text-xs sm:text-sm leading-relaxed focus:outline-none focus:border-accent-theme resize-none">${escapeHtml(draft.memo)}</textarea>
-          </div>
-
           <div class="grid grid-cols-2 gap-2 pt-1">
             <button type="button" id="cancelEntryBtn" class="h-9 rounded-xl bg-elevated-light dark:bg-elevated-dark text-xs font-bold whitespace-nowrap">취소</button>
-            <button type="submit" id="saveEntryBtn" class="h-9 rounded-xl btn-accent text-xs font-bold whitespace-nowrap">저장</button>
+            <button type="submit" id="saveEntryBtn" class="h-9 rounded-xl btn-accent text-xs font-bold whitespace-nowrap inline-flex items-center justify-center gap-1.5 disabled:opacity-75">저장</button>
           </div>
         </form>
       `);
@@ -4275,7 +4708,7 @@
         const saveBtn = document.getElementById('saveEntryBtn');
         if (saveBtn) {
           saveBtn.disabled = true;
-          saveBtn.textContent = '동기화 저장 중...';
+          saveBtn.innerHTML = `<svg class="w-3.5 h-3.5 animate-spin shrink-0" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="3"></circle><path class="opacity-85" fill="currentColor" d="M4 12a8 8 0 018-8v3a5 5 0 00-5 5H4z"></path></svg><span>저장 중</span>`;
         }
 
         try {
@@ -4316,6 +4749,7 @@
             state.entries.unshift(entryPayload);
           }
 
+          saveLastPhotoCats(draft.categoryIds);
           saveJSON(STORAGE_KEYS.ENTRIES, state.entries);
           closeModal();
           renderPhotoTab();
@@ -4663,7 +5097,6 @@
       return expUI.fbReadyPromise;
     }
 
-    // 기기 간(모바일 ↔ PC) 사진·동영상 100% 전송 및 저장 (검증된 mydaily_sync 컬렉션 내부 저장)
     async function uploadMediaToCloud(id, blob, thumbBlob = null, type = 'image') {
       if (!expUI.ledgerKey || !blob) return;
       const fb = await preloadExpFirebase();
@@ -4690,7 +5123,6 @@
           }
           const thumbLen = thumbDataUrl ? thumbDataUrl.length : 0;
 
-          // Base64 문자열 길이를 직접 검사하여 820,000자 이하로 단계별 자동 압축
           const steps = [
             { maxSize: 1280, quality: 0.82 },
             { maxSize: 1024, quality: 0.72 },
@@ -4743,7 +5175,6 @@
           }
         }
 
-        // Firebase Storage는 선택적 보조 수단으로만 시도 (실패해도 무시)
         if (fb.storage && fb.st) {
           try {
             const ext = type === 'video' ? ((blob.type || '').includes('mp4') ? 'mp4' : 'webm') : 'jpg';
@@ -4774,7 +5205,6 @@
       }
     }
 
-    // 상대 기기에서 올린 사진·동영상을 mydaily_sync에서 최우선 조회 후 순수 바이너리 디코더로 복원
     async function fetchMediaFromCloud(id, useThumb = false, forceRetry = false) {
       if (!expUI.ledgerKey) return null;
       const key = `${id}_${useThumb ? 'thumb' : 'full'}`;
@@ -4880,7 +5310,6 @@
           const fb = await preloadExpFirebase();
           if (!fb) return null;
 
-          // 1순위: mydaily_sync 컬렉션 내부 미디어 문서 조회
           if (fb.db && fb.fs) {
             for (let attempt = 0; attempt < 2; attempt++) {
               try {
@@ -4897,7 +5326,6 @@
               if (attempt === 0) await new Promise(r => setTimeout(r, 800));
             }
 
-            // 2순위 폴백: 레거시 mydaily_media_docs 조회
             try {
               const legacyRef = fb.fs.doc(fb.db, 'mydaily_media_docs', `${expUI.ledgerKey}_${id}`);
               const legacySnap = await fb.fs.getDoc(legacyRef);
@@ -4911,7 +5339,6 @@
             } catch {}
           }
 
-          // 3순위 폴백: Firebase Storage 조회
           if (fb.storage && fb.st) {
             let mediaType = 'image';
             for (const en of state.entries) {
@@ -4970,7 +5397,6 @@
       const fb = await preloadExpFirebase();
       if (!fb) return;
       if (fb.db && fb.fs) {
-        // 1) mydaily_sync 내 미디어 문서 및 청크 삭제
         try {
           const syncDocRef = fb.fs.doc(fb.db, 'mydaily_sync', `${expUI.ledgerKey}_media_${id}`);
           const snap = await fb.fs.getDoc(syncDocRef);
@@ -4985,7 +5411,6 @@
           await fb.fs.deleteDoc(syncDocRef).catch(() => {});
         } catch {}
 
-        // 2) 레거시 컬렉션 정리 시도
         try {
           const legacyDocRef = fb.fs.doc(fb.db, 'mydaily_media_docs', `${expUI.ledgerKey}_${id}`);
           const legacySnap = await fb.fs.getDoc(legacyDocRef);
@@ -5008,7 +5433,6 @@
       }
     }
 
-    // 비밀번호 변경 시 기존 키의 모든 데이터(가계부 + 기록 + mydaily_sync 미디어/청크)를 새 키로 무손실 이전
     async function migrateCloudDataToNewKey(oldKey, newKey) {
       if (!oldKey || !newKey || oldKey === newKey) return;
       const fb = await preloadExpFirebase();
@@ -5024,6 +5448,7 @@
       const appPayload = {
         categories: state.categories,
         entries: state.entries,
+        dailyRepMedia: state.dailyRepMedia,
         todos: state.todos,
         habits: state.habits,
         habitLogs: state.habitLogs,
@@ -5146,6 +5571,7 @@
           const payload = {
             categories: state.categories,
             entries: state.entries,
+            dailyRepMedia: state.dailyRepMedia,
             todos: state.todos,
             habits: state.habits,
             habitLogs: state.habitLogs,
@@ -5172,6 +5598,10 @@
           state.entries = remote.entries;
           localStorage.setItem(STORAGE_KEYS.ENTRIES, JSON.stringify(state.entries));
           mediaRetryCooldown.clear();
+        }
+        if (remote.dailyRepMedia && typeof remote.dailyRepMedia === 'object') {
+          state.dailyRepMedia = remote.dailyRepMedia;
+          localStorage.setItem(STORAGE_KEYS.PHOTO_DAILY_REP, JSON.stringify(state.dailyRepMedia));
         }
         if (remote.todos && typeof remote.todos === 'object') {
           state.todos = remote.todos;
@@ -5299,7 +5729,7 @@
 
     function switchExpSubTab(sub) {
       expUI.activeSubTab = sub;
-      const tabs = ['calendar', 'list', 'fixed', 'stats'];
+      const tabs = ['calendar', 'list', 'budget', 'fixed', 'stats'];
       tabs.forEach(t => {
         const panel = document.getElementById(`exp-panel-${t}`);
         if (panel) panel.classList.toggle('hidden', t !== sub);
@@ -5391,8 +5821,8 @@
 
         if (budget <= 0) {
           return `
-            <div draggable="true" data-exp-budget-cat="${escapeHtml(cat.id)}"
-              class="exp-budget-card p-3 rounded-xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/70 dark:border-neutral-800 hover:border-accent-theme flex flex-col justify-between gap-1.5 cursor-pointer select-none min-w-0 transition">
+            <div data-exp-budget-cat="${escapeHtml(cat.id)}"
+              class="exp-budget-card p-3 rounded-xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/70 dark:border-neutral-800 hover:border-accent-theme flex flex-col justify-between gap-1.5 cursor-pointer select-none min-w-0 transition" style="touch-action:pan-y;">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${cat.color};"></span>
                 <span class="text-[11.5px] font-bold truncate">${escapeHtml(cat.name)}</span>
@@ -5409,8 +5839,8 @@
         const barW = Math.min(100, pct);
         const over = used > budget;
         return `
-          <div draggable="true" data-exp-budget-cat="${escapeHtml(cat.id)}"
-            class="exp-budget-card p-3 rounded-xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/70 dark:border-neutral-800 hover:border-accent-theme space-y-1.5 cursor-pointer select-none min-w-0 transition">
+          <div data-exp-budget-cat="${escapeHtml(cat.id)}"
+            class="exp-budget-card p-3 rounded-xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/70 dark:border-neutral-800 hover:border-accent-theme space-y-1.5 cursor-pointer select-none min-w-0 transition" style="touch-action:pan-y;">
             <div class="flex items-center justify-between gap-1">
               <div class="flex items-center gap-1.5 min-w-0">
                 <span class="w-2 h-2 rounded-full shrink-0" style="background-color:${cat.color};"></span>
@@ -5429,42 +5859,127 @@
         `;
       }).join('');
 
-      let draggedId = null;
-      let isDraggingBudget = false;
+      // 예산 카드 길게 눌러 드래그 앤 드롭 (PC/모바일 모두 지원) + 클릭 시 내역 필터 이동
       container.querySelectorAll('.exp-budget-card').forEach(card => {
-        card.addEventListener('dragstart', () => {
-          draggedId = card.dataset.expBudgetCat;
-          isDraggingBudget = true;
-          card.classList.add('opacity-45');
-        });
-        card.addEventListener('dragover', (e) => {
-          e.preventDefault();
-          if (draggedId && draggedId !== card.dataset.expBudgetCat) card.classList.add('ring-2', 'ring-accent-theme');
-        });
-        card.addEventListener('dragleave', () => card.classList.remove('ring-2', 'ring-accent-theme'));
-        card.addEventListener('drop', (e) => {
-          e.preventDefault();
-          card.classList.remove('ring-2', 'ring-accent-theme');
-          const targetId = card.dataset.expBudgetCat;
-          if (draggedId && targetId && draggedId !== targetId) {
-            const fromIdx = expData.categories.findIndex(c => c.id === draggedId);
-            const toIdx = expData.categories.findIndex(c => c.id === targetId);
-            if (fromIdx >= 0 && toIdx >= 0) {
-              const [moved] = expData.categories.splice(fromIdx, 1);
-              expData.categories.splice(toIdx, 0, moved);
-              saveExpData();
-              renderExpenseTab();
+        let holdTimer = null;
+        let dragging = false;
+        let suppressClick = false;
+        let startX = 0;
+        let startY = 0;
+        let ghost = null;
+        let originLeft = 0;
+        let originTop = 0;
+
+        card.addEventListener('pointerdown', (e) => {
+          if (e.button === 2) return;
+          startX = e.clientX;
+          startY = e.clientY;
+          dragging = false;
+          suppressClick = false;
+
+          holdTimer = setTimeout(() => {
+            dragging = true;
+            suppressClick = true;
+            const rect = card.getBoundingClientRect();
+            originLeft = rect.left;
+            originTop = rect.top;
+
+            ghost = card.cloneNode(true);
+            ghost.classList.add('drag-ghost');
+            ghost.style.position = 'fixed';
+            ghost.style.left = `${rect.left}px`;
+            ghost.style.top = `${rect.top}px`;
+            ghost.style.width = `${card.offsetWidth}px`;
+            ghost.style.height = `${card.offsetHeight}px`;
+            ghost.style.margin = '0';
+            ghost.style.zIndex = '9999';
+            ghost.style.pointerEvents = 'none';
+            ghost.style.boxShadow = '0 14px 28px rgba(0, 0, 0, 0.22)';
+            ghost.style.transition = 'none';
+            ghost.style.transform = 'translate3d(0, 0, 0) scale(1.03)';
+            ghost.classList.add('ring-2', 'ring-accent-theme');
+            document.body.appendChild(ghost);
+
+            card.style.opacity = '0.22';
+            if (navigator.vibrate) {
+              try { navigator.vibrate(25); } catch {}
             }
-          }
-          draggedId = null;
+            try { card.setPointerCapture(e.pointerId); } catch {}
+          }, 300);
+
+          const onMove = (ev) => {
+            if (!dragging) {
+              if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 10) {
+                clearTimeout(holdTimer);
+              }
+              return;
+            }
+            ev.preventDefault();
+            if (ghost) {
+              ghost.style.transform = `translate3d(${ev.clientX - startX}px, ${ev.clientY - startY}px, 0) scale(1.03)`;
+            }
+
+            const cards = Array.from(container.querySelectorAll('.exp-budget-card'));
+            for (const other of cards) {
+              if (other === card) continue;
+              const oRect = other.getBoundingClientRect();
+              if (
+                ev.clientX >= oRect.left && ev.clientX <= oRect.right &&
+                ev.clientY >= oRect.top && ev.clientY <= oRect.bottom
+              ) {
+                const myIdx = cards.indexOf(card);
+                const otherIdx = cards.indexOf(other);
+                if (myIdx < otherIdx) {
+                  container.insertBefore(card, other.nextSibling);
+                } else {
+                  container.insertBefore(card, other);
+                }
+                break;
+              }
+            }
+          };
+
+          const onUp = () => {
+            clearTimeout(holdTimer);
+            window.removeEventListener('pointermove', onMove);
+            window.removeEventListener('pointerup', onUp);
+            window.removeEventListener('pointercancel', onUp);
+
+            if (dragging) {
+              const finalRect = card.getBoundingClientRect();
+              const finishDrop = () => {
+                if (ghost) { ghost.remove(); ghost = null; }
+                card.style.opacity = '';
+                const orderedIds = Array.from(container.querySelectorAll('.exp-budget-card')).map(c => c.dataset.expBudgetCat);
+                const reordered = orderedIds.map(id => expData.categories.find(c => c.id === id)).filter(Boolean);
+                if (reordered.length === expData.categories.length) {
+                  expData.categories = reordered;
+                  saveExpData();
+                  renderExpenseTab();
+                }
+              };
+
+              if (ghost) {
+                ghost.style.transition = 'transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms ease';
+                ghost.style.transform = `translate3d(${finalRect.left - originLeft}px, ${finalRect.top - originTop}px, 0) scale(1)`;
+                ghost.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.08)';
+                setTimeout(finishDrop, 165);
+              } else {
+                finishDrop();
+              }
+            }
+          };
+
+          window.addEventListener('pointermove', onMove, { passive: false });
+          window.addEventListener('pointerup', onUp);
+          window.addEventListener('pointercancel', onUp);
         });
-        card.addEventListener('dragend', () => {
-          draggedId = null;
-          setTimeout(() => { isDraggingBudget = false; }, 50);
-          container.querySelectorAll('.exp-budget-card').forEach(c => c.classList.remove('opacity-45', 'ring-2', 'ring-accent-theme'));
-        });
+
         card.addEventListener('click', () => {
-          if (isDraggingBudget) return;
+          if (suppressClick) {
+            suppressClick = false;
+            return;
+          }
           const catId = card.dataset.expBudgetCat;
           const filterSel = document.getElementById('expFilterCategory');
           if (filterSel) filterSel.value = catId;
@@ -5585,17 +6100,22 @@
     function renderExpTxRowHtml(tx) {
       const cat = getExpCategory(tx.categoryId);
       return `
-        <div class="px-3 py-2 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 flex items-center justify-between gap-2">
-          <div class="flex items-center gap-2 min-w-0 flex-1">
-            <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold text-white shrink-0 whitespace-nowrap" style="background-color:${cat.color};">${escapeHtml(cat.name)}</span>
-            <span class="text-xs font-semibold truncate">${escapeHtml(tx.desc)}</span>
+        <div data-exp-toggle-card class="px-3 py-2.5 rounded-xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 hover:border-accent-theme/50 transition-colors cursor-pointer select-none">
+          <div class="flex items-start justify-between gap-2.5">
+            <div class="flex items-start gap-2 min-w-0 flex-1">
+              <span class="mt-[1px] px-1.5 py-0.5 rounded-md text-[10px] font-bold text-white shrink-0 whitespace-nowrap" style="background-color:${cat.color};">${escapeHtml(cat.name)}</span>
+              <span class="text-xs font-semibold leading-snug break-words">${escapeHtml(tx.desc)}</span>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span class="hidden sm:inline text-[10.5px] px-1.5 py-0.5 rounded bg-elevated-light dark:bg-elevated-dark text-neutral-400 whitespace-nowrap">${escapeHtml(tx.payment)}</span>
+              <span class="text-xs font-extrabold tabular-nums whitespace-nowrap">${fmtNum(tx.amount)}원</span>
+            </div>
           </div>
-          <div class="flex items-center shrink-0">
-            <span class="hidden sm:inline text-[10.5px] px-1.5 py-0.5 rounded bg-elevated-light dark:bg-elevated-dark text-neutral-400 whitespace-nowrap mr-1.5">${escapeHtml(tx.payment)}</span>
-            <span class="text-xs font-extrabold tabular-nums whitespace-nowrap mr-2.5">${fmtNum(tx.amount)}원</span>
-            <div class="flex items-center">
-              <button type="button" data-exp-edit-tx="${tx.id}" aria-label="수정" class="w-6 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-elevated-light dark:hover:bg-elevated-dark transition-colors">${iconEditSvg()}</button>
-              <button type="button" data-exp-del-tx="${tx.id}" aria-label="삭제" class="w-6 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">${iconTrashSvg()}</button>
+          <div data-exp-card-actions class="hidden mt-2 pt-2 border-t border-neutral-200/60 dark:border-neutral-800/80 flex items-center justify-between gap-2">
+            <span class="sm:hidden text-[10.5px] px-1.5 py-0.5 rounded bg-elevated-light dark:bg-elevated-dark text-neutral-400 whitespace-nowrap">${escapeHtml(tx.payment)}</span>
+            <div class="flex items-center gap-1.5 ml-auto">
+              <button type="button" data-exp-edit-tx="${tx.id}" class="h-7 px-2.5 rounded-lg bg-elevated-light dark:bg-elevated-dark text-[11px] font-bold text-neutral-600 dark:text-neutral-300 hover:text-accent-theme inline-flex items-center gap-1 transition-colors">${iconEditSvg()}<span>수정</span></button>
+              <button type="button" data-exp-del-tx="${tx.id}" class="h-7 px-2.5 rounded-lg bg-rose-500/10 text-[11px] font-bold text-rose-500 hover:bg-rose-500/20 inline-flex items-center gap-1 transition-colors">${iconTrashSvg()}<span>삭제</span></button>
             </div>
           </div>
         </div>
@@ -5603,11 +6123,27 @@
     }
 
     function bindExpTxRowActions(root) {
+      root.querySelectorAll('[data-exp-toggle-card]').forEach(card => {
+        card.onclick = (e) => {
+          if (e.target.closest('button')) return;
+          const actionsEl = card.querySelector('[data-exp-card-actions]');
+          if (!actionsEl) return;
+          const willOpen = actionsEl.classList.contains('hidden');
+          root.querySelectorAll('[data-exp-card-actions]').forEach(el => {
+            if (el !== actionsEl) el.classList.add('hidden');
+          });
+          actionsEl.classList.toggle('hidden', !willOpen);
+        };
+      });
       root.querySelectorAll('[data-exp-edit-tx]').forEach(btn => {
-        btn.onclick = () => openExpEditTxModal(btn.dataset.expEditTx);
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          openExpEditTxModal(btn.dataset.expEditTx);
+        };
       });
       root.querySelectorAll('[data-exp-del-tx]').forEach(btn => {
-        btn.onclick = () => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
           const tx = expData.transactions.find(t => t.id === btn.dataset.expDelTx);
           if (!tx) return;
           openConfirmModal('지출 내역 삭제', `'${tx.desc}' (${fmtNum(tx.amount)}원) 내역을 삭제할까요?`, () => {
@@ -5706,28 +6242,47 @@
       listEl.innerHTML = sorted.map(item => {
         const cat = getExpCategory(item.categoryId);
         return `
-          <div class="px-3 py-2.5 rounded-xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/70 dark:border-neutral-800 flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5 min-w-0 flex-1">
-              <span class="px-1.5 py-0.5 rounded-md bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-[10px] font-bold shrink-0 whitespace-nowrap">매월 ${item.day}일</span>
-              <span class="px-1.5 py-0.5 rounded-md text-[10px] font-bold text-white shrink-0 whitespace-nowrap" style="background-color:${cat.color};">${escapeHtml(cat.name)}</span>
-              <span class="text-xs font-semibold truncate">${escapeHtml(item.title)}</span>
+          <div data-exp-toggle-fix-card class="px-3 py-2.5 rounded-xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/70 dark:border-neutral-800 hover:border-accent-theme/50 transition-colors cursor-pointer select-none">
+            <div class="flex items-start justify-between gap-2.5">
+              <div class="flex items-start gap-1.5 min-w-0 flex-1">
+                <span class="mt-[1px] px-1.5 py-0.5 rounded-md bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-[10px] font-bold shrink-0 whitespace-nowrap">${item.day}일</span>
+                <span class="mt-[1px] px-1.5 py-0.5 rounded-md text-[10px] font-bold text-white shrink-0 whitespace-nowrap" style="background-color:${cat.color};">${escapeHtml(cat.name)}</span>
+                <span class="text-xs font-semibold leading-snug break-words">${escapeHtml(item.title)}</span>
+              </div>
+              <span class="text-xs font-extrabold tabular-nums whitespace-nowrap shrink-0">${fmtNum(item.amount)}원</span>
             </div>
-            <div class="flex items-center shrink-0">
-              <span class="text-xs font-extrabold tabular-nums whitespace-nowrap mr-2.5">${fmtNum(item.amount)}원</span>
-              <div class="flex items-center">
-                <button type="button" data-exp-edit-fix="${item.id}" aria-label="수정" class="w-6 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-accent-theme hover:bg-surface-light dark:hover:bg-surface-dark transition-colors">${iconEditSvg()}</button>
-                <button type="button" data-exp-del-fix="${item.id}" aria-label="삭제" class="w-6 h-7 rounded-lg inline-flex items-center justify-center text-neutral-400 hover:text-rose-500 hover:bg-rose-500/10 transition-colors">${iconTrashSvg()}</button>
+            <div data-exp-fix-actions class="hidden mt-2 pt-2 border-t border-neutral-200/60 dark:border-neutral-700/70 flex items-center justify-between gap-2">
+              <span class="text-[10.5px] px-1.5 py-0.5 rounded bg-surface-light dark:bg-surface-dark text-neutral-400 whitespace-nowrap">${escapeHtml(item.payment || '계좌이체')}</span>
+              <div class="flex items-center gap-1.5 ml-auto">
+                <button type="button" data-exp-edit-fix="${item.id}" class="h-7 px-2.5 rounded-lg bg-surface-light dark:bg-surface-dark text-[11px] font-bold text-neutral-600 dark:text-neutral-300 hover:text-accent-theme inline-flex items-center gap-1 transition-colors">${iconEditSvg()}<span>수정</span></button>
+                <button type="button" data-exp-del-fix="${item.id}" class="h-7 px-2.5 rounded-lg bg-rose-500/10 text-[11px] font-bold text-rose-500 hover:bg-rose-500/20 inline-flex items-center gap-1 transition-colors">${iconTrashSvg()}<span>삭제</span></button>
               </div>
             </div>
           </div>
         `;
       }).join('');
 
+      listEl.querySelectorAll('[data-exp-toggle-fix-card]').forEach(card => {
+        card.onclick = (e) => {
+          if (e.target.closest('button')) return;
+          const actionsEl = card.querySelector('[data-exp-fix-actions]');
+          if (!actionsEl) return;
+          const willOpen = actionsEl.classList.contains('hidden');
+          listEl.querySelectorAll('[data-exp-fix-actions]').forEach(el => {
+            if (el !== actionsEl) el.classList.add('hidden');
+          });
+          actionsEl.classList.toggle('hidden', !willOpen);
+        };
+      });
       listEl.querySelectorAll('[data-exp-edit-fix]').forEach(btn => {
-        btn.onclick = () => openExpEditFixedModal(btn.dataset.expEditFix);
+        btn.onclick = (e) => {
+          e.stopPropagation();
+          openExpEditFixedModal(btn.dataset.expEditFix);
+        };
       });
       listEl.querySelectorAll('[data-exp-del-fix]').forEach(btn => {
-        btn.onclick = () => {
+        btn.onclick = (e) => {
+          e.stopPropagation();
           const item = expData.fixedExpenses.find(f => f.id === btn.dataset.expDelFix);
           if (!item) return;
           openConfirmModal('고정지출 삭제', `'${item.title}' (${fmtNum(item.amount)}원) 항목을 삭제할까요?`, () => {
@@ -5926,6 +6481,25 @@
       const mk = getExpMonthKey(expUI.year, expUI.month);
       let newColor = EXP_COLOR_PALETTE[0];
 
+      const commitModalEdits = () => {
+        document.querySelectorAll('[data-exp-cat-color]').forEach(inp => {
+          const c = expData.categories.find(x => x.id === inp.dataset.expCatColor);
+          if (c) c.color = inp.value;
+        });
+        document.querySelectorAll('[data-exp-cat-name]').forEach(inp => {
+          const v = inp.value.trim();
+          const c = expData.categories.find(x => x.id === inp.dataset.expCatName);
+          if (c && v) c.name = v;
+        });
+        document.querySelectorAll('[data-exp-cat-budget]').forEach(inp => {
+          const amt = parseMoney(inp.value);
+          const cid = inp.dataset.expCatBudget;
+          setExpBudgetForMonth(mk, cid, amt);
+          const c = expData.categories.find(x => x.id === cid);
+          if (c) c.defaultBudget = amt;
+        });
+      };
+
       const renderModalBody = () => {
         const budgets = getExpEffectiveBudgets(mk);
         openModal(`
@@ -5950,11 +6524,18 @@
               </div>
             </form>
 
-            <div class="space-y-2 max-h-[45vh] overflow-y-auto no-scrollbar">
+            <div id="expModalCatList" class="space-y-2 max-h-[45vh] overflow-y-auto no-scrollbar">
               ${expData.categories.map(cat => {
                 const curB = budgets[cat.id] || 0;
                 return `
-                  <div class="p-2.5 rounded-xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/70 dark:border-neutral-800 flex items-center gap-2">
+                  <div data-exp-cat-row="${cat.id}" class="p-2.5 rounded-xl bg-elevated-light/80 dark:bg-elevated-dark/80 border border-neutral-200/70 dark:border-neutral-800 flex items-center gap-1.5">
+                    <span data-exp-cat-drag class="w-5 h-7 flex items-center justify-center text-neutral-400 cursor-grab active:cursor-grabbing shrink-0 select-none" style="touch-action:none;" title="드래그하여 순서 변경">
+                      <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 16 16">
+                        <circle cx="5.5" cy="4" r="1.2"/><circle cx="10.5" cy="4" r="1.2"/>
+                        <circle cx="5.5" cy="8" r="1.2"/><circle cx="10.5" cy="8" r="1.2"/>
+                        <circle cx="5.5" cy="12" r="1.2"/><circle cx="10.5" cy="12" r="1.2"/>
+                      </svg>
+                    </span>
                     <input type="color" data-exp-cat-color="${cat.id}" value="${cat.color}" class="w-6 h-6 rounded border-0 bg-transparent cursor-pointer shrink-0" />
                     <input type="text" data-exp-cat-name="${cat.id}" value="${escapeHtml(cat.name)}" class="flex-1 min-w-0 h-8 px-2 rounded-lg bg-surface-light dark:bg-surface-dark border border-neutral-200/80 dark:border-neutral-700 text-xs font-bold focus:outline-none" />
                     <input type="text" inputmode="numeric" data-exp-cat-budget="${cat.id}" value="${curB > 0 ? fmtNum(curB) : ''}" placeholder="미설정"
@@ -5967,12 +6548,25 @@
               }).join('')}
             </div>
 
-            <button type="button" id="doneExpCatModalBtn" class="w-full h-9 rounded-xl btn-accent text-xs font-bold whitespace-nowrap">완료</button>
+            <button type="button" id="doneExpCatModalBtn" class="w-full h-9 rounded-xl btn-accent text-xs font-bold whitespace-nowrap">저장</button>
           </div>
         `);
 
-        document.getElementById('closeExpCatModalBtn').onclick = () => { closeModal(); renderExpenseTab(); };
-        document.getElementById('doneExpCatModalBtn').onclick = () => { closeModal(); renderExpenseTab(); };
+        const handleSaveAndClose = async () => {
+          commitModalEdits();
+          await saveExpData();
+          closeModal();
+          renderExpenseTab();
+          showToast('카테고리 및 월별 예산이 저장되었습니다.');
+        };
+
+        document.getElementById('closeExpCatModalBtn').onclick = () => {
+          commitModalEdits();
+          saveExpData();
+          closeModal();
+          renderExpenseTab();
+        };
+        document.getElementById('doneExpCatModalBtn').onclick = handleSaveAndClose;
         bindMoneyCommaInput(document.getElementById('expNewCatBudget'));
 
         document.querySelectorAll('[data-exp-new-col]').forEach(b => {
@@ -5983,8 +6577,9 @@
           };
         });
 
-        document.getElementById('expAddCatForm').onsubmit = (e) => {
+        document.getElementById('expAddCatForm').onsubmit = async (e) => {
           e.preventDefault();
+          commitModalEdits();
           const name = document.getElementById('expNewCatName').value.trim();
           const budget = parseMoney(document.getElementById('expNewCatBudget').value);
           const color = document.getElementById('expNewCatColor').value;
@@ -5992,10 +6587,91 @@
           const newId = `cat_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
           expData.categories.push({ id: newId, name, color, defaultBudget: budget });
           setExpBudgetForMonth(mk, newId, budget);
-          saveExpData();
+          await saveExpData();
           renderModalBody();
           showToast(`'${name}' 카테고리가 추가되었습니다.`);
         };
+
+        const modalCatList = document.getElementById('expModalCatList');
+        if (modalCatList) {
+          modalCatList.querySelectorAll('[data-exp-cat-drag]').forEach(handle => {
+            handle.addEventListener('pointerdown', (e) => {
+              const row = handle.closest('[data-exp-cat-row]');
+              if (!row) return;
+              e.preventDefault();
+              try { handle.setPointerCapture(e.pointerId); } catch {}
+
+              const startY = e.clientY;
+              const rect = row.getBoundingClientRect();
+              const originTop = rect.top;
+
+              const ghost = row.cloneNode(true);
+              ghost.classList.add('drag-ghost');
+              ghost.style.position = 'fixed';
+              ghost.style.left = `${rect.left}px`;
+              ghost.style.top = `${rect.top}px`;
+              ghost.style.width = `${row.offsetWidth}px`;
+              ghost.style.height = `${row.offsetHeight}px`;
+              ghost.style.margin = '0';
+              ghost.style.zIndex = '9999';
+              ghost.style.pointerEvents = 'none';
+              ghost.style.boxShadow = '0 12px 24px rgba(0, 0, 0, 0.22)';
+              ghost.style.transition = 'none';
+              ghost.style.transform = 'translate3d(0, 0, 0)';
+              ghost.classList.add('ring-1', 'ring-accent-theme');
+              document.body.appendChild(ghost);
+
+              row.style.opacity = '0.2';
+
+              const onMove = (ev) => {
+                ghost.style.transform = `translate3d(0, ${ev.clientY - startY}px, 0)`;
+                const rows = Array.from(modalCatList.querySelectorAll('[data-exp-cat-row]'));
+                const siblings = rows.filter(r => r !== row);
+                for (const other of siblings) {
+                  const oRect = other.getBoundingClientRect();
+                  const mid = oRect.top + oRect.height / 2;
+                  const myIdx = rows.indexOf(row);
+                  const otherIdx = rows.indexOf(other);
+                  if (myIdx < otherIdx && ev.clientY > mid) {
+                    flipAnimateReorder(siblings, 'y', () => modalCatList.insertBefore(row, other.nextSibling));
+                    break;
+                  } else if (myIdx > otherIdx && ev.clientY < mid) {
+                    flipAnimateReorder(siblings, 'y', () => modalCatList.insertBefore(row, other));
+                    break;
+                  }
+                }
+              };
+
+              const onUp = () => {
+                window.removeEventListener('pointermove', onMove);
+                window.removeEventListener('pointerup', onUp);
+                window.removeEventListener('pointercancel', onUp);
+
+                const finalRect = row.getBoundingClientRect();
+                ghost.style.transition = 'transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), box-shadow 160ms ease';
+                ghost.style.transform = `translate3d(0, ${finalRect.top - originTop}px, 0)`;
+                ghost.style.boxShadow = '0 2px 8px rgba(0, 0, 0, 0.08)';
+
+                setTimeout(() => {
+                  ghost.remove();
+                  row.style.opacity = '';
+                  commitModalEdits();
+                  const orderedIds = Array.from(modalCatList.querySelectorAll('[data-exp-cat-row]')).map(r => r.dataset.expCatRow);
+                  const reordered = orderedIds.map(id => expData.categories.find(c => c.id === id)).filter(Boolean);
+                  if (reordered.length === expData.categories.length) {
+                    expData.categories = reordered;
+                    saveExpData();
+                    renderExpenseTab();
+                  }
+                }, 165);
+              };
+
+              window.addEventListener('pointermove', onMove);
+              window.addEventListener('pointerup', onUp);
+              window.addEventListener('pointercancel', onUp);
+            });
+          });
+        }
 
         document.querySelectorAll('[data-exp-cat-color]').forEach(inp => {
           inp.onchange = () => {
@@ -6015,20 +6691,25 @@
         document.querySelectorAll('[data-exp-cat-budget]').forEach(inp => {
           bindMoneyCommaInput(inp);
           inp.onchange = () => {
-            setExpBudgetForMonth(mk, inp.dataset.expCatBudget, parseMoney(inp.value));
+            const amt = parseMoney(inp.value);
+            const cid = inp.dataset.expCatBudget;
+            setExpBudgetForMonth(mk, cid, amt);
+            const c = expData.categories.find(x => x.id === cid);
+            if (c) c.defaultBudget = amt;
             saveExpData();
           };
         });
 
         document.querySelectorAll('[data-exp-cat-del]').forEach(btn => {
-          btn.onclick = () => {
+          btn.onclick = async () => {
+            commitModalEdits();
             const cid = btn.dataset.expCatDel;
             if (expData.categories.length <= 1) return;
             const fallbackId = expData.categories.find(c => c.id !== cid).id;
             expData.categories = expData.categories.filter(c => c.id !== cid);
             expData.transactions.forEach(t => { if (t.categoryId === cid) t.categoryId = fallbackId; });
             expData.fixedExpenses.forEach(f => { if (f.categoryId === cid) f.categoryId = fallbackId; });
-            saveExpData();
+            await saveExpData();
             renderModalBody();
           };
         });
@@ -6184,8 +6865,6 @@
         if (dEl) dEl.value = todayKeyStr;
         renderExpenseTab();
       };
-
-      document.getElementById('expBudgetEditBtn').onclick = openExpCategoryModal;
 
       const summaryToggleBtn = document.getElementById('expSummaryToggleBtn');
       const summaryDrawer = document.getElementById('expSummaryDrawer');
