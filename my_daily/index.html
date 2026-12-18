@@ -273,8 +273,8 @@
     <section id="tab-photo" class="hidden space-y-3.5">
       <div id="photoCategoryBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-0.5"></div>
 
-      <div class="rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm p-3.5 sm:p-4 space-y-3">
-        <div class="flex items-center justify-between gap-2">
+      <div class="rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm px-2 py-3 sm:p-4 space-y-2.5">
+        <div class="flex items-center justify-between gap-2 px-1">
           <div class="flex items-center gap-1 min-w-0">
             <button type="button" id="prevMonthBtn" class="w-8 h-8 rounded-xl flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-neutral-800 transition-colors shrink-0">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"/></svg>
@@ -565,7 +565,7 @@
     // =========================================================================
     // 1. 상수 및 기본 데이터
     // =========================================================================
-    const APP_VERSION = 'v1.8.6';
+    const APP_VERSION = 'v1.8.8';
 
     const STORAGE_KEYS = {
       CATEGORIES: 'mydaily_categories_v3',
@@ -1463,10 +1463,10 @@
       });
     }
 
-    function compressVideo(file, maxDim = 720, videoBitsPerSecond = 1200000, onProgress = null) {
+    function compressVideo(file, maxDim = 720, videoBitsPerSecond = 2000000, onProgress = null) {
       const runTranscode = (sourceBlob) => new Promise((resolve) => {
-        // 5MB 이하 동영상은 원본 그대로 유지해 오디오·화질 손실과 불필요한 재인코딩 방지
-        if (sourceBlob.size <= 5 * 1024 * 1024) {
+        // 6MB 이하 짧은 동영상은 원본 그대로 유지해 화질·오디오 손실 없이 저장
+        if (sourceBlob.size <= 6 * 1024 * 1024) {
           if (onProgress) onProgress(1);
           return resolve(sourceBlob);
         }
@@ -1537,7 +1537,7 @@
             return done(sourceBlob.size <= 15 * 1024 * 1024 ? sourceBlob : null);
           }
 
-          const canvasStream = canvas.captureStream(24);
+          const canvasStream = canvas.captureStream(30);
           let combinedStream = canvasStream;
           let audioCaptured = false;
 
@@ -4188,7 +4188,7 @@
       const cells = [];
 
       for (let i = 0; i < startOffset; i++) {
-        cells.push(`<div class="aspect-square rounded-xl"></div>`);
+        cells.push(`<div class="flex flex-col gap-0.5"><div class="h-4"></div><div class="aspect-[4/5] rounded-lg"></div></div>`);
       }
 
       for (let day = 1; day <= daysInMonth; day++) {
@@ -4214,40 +4214,49 @@
           if (en.googlePhotoUrl) hasExternalLink = true;
         });
 
-        const dateNumColor = repMedia
-          ? 'text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.75)]'
-          : (isRed ? 'text-rose-500' : (isSat ? 'text-sky-500' : 'text-neutral-700 dark:text-neutral-200'));
+        const dateNumColor = isRed
+          ? 'text-rose-500'
+          : (isSat ? 'text-sky-500' : 'text-neutral-700 dark:text-neutral-300');
 
-        const cellBgClass = future
-          ? 'bg-neutral-100/80 dark:bg-neutral-900/60 border-neutral-200/80 dark:border-neutral-800/90 opacity-50 cursor-not-allowed'
-          : 'bg-elevated-light/85 dark:bg-elevated-dark/85 border-neutral-200/70 dark:border-neutral-800 cursor-pointer';
+        const thumbBoxClass = future
+          ? 'bg-neutral-100/75 dark:bg-neutral-900/50 border-neutral-200/70 dark:border-neutral-800/80'
+          : (repMedia
+              ? 'bg-neutral-200 dark:bg-neutral-800 border-transparent'
+              : 'bg-elevated-light/85 dark:bg-elevated-dark/85 border-neutral-200/70 dark:border-neutral-800');
 
         cells.push(`
           <button type="button" data-cal-date="${dk}" ${future ? 'disabled' : ''}
-            class="relative aspect-square rounded-xl overflow-hidden border transition flex flex-col justify-between p-1 sm:p-1.5 text-left ${cellBgClass} ${
-              isSelected ? 'ring-2 ring-accent-theme border-accent-theme' : ''
+            class="group flex flex-col items-center gap-0.5 text-left transition ${
+              future ? 'opacity-45 cursor-not-allowed' : 'cursor-pointer'
             }">
-            ${repMedia ? `<img data-media-thumb="${repMedia.id}" loading="lazy" decoding="async" alt="" class="smooth-thumb absolute inset-0 w-full h-full object-cover opacity-0 transition-opacity duration-200" />` : ''}
-            ${repMedia ? `<div class="absolute inset-0 bg-gradient-to-b from-black/35 via-transparent to-black/25 pointer-events-none"></div>` : ''}
-
-            <div class="relative z-10 w-full h-5 flex items-center justify-between gap-0.5">
-              <span class="text-[11px] sm:text-xs font-extrabold leading-none ${
-                isToday && !repMedia
-                  ? 'w-5 h-5 rounded-full btn-accent text-white flex items-center justify-center'
-                  : `inline-flex items-center h-5 ${dateNumColor}`
+            <div class="w-full h-4 flex items-center justify-center">
+              <span class="text-[10.5px] sm:text-[11px] font-bold leading-none tabular-nums ${
+                isToday
+                  ? 'w-4 h-4 rounded-full btn-accent text-white flex items-center justify-center text-[9.5px] font-extrabold shadow-sm'
+                  : (isSelected ? 'text-accent-theme font-extrabold' : dateNumColor)
               }">${day}</span>
-              ${totalMediaCount > 1
-                ? `<span class="text-[9px] font-extrabold px-1 rounded bg-black/55 text-white leading-tight whitespace-nowrap">+${totalMediaCount - 1}</span>`
-                : (hasExternalLink && !repMedia ? `<span class="text-[10px]">🔗</span>` : '')}
             </div>
 
-            ${holidayName
-              ? `<span class="relative z-10 text-[9px] sm:text-[10px] font-bold leading-tight truncate w-full ${
-                  repMedia ? 'text-rose-200 drop-shadow-[0_1px_2px_rgba(0,0,0,0.8)]' : 'text-rose-500'
-                }">${escapeHtml(holidayName)}</span>`
-              : (!repMedia && dayEntries.length > 0
-                  ? `<span class="relative z-10 w-1.5 h-1.5 rounded-full" style="background-color:${getCategoryById(getEntryCategoryIds(dayEntries[0])[0]).color};"></span>`
-                  : '')}
+            <div class="relative w-full aspect-[4/5] rounded-[9px] sm:rounded-xl overflow-hidden border transition ${thumbBoxClass} ${
+              isSelected ? 'ring-2 ring-accent-theme ring-offset-1 ring-offset-surface-light dark:ring-offset-surface-dark border-accent-theme' : ''
+            }">
+              ${repMedia
+                ? `<img data-media-thumb="${repMedia.id}" loading="lazy" decoding="async" alt="" class="smooth-thumb w-full h-full object-cover opacity-0 transition-opacity duration-200" />`
+                : `<div class="w-full h-full flex flex-col items-center justify-center p-0.5 text-center gap-0.5">
+                    ${holidayName
+                      ? `<span class="text-[8.5px] sm:text-[9.5px] font-bold text-rose-500 leading-tight truncate max-w-full">${escapeHtml(holidayName)}</span>`
+                      : ''}
+                    ${dayEntries.length > 0
+                      ? (hasExternalLink
+                          ? `<span class="text-[11px] leading-none">🔗</span>`
+                          : `<span class="w-1.5 h-1.5 rounded-full" style="background-color:${getCategoryById(getEntryCategoryIds(dayEntries[0])[0]).color};"></span>`)
+                      : ''}
+                  </div>`}
+
+              ${repMedia && totalMediaCount > 1
+                ? `<span class="absolute bottom-0.5 right-0.5 px-1 py-[1px] rounded bg-black/50 backdrop-blur-[2px] text-[8.5px] sm:text-[9px] font-bold text-white/95 leading-none tabular-nums whitespace-nowrap">+${totalMediaCount - 1}</span>`
+                : ''}
+            </div>
           </button>
         `);
       }
@@ -4747,7 +4756,7 @@
               }
 
               const thumbBlob = await generateVideoThumbnail(file);
-              const compressedVideo = await compressVideo(file, 720, 1200000, (p) => {
+              const compressedVideo = await compressVideo(file, 720, 2000000, (p) => {
                 updateProgress(10 + p * 85, `동영상 변환 및 압축 중 (${i + 1}/${files.length})...`);
               });
 
@@ -5285,40 +5294,53 @@
             }
           }
           if (!fullDataUrl && thumbDataUrl) fullDataUrl = thumbDataUrl;
+
+          if (fb.storage && fb.st) {
+            try {
+              const fullRef = fb.st.ref(fb.storage, `mydaily_media/${expUI.ledgerKey}/${id}_full.jpg`);
+              await fb.st.uploadBytes(fullRef, blob, { contentType: blob.type || 'image/jpeg' });
+              storageDownloadUrl = await fb.st.getDownloadURL(fullRef);
+            } catch {}
+          }
         } else {
           if (thumbBlob) {
             const smallThumb = thumbBlob.size <= 140 * 1024 ? thumbBlob : await generateImageThumbnail(thumbBlob, 360);
             if (smallThumb) thumbDataUrl = await blobToDataUrl(smallThumb);
           }
-          const thumbLen = thumbDataUrl ? thumbDataUrl.length : 0;
-          const videoDataUrl = await blobToDataUrl(blob);
-          if (videoDataUrl) {
-            if ((thumbLen + videoDataUrl.length) <= MAX_DOC_CHARS) {
-              fullDataUrl = videoDataUrl;
-            } else if (blob.size <= 5 * 1024 * 1024) {
-              const CHUNK_SIZE = 540000;
-              chunkCount = Math.ceil(videoDataUrl.length / CHUNK_SIZE);
-              for (let i = 0; i < chunkCount; i++) {
-                const slice = videoDataUrl.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
-                const chunkRef = fb.fs.doc(fb.db, 'mydaily_sync', `${expUI.ledgerKey}_chunk_${id}_${i}`);
-                await fb.fs.setDoc(chunkRef, {
-                  ledgerKey: expUI.ledgerKey,
-                  mediaId: id,
-                  index: i,
-                  data: slice
-                });
+
+          // 동영상은 Firebase Storage(5GB)에 우선 업로드하고, 성공 시 Firestore(1GB) 중복 저장을 생략
+          if (fb.storage && fb.st) {
+            try {
+              const ext = (blob.type || '').includes('mp4') ? 'mp4' : 'webm';
+              const fullRef = fb.st.ref(fb.storage, `mydaily_media/${expUI.ledgerKey}/${id}_full.${ext}`);
+              await fb.st.uploadBytes(fullRef, blob, { contentType: blob.type || 'video/mp4' });
+              storageDownloadUrl = await fb.st.getDownloadURL(fullRef);
+            } catch {}
+          }
+
+          // Storage 업로드가 불가능한 경우에만 Firestore 백업(최대 8MB)으로 폴백
+          if (!storageDownloadUrl) {
+            const thumbLen = thumbDataUrl ? thumbDataUrl.length : 0;
+            const videoDataUrl = await blobToDataUrl(blob);
+            if (videoDataUrl) {
+              if ((thumbLen + videoDataUrl.length) <= MAX_DOC_CHARS) {
+                fullDataUrl = videoDataUrl;
+              } else if (blob.size <= 8 * 1024 * 1024) {
+                const CHUNK_SIZE = 540000;
+                chunkCount = Math.ceil(videoDataUrl.length / CHUNK_SIZE);
+                for (let i = 0; i < chunkCount; i++) {
+                  const slice = videoDataUrl.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+                  const chunkRef = fb.fs.doc(fb.db, 'mydaily_sync', `${expUI.ledgerKey}_chunk_${id}_${i}`);
+                  await fb.fs.setDoc(chunkRef, {
+                    ledgerKey: expUI.ledgerKey,
+                    mediaId: id,
+                    index: i,
+                    data: slice
+                  });
+                }
               }
             }
           }
-        }
-
-        if (fb.storage && fb.st) {
-          try {
-            const ext = type === 'video' ? ((blob.type || '').includes('mp4') ? 'mp4' : 'webm') : 'jpg';
-            const fullRef = fb.st.ref(fb.storage, `mydaily_media/${expUI.ledgerKey}/${id}_full.${ext}`);
-            await fb.st.uploadBytes(fullRef, blob, { contentType: blob.type || (type === 'video' ? 'video/mp4' : 'image/jpeg') });
-            storageDownloadUrl = await fb.st.getDownloadURL(fullRef);
-          } catch {}
         }
 
         if (thumbDataUrl || fullDataUrl || storageDownloadUrl || chunkCount > 0) {
