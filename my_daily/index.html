@@ -357,14 +357,16 @@
       </form>
 
       <div class="rounded-2xl bg-surface-light dark:bg-surface-dark border border-neutral-200/70 dark:border-neutral-800 shadow-sm overflow-hidden">
-        <div class="relative grid grid-cols-5 border-b border-neutral-200/80 dark:border-neutral-800">
-          <button type="button" data-exp-subtab="calendar" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">달력</button>
-          <button type="button" data-exp-subtab="list" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">내역</button>
-          <button type="button" data-exp-subtab="budget" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">예산</button>
-          <button type="button" data-exp-subtab="fixed" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">고정</button>
-          <button type="button" data-exp-subtab="stats" class="exp-subtab-btn h-10 text-xs font-bold whitespace-nowrap transition-colors">통계</button>
-          <div id="expSubtabIndicator" class="pointer-events-none absolute bottom-0 left-0 w-1/5 flex justify-center transition-transform duration-200 ease-out">
-            <span class="w-10 h-[2.5px] rounded-full" style="background-color: var(--accent-hex);"></span>
+        <div class="p-1.5 bg-elevated-light dark:bg-elevated-dark border-b border-neutral-200/70 dark:border-neutral-800">
+          <div class="relative grid grid-cols-5">
+            <div id="expSubtabIndicator" class="pointer-events-none absolute inset-y-0 left-0 w-1/5 p-0.5 transition-transform duration-200 ease-out">
+              <div class="w-full h-full rounded-xl shadow-sm" style="background-color: var(--accent-hex);"></div>
+            </div>
+            <button type="button" data-exp-subtab="calendar" class="exp-subtab-btn relative z-10 h-9 flex items-center justify-center rounded-xl text-[13px] sm:text-[13.5px] tracking-tight whitespace-nowrap transition-colors">달력</button>
+            <button type="button" data-exp-subtab="list" class="exp-subtab-btn relative z-10 h-9 flex items-center justify-center rounded-xl text-[13px] sm:text-[13.5px] tracking-tight whitespace-nowrap transition-colors">내역</button>
+            <button type="button" data-exp-subtab="budget" class="exp-subtab-btn relative z-10 h-9 flex items-center justify-center rounded-xl text-[13px] sm:text-[13.5px] tracking-tight whitespace-nowrap transition-colors">예산</button>
+            <button type="button" data-exp-subtab="fixed" class="exp-subtab-btn relative z-10 h-9 flex items-center justify-center rounded-xl text-[13px] sm:text-[13.5px] tracking-tight whitespace-nowrap transition-colors">고정</button>
+            <button type="button" data-exp-subtab="stats" class="exp-subtab-btn relative z-10 h-9 flex items-center justify-center rounded-xl text-[13px] sm:text-[13.5px] tracking-tight whitespace-nowrap transition-colors">통계</button>
           </div>
         </div>
 
@@ -563,7 +565,7 @@
     // =========================================================================
     // 1. 상수 및 기본 데이터
     // =========================================================================
-    const APP_VERSION = 'v1.8.3';
+    const APP_VERSION = 'v1.8.6';
 
     const STORAGE_KEYS = {
       CATEGORIES: 'mydaily_categories_v3',
@@ -1335,16 +1337,48 @@
         const video = document.createElement('video');
         const url = URL.createObjectURL(blob);
         let settled = false;
+        let retryCount = 0;
+
+        // iOS Safari에서 DOM에 붙지 않은 video가 까만 프레임으로 캡처되는 현상 방지
+        video.muted = true;
+        video.playsInline = true;
+        video.setAttribute('muted', '');
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+        video.preload = 'auto';
+        video.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;';
+        document.body.appendChild(video);
+
         const finish = (tb) => {
           if (settled) return;
           settled = true;
-          video.pause();
+          try { video.pause(); } catch {}
           video.removeAttribute('src');
-          video.load();
+          try { video.load(); } catch {}
+          video.remove();
           URL.revokeObjectURL(url);
           resolve(tb || null);
         };
-        const capture = () => {
+
+        // 캡처된 프레임이 완전히 까만 화면인지 픽셀 샘플링으로 확인
+        const isMostlyBlack = (ctx, w, h) => {
+          try {
+            const data = ctx.getImageData(0, 0, w, h).data;
+            const step = Math.max(4, Math.floor(data.length / (4 * 400))) * 4;
+            let samples = 0;
+            let darkCount = 0;
+            for (let i = 0; i < data.length; i += step) {
+              samples++;
+              if (data[i] < 12 && data[i + 1] < 12 && data[i + 2] < 12) darkCount++;
+            }
+            return samples > 0 && (darkCount / samples) > 0.96;
+          } catch {
+            return false;
+          }
+        };
+
+        const captureFrame = () => {
+          if (settled) return;
           try {
             if (!video.videoWidth || !video.videoHeight) return finish(null);
             const canvas = document.createElement('canvas');
@@ -1357,37 +1391,72 @@
             }
             canvas.width = w;
             canvas.height = h;
-            const ctx = canvas.getContext('2d');
+            const ctx = canvas.getContext('2d', { willReadFrequently: true });
             ctx.imageSmoothingEnabled = true;
             ctx.imageSmoothingQuality = 'high';
             ctx.drawImage(video, 0, 0, w, h);
-            canvas.toBlob((tb) => finish(tb), 'image/jpeg', 0.80);
+
+            // 첫 프레임이 아직 디코딩 전이거나 페이드인 흑화면이면 조금 뒤 지점으로 재시도
+            if (isMostlyBlack(ctx, w, h) && retryCount < 2) {
+              retryCount++;
+              const dur = isFinite(video.duration) ? video.duration : 0;
+              if (dur > 0.8 && retryCount === 1) {
+                try {
+                  video.currentTime = Math.min(dur * 0.25, 1.5);
+                  return;
+                } catch {}
+              }
+              setTimeout(captureFrame, 220);
+              return;
+            }
+
+            canvas.toBlob((tb) => finish(tb), 'image/jpeg', 0.82);
           } catch {
             finish(null);
           }
         };
 
-        video.muted = true;
-        video.playsInline = true;
-        video.preload = 'auto';
-
-        video.onloadedmetadata = () => {
-          const targetTime = isFinite(video.duration) && video.duration > 0.2 ? Math.min(0.2, video.duration / 2) : 0;
-          if (targetTime > 0) {
-            try { video.currentTime = targetTime; } catch { capture(); }
+        const captureAfterDecode = () => {
+          if (settled) return;
+          // iOS Safari에서 첫 프레임을 실제로 디코딩시키기 위해 무음 재생 후 정지
+          const grab = () => {
+            try { video.pause(); } catch {}
+            requestAnimationFrame(() => requestAnimationFrame(captureFrame));
+          };
+          const playPromise = video.play();
+          if (playPromise && typeof playPromise.then === 'function') {
+            playPromise.then(() => {
+              if (typeof video.requestVideoFrameCallback === 'function') {
+                video.requestVideoFrameCallback(() => grab());
+              } else {
+                setTimeout(grab, 140);
+              }
+            }).catch(() => {
+              setTimeout(captureFrame, 160);
+            });
           } else {
-            capture();
+            setTimeout(captureFrame, 160);
           }
         };
 
-        video.onseeked = capture;
+        video.onloadedmetadata = () => {
+          const dur = isFinite(video.duration) ? video.duration : 0;
+          const targetTime = dur > 0.4 ? Math.min(0.4, dur * 0.1) : 0;
+          if (targetTime > 0) {
+            try { video.currentTime = targetTime; } catch { captureAfterDecode(); }
+          } else {
+            captureAfterDecode();
+          }
+        };
+
+        video.onseeked = captureAfterDecode;
         video.onloadeddata = () => {
-          if (!settled && (!isFinite(video.duration) || video.duration <= 0.2)) {
-            capture();
+          if (!settled && (!isFinite(video.duration) || video.duration <= 0.4)) {
+            captureAfterDecode();
           }
         };
         video.onerror = () => finish(null);
-        setTimeout(() => finish(null), 5000);
+        setTimeout(() => finish(null), 7000);
 
         video.src = url;
         video.load();
@@ -1396,44 +1465,60 @@
 
     function compressVideo(file, maxDim = 720, videoBitsPerSecond = 1200000, onProgress = null) {
       const runTranscode = (sourceBlob) => new Promise((resolve) => {
-        const mov = isMovFile(file);
-        if (!mov && sourceBlob.size <= 2 * 1024 * 1024) {
+        // 5MB 이하 동영상은 원본 그대로 유지해 오디오·화질 손실과 불필요한 재인코딩 방지
+        if (sourceBlob.size <= 5 * 1024 * 1024) {
           if (onProgress) onProgress(1);
           return resolve(sourceBlob);
         }
-        if (typeof MediaRecorder === 'undefined') return resolve(null);
+        if (typeof MediaRecorder === 'undefined') {
+          if (sourceBlob.size <= 15 * 1024 * 1024) return resolve(sourceBlob);
+          return resolve(null);
+        }
 
         const mimeCandidates = [
-          'video/mp4;codecs=avc1.42E01E',
+          'video/mp4;codecs=avc1.42E01E,mp4a.40.2',
           'video/mp4',
-          'video/webm;codecs=vp9',
-          'video/webm;codecs=vp8',
+          'video/webm;codecs=vp9,opus',
+          'video/webm;codecs=vp8,opus',
           'video/webm'
         ];
         const mimeType = mimeCandidates.find(m => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m));
-        if (!mimeType) return resolve(null);
+        if (!mimeType) {
+          if (sourceBlob.size <= 15 * 1024 * 1024) return resolve(sourceBlob);
+          return resolve(null);
+        }
 
         const video = document.createElement('video');
         const url = URL.createObjectURL(sourceBlob);
         let settled = false;
+        let audioCtx = null;
+
+        video.playsInline = true;
+        video.setAttribute('playsinline', '');
+        video.setAttribute('webkit-playsinline', '');
+        video.preload = 'auto';
+        video.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0.01;pointer-events:none;';
+        document.body.appendChild(video);
+
         const done = (res) => {
           if (settled) return;
           settled = true;
-          video.pause();
+          try { video.pause(); } catch {}
           video.removeAttribute('src');
-          video.load();
+          try { video.load(); } catch {}
+          video.remove();
+          if (audioCtx) {
+            try { audioCtx.close(); } catch {}
+            audioCtx = null;
+          }
           URL.revokeObjectURL(url);
           resolve(res);
         };
 
-        video.muted = true;
-        video.playsInline = true;
-        video.preload = 'auto';
-
-        video.onloadedmetadata = () => {
+        video.onloadedmetadata = async () => {
           let w = video.videoWidth;
           let h = video.videoHeight;
-          if (!w || !h) return done(null);
+          if (!w || !h) return done(sourceBlob.size <= 15 * 1024 * 1024 ? sourceBlob : null);
           if (w > maxDim || h > maxDim) {
             if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
             else { w = Math.round((w * maxDim) / h); h = maxDim; }
@@ -1448,13 +1533,48 @@
           ctx.imageSmoothingEnabled = true;
           ctx.imageSmoothingQuality = 'high';
 
-          if (typeof canvas.captureStream !== 'function') return done(null);
-          const stream = canvas.captureStream(24);
+          if (typeof canvas.captureStream !== 'function') {
+            return done(sourceBlob.size <= 15 * 1024 * 1024 ? sourceBlob : null);
+          }
+
+          const canvasStream = canvas.captureStream(24);
+          let combinedStream = canvasStream;
+          let audioCaptured = false;
+
+          // Web Audio API로 스피커 출력 없이 오디오 트랙만 추출해 녹화 스트림에 병합
+          try {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              audioCtx = new AudioCtx();
+              if (audioCtx.state === 'suspended') {
+                await audioCtx.resume().catch(() => {});
+              }
+              const sourceNode = audioCtx.createMediaElementSource(video);
+              const destNode = audioCtx.createMediaStreamDestination();
+              sourceNode.connect(destNode);
+              const audioTracks = destNode.stream.getAudioTracks();
+              if (audioTracks.length > 0) {
+                combinedStream = new MediaStream([
+                  ...canvasStream.getVideoTracks(),
+                  ...audioTracks
+                ]);
+                audioCaptured = true;
+              }
+            }
+          } catch {}
+
+          // 오디오 트랙을 캡처할 때는 음소거를 해제해야 오디오 스트림에 소리가 전달됨
+          video.muted = !audioCaptured;
+
           let recorder;
           try {
-            recorder = new MediaRecorder(stream, { mimeType, videoBitsPerSecond });
+            recorder = new MediaRecorder(combinedStream, { mimeType, videoBitsPerSecond });
           } catch {
-            return done(null);
+            try {
+              recorder = new MediaRecorder(canvasStream, { mimeType, videoBitsPerSecond });
+            } catch {
+              return done(sourceBlob.size <= 15 * 1024 * 1024 ? sourceBlob : null);
+            }
           }
 
           const chunks = [];
@@ -1462,9 +1582,9 @@
           recorder.onstop = () => {
             const outBlob = new Blob(chunks, { type: mimeType.split(';')[0] });
             if (outBlob.size > 0) done(outBlob);
-            else done(null);
+            else done(sourceBlob.size <= 15 * 1024 * 1024 ? sourceBlob : null);
           };
-          recorder.onerror = () => done(null);
+          recorder.onerror = () => done(sourceBlob.size <= 15 * 1024 * 1024 ? sourceBlob : null);
 
           const drawFrame = () => {
             if (settled || video.paused || video.ended) return;
@@ -1483,7 +1603,15 @@
           recorder.start(250);
           video.play().then(() => {
             drawFrame();
-          }).catch(() => done(null));
+          }).catch(() => {
+            // iOS 자동재생 정책으로 유음 재생이 막힌 경우: 15MB 이하는 오디오 보존을 위해 원본 사용
+            if (sourceBlob.size <= 15 * 1024 * 1024) {
+              try { recorder.ondataavailable = null; recorder.onstop = null; recorder.stop(); } catch {}
+              return done(sourceBlob);
+            }
+            video.muted = true;
+            video.play().then(() => drawFrame()).catch(() => done(null));
+          });
 
           setTimeout(() => {
             if (!settled) {
@@ -4634,8 +4762,9 @@
                 continue;
               }
 
+              const finalThumbBlob = thumbBlob || await generateVideoThumbnail(compressedVideo);
               updateProgress(100, '완료');
-              const previewUrl = thumbBlob ? URL.createObjectURL(thumbBlob) : '';
+              const previewUrl = finalThumbBlob ? URL.createObjectURL(finalThumbBlob) : '';
               draft.media.push({
                 id: 'med-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
                 type: 'video',
@@ -4643,7 +4772,7 @@
                 previewUrl,
                 isNew: true,
                 blob: compressedVideo,
-                thumbBlob
+                thumbBlob: finalThumbBlob
               });
               renderPreviewGrid();
             } else {
@@ -5757,8 +5886,11 @@
       });
       document.querySelectorAll('.exp-subtab-btn').forEach(btn => {
         const act = btn.dataset.expSubtab === sub;
-        btn.classList.toggle('text-accent-theme', act);
-        btn.classList.toggle('text-neutral-400', !act);
+        btn.className = `exp-subtab-btn relative z-10 h-9 flex items-center justify-center rounded-xl text-[13px] sm:text-[13.5px] tracking-tight whitespace-nowrap transition-colors ${
+          act
+            ? 'text-white font-extrabold'
+            : 'text-neutral-700 dark:text-neutral-300 font-bold hover:text-neutral-950 dark:hover:text-white'
+        }`;
       });
       const ind = document.getElementById('expSubtabIndicator');
       if (ind) {
